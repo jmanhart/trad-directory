@@ -427,6 +427,8 @@ function MapInner({
     mapRef.current?.flyTo({
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
+      bearing: 0,
+      pitch: 0,
       duration: 800,
     });
     syncTier(DEFAULT_ZOOM);
@@ -738,6 +740,10 @@ function MapInner({
         onLoad={() => {
           mapLoadedRef.current = true;
           applyGeoStart();
+          // Two-finger pinch may zoom but must not rotate: there's no compass
+          // or reset-bearing affordance, so an accidental twist would strand
+          // the user on a crooked map. Keep north locked.
+          mapRef.current?.getMap().touchZoomRotate.disableRotation();
         }}
         onZoom={handleZoom}
         onClick={handleMapClick}
