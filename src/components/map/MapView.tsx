@@ -1,21 +1,7 @@
-import {
-  useState,
-  useMemo,
-  useCallback,
-  useEffect,
-  useRef,
-} from "react";
-import MapGL, {
-  Source,
-  Layer,
-  MapRef,
-} from "react-map-gl/maplibre";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import MapGL, { Source, Layer, MapRef } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-import {
-  MAP_STYLE,
-  WORLD_GEO_URL,
-  useGeoJSON,
-} from "./mapPrimitives";
+import { MAP_STYLE, WORLD_GEO_URL, useGeoJSON } from "./mapPrimitives";
 import type { MapLayerMouseEvent, ViewStateChangeEvent } from "react-map-gl";
 import useIsMobile from "../../hooks/useIsMobile";
 import styles from "./MapView.module.css";
@@ -27,7 +13,6 @@ const ZOOM_CITY = 6.5;
 // rotate it to the visitor's region at the same zoom.
 const DEFAULT_CENTER: [number, number] = [-97, 39];
 const DEFAULT_ZOOM = 2.6;
-
 
 // Countries whose artist data is rich enough to drill down to individual
 // states/provinces (state clustering on the map + state breadcrumb in the
@@ -110,12 +95,18 @@ const dotRadius = (prop: string) =>
     "interpolate",
     ["linear"],
     ["sqrt", ["max", ["get", prop], 1]],
-    1, 7,
-    2.5, 11,
-    5, 16,
-    9, 22,
-    16, 30,
-    26, 40,
+    1,
+    7,
+    2.5,
+    11,
+    5,
+    16,
+    9,
+    22,
+    16,
+    30,
+    26,
+    40,
   ] as unknown as number;
 
 // Subtle warm ramp: light terracotta -> burnt orange -> deep sienna as count rises.
@@ -124,21 +115,38 @@ const dotColor = (prop: string) =>
     "interpolate",
     ["linear"],
     ["get", prop],
-    1, "#dd9b76",
-    6, "#d07a4e",
-    18, "#c2410c",
-    45, "#9a3412",
-    120, "#7a1f1a",
+    1,
+    "#dd9b76",
+    6,
+    "#d07a4e",
+    18,
+    "#c2410c",
+    45,
+    "#9a3412",
+    120,
+    "#7a1f1a",
   ] as unknown as string;
 
 // Shops (dots, count badges, and name labels) stay hidden at world/region zoom
 // so the overview reads as city dots only, then snap to FULL opacity as soon as
 // you're into a metro -- no half-transparent markers hanging around mid-zoom.
 const SHOP_FADE_CIRCLE = [
-  "interpolate", ["linear"], ["zoom"], 9, 0, 9.5, 1,
+  "interpolate",
+  ["linear"],
+  ["zoom"],
+  9,
+  0,
+  9.5,
+  1,
 ] as unknown as number;
 const SHOP_FADE_TEXT = [
-  "interpolate", ["linear"], ["zoom"], 9, 0, 9.5, 1,
+  "interpolate",
+  ["linear"],
+  ["zoom"],
+  9,
+  0,
+  9.5,
+  1,
 ] as unknown as number;
 
 // City aggregate dots carry the whole city's artist count when zoomed out (no
@@ -161,11 +169,15 @@ const cityRadius = [
   "interpolate",
   ["linear"],
   ["zoom"],
-  CITY_Z_OUT, dotRadius("artistCount"),
-  CITY_Z_IN, [
+  CITY_Z_OUT,
+  dotRadius("artistCount"),
+  CITY_Z_IN,
+  [
     "case",
-    ["get", "isSelected"], dotRadius("artistCount"),
-    cityHasRemainder, dotRadius("unshoppedCount"),
+    ["get", "isSelected"],
+    dotRadius("artistCount"),
+    cityHasRemainder,
+    dotRadius("unshoppedCount"),
     0,
   ],
 ] as unknown as number;
@@ -174,9 +186,11 @@ const cityCountField = [
   "step",
   ["zoom"],
   ["to-string", ["get", "artistCount"]],
-  10, [
+  10,
+  [
     "case",
-    ["get", "isSelected"], ["to-string", ["get", "artistCount"]],
+    ["get", "isSelected"],
+    ["to-string", ["get", "artistCount"]],
     ["to-string", ["get", "unshoppedCount"]],
   ],
 ] as unknown as string;
@@ -185,14 +199,16 @@ const cityCountOpacity = [
   "step",
   ["zoom"],
   1,
-  10, ["case", ["get", "isSelected"], 1, cityHasRemainder, 1, 0],
+  10,
+  ["case", ["get", "isSelected"], 1, cityHasRemainder, 1, 0],
 ] as unknown as number;
 // Keep the city name while its dot is visible (always for the selected city).
 const cityLabelOpacity = [
   "step",
   ["zoom"],
   1,
-  CITY_Z_IN, ["case", ["get", "isSelected"], 1, cityHasRemainder, 1, 0],
+  CITY_Z_IN,
+  ["case", ["get", "isSelected"], 1, cityHasRemainder, 1, 0],
 ] as unknown as number;
 
 // Inner component with map logic
@@ -278,10 +294,17 @@ function MapInner({
   // (US states + Canada + Australia, one "states" layer) — per-zoom LOD keeps
   // coastlines crisp on zoom-in while only loading visible tiles.
 
-  // Keep zoom state + ref in sync with the map's zoom
+  // Keep the live zoom in a ref every frame (cheap), but only trigger a React
+  // re-render when zoom crosses a threshold that actually changes what renders:
+  // the reset button (> 1.8) and the interactive shop layers (>= 9.5). Calling
+  // setZoom on every zoom frame reconciled the whole layer tree each frame —
+  // the main source of pinch/fly jank on mobile.
   const syncTier = useCallback((z: number) => {
     zoomRef.current = z;
-    setZoom(z);
+    setZoom(prev => {
+      const crossed = prev > 1.8 !== z > 1.8 || prev >= 9.5 !== z >= 9.5;
+      return crossed ? z : prev;
+    });
   }, []);
 
   // Handle map zoom changes
@@ -372,13 +395,19 @@ function MapInner({
     if (prevPanelOpenRef.current && !panelOpen && mapRef.current) {
       const m = mapRef.current;
       // eslint-disable-next-line no-console
-      console.log("[recenter] fire; padding before =", JSON.stringify(m.getPadding?.()));
+      console.log(
+        "[recenter] fire; padding before =",
+        JSON.stringify(m.getPadding?.())
+      );
       m.easeTo({
         padding: { top: 0, bottom: 0, left: 0, right: 0 },
         duration: 650,
       });
       // eslint-disable-next-line no-console
-      console.log("[recenter] easeTo called; padding after =", JSON.stringify(m.getPadding?.()));
+      console.log(
+        "[recenter] easeTo called; padding after =",
+        JSON.stringify(m.getPadding?.())
+      );
     }
     prevPanelOpenRef.current = !!panelOpen;
   }, [panelOpen]);
@@ -397,9 +426,7 @@ function MapInner({
   }, []);
 
   // Zoom controls
-  const [projection, setProjection] = useState<"globe" | "mercator">(
-    "globe"
-  );
+  const [projection, setProjection] = useState<"globe" | "mercator">("globe");
   const handleToggleProjection = useCallback(() => {
     setProjection(prev => {
       const next = prev === "globe" ? "mercator" : "globe";
@@ -521,53 +548,70 @@ function MapInner({
         onBackgroundClick?.();
       }
     },
-    [
-      onBackgroundClick,
-      fitCityShops,
-      onCityClick,
-      syncTier,
-      onShopClick,
-    ]
+    [onBackgroundClick, fitCityShops, onCityClick, syncTier, onShopClick]
   );
 
-  const handleMapMouseMove = useCallback(
-    (e: MapLayerMouseEvent) => {
-      const clearHover = () => {
-        if (mapRef.current) mapRef.current.getCanvas().style.cursor = "";
-        if (tooltipDataRef.current) {
-          tooltipDataRef.current = null;
-          setTooltipData(null);
-        }
-      };
-      if (!e.features || e.features.length === 0) {
-        clearHover();
-        return;
+  const handleMapMouseMove = useCallback((e: MapLayerMouseEvent) => {
+    const clearHover = () => {
+      if (mapRef.current) mapRef.current.getCanvas().style.cursor = "";
+      if (tooltipDataRef.current) {
+        tooltipDataRef.current = null;
+        setTooltipData(null);
       }
-      const feat = e.features[0];
-      // Dot-density hover: pointer + tooltip on clusters and city points.
-      if (feat.layer?.id === "clusters" || feat.layer?.id === "unclustered") {
-        if (mapRef.current) mapRef.current.getCanvas().style.cursor = "pointer";
+    };
+    if (!e.features || e.features.length === 0) {
+      clearHover();
+      return;
+    }
+    const feat = e.features[0];
+    // Dot-density hover: pointer + tooltip on clusters and city points.
+    if (feat.layer?.id === "clusters" || feat.layer?.id === "unclustered") {
+      if (mapRef.current) mapRef.current.getCanvas().style.cursor = "pointer";
+      const p = feat.properties || {};
+      const data =
+        feat.layer.id === "clusters"
+          ? {
+              name: "",
+              stateName: null,
+              countryName: null,
+              artistCount: p.artists || 0,
+              shopCount: 0,
+            }
+          : {
+              name: p.cityName,
+              stateName: p.stateName ?? null,
+              countryName: p.countryName ?? null,
+              artistCount: p.artistCount || 0,
+              shopCount: p.shopCount || 0,
+            };
+      if (
+        tooltipDataRef.current?.name !== data.name ||
+        tooltipDataRef.current?.artistCount !== data.artistCount
+      ) {
+        tooltipDataRef.current = data;
+        setTooltipData(data);
+      }
+      if (tooltipRef.current && e.originalEvent) {
+        tooltipRef.current.style.left = `${e.originalEvent.clientX + 12}px`;
+        tooltipRef.current.style.top = `${e.originalEvent.clientY - 12}px`;
+      }
+      return;
+    }
+    if (
+      feat.layer?.id === "shop-clusters" ||
+      feat.layer?.id === "shop-unclustered"
+    ) {
+      if (mapRef.current) mapRef.current.getCanvas().style.cursor = "pointer";
+      if (feat.layer.id === "shop-unclustered") {
         const p = feat.properties || {};
-        const data =
-          feat.layer.id === "clusters"
-            ? {
-                name: "",
-                stateName: null,
-                countryName: null,
-                artistCount: p.artists || 0,
-                shopCount: 0,
-              }
-            : {
-                name: p.cityName,
-                stateName: p.stateName ?? null,
-                countryName: p.countryName ?? null,
-                artistCount: p.artistCount || 0,
-                shopCount: p.shopCount || 0,
-              };
-        if (
-          tooltipDataRef.current?.name !== data.name ||
-          tooltipDataRef.current?.artistCount !== data.artistCount
-        ) {
+        const data = {
+          name: p.shopName,
+          stateName: null,
+          countryName: null,
+          artistCount: p.artistCount || 0,
+          shopCount: 0,
+        };
+        if (tooltipDataRef.current?.name !== data.name) {
           tooltipDataRef.current = data;
           setTooltipData(data);
         }
@@ -575,39 +619,13 @@ function MapInner({
           tooltipRef.current.style.left = `${e.originalEvent.clientX + 12}px`;
           tooltipRef.current.style.top = `${e.originalEvent.clientY - 12}px`;
         }
-        return;
+      } else if (tooltipDataRef.current) {
+        tooltipDataRef.current = null;
+        setTooltipData(null);
       }
-      if (
-        feat.layer?.id === "shop-clusters" ||
-        feat.layer?.id === "shop-unclustered"
-      ) {
-        if (mapRef.current) mapRef.current.getCanvas().style.cursor = "pointer";
-        if (feat.layer.id === "shop-unclustered") {
-          const p = feat.properties || {};
-          const data = {
-            name: p.shopName,
-            stateName: null,
-            countryName: null,
-            artistCount: p.artistCount || 0,
-            shopCount: 0,
-          };
-          if (tooltipDataRef.current?.name !== data.name) {
-            tooltipDataRef.current = data;
-            setTooltipData(data);
-          }
-          if (tooltipRef.current && e.originalEvent) {
-            tooltipRef.current.style.left = `${e.originalEvent.clientX + 12}px`;
-            tooltipRef.current.style.top = `${e.originalEvent.clientY - 12}px`;
-          }
-        } else if (tooltipDataRef.current) {
-          tooltipDataRef.current = null;
-          setTooltipData(null);
-        }
-        return;
-      }
-    },
-    []
-  );
+      return;
+    }
+  }, []);
 
   const handleMapMouseLeave = useCallback(() => {
     if (mapRef.current) {
@@ -677,14 +695,8 @@ function MapInner({
   );
 
   return (
-    <div
-      className={styles.mapWrapper}
-      onMouseMove={handleMouseMove}
-    >
-      <div
-        className={styles.zoomControls}
-        onClick={e => e.stopPropagation()}
-      >
+    <div className={styles.mapWrapper} onMouseMove={handleMouseMove}>
+      <div className={styles.zoomControls} onClick={e => e.stopPropagation()}>
         <button
           className={styles.zoomButton}
           onClick={handleToggleProjection}
@@ -763,7 +775,13 @@ function MapInner({
               id="countries-fill"
               type="fill"
               paint={countryFillPaint}
-              filter={["match", ["get", "name"], ["United States of America", "Canada", "Australia"], false, true]}
+              filter={[
+                "match",
+                ["get", "name"],
+                ["United States of America", "Canada", "Australia"],
+                false,
+                true,
+              ]}
             />
             <Layer
               id="countries-line"
@@ -772,7 +790,13 @@ function MapInner({
                 "line-color": "#ffffff",
                 "line-width": 0.5,
               }}
-              filter={["match", ["get", "name"], ["United States of America", "Canada", "Australia"], false, true]}
+              filter={[
+                "match",
+                ["get", "name"],
+                ["United States of America", "Canada", "Australia"],
+                false,
+                true,
+              ]}
             />
           </Source>
         )}
@@ -806,119 +830,221 @@ function MapInner({
             motorway + trunk, solid light gray with round joins so overlapping
             segments read as one smooth color (no opacity stacking). */}
         {worldGeoJSON && (
-        <Source
-          id="osm-vector"
-          type="vector"
-          url="https://tiles.openfreemap.org/planet"
-        >
-          {/* Water — replaces flat white with a soft tint, fading in on zoom */}
-          <Layer
-            id="water"
-            type="fill"
-            source-layer="water"
-            paint={{
-              "fill-color": "#dbe5eb",
-              "fill-opacity": [
-                "interpolate", ["linear"], ["zoom"], 4, 0, 7, 0.9,
-              ] as unknown as number,
-            }}
-          />
-          {/* Green land cover (woods/grass/parks) — muted sage, city context */}
-          <Layer
-            id="landcover-green"
-            type="fill"
-            source-layer="landcover"
-            filter={["match", ["get", "class"], ["wood", "grass", "scrub", "farmland"], true, false]}
-            paint={{
-              "fill-color": "#d0d4b6",
-              "fill-opacity": [
-                "interpolate", ["linear"], ["zoom"], 8, 0, 11, 0.5,
-              ] as unknown as number,
-            }}
-          />
-          {/* Rivers / streams */}
-          <Layer
-            id="waterways"
-            type="line"
-            source-layer="waterway"
-            paint={{
-              "line-color": "#bcccd4",
-              "line-width": [
-                "interpolate", ["linear"], ["zoom"], 9, 0.3, 14, 1.5,
-              ] as unknown as number,
-              "line-opacity": [
-                "interpolate", ["linear"], ["zoom"], 8, 0, 10, 1,
-              ] as unknown as number,
-            }}
-          />
-          {/* Minor / residential streets — appear at street zoom */}
-          <Layer
-            id="roads-minor"
-            type="line"
-            source-layer="transportation"
-            filter={["match", ["get", "class"], ["minor", "service", "tertiary"], true, false]}
-            layout={{ "line-join": "round", "line-cap": "round" }}
-            paint={{
-              "line-color": "#cbcdcf",
-              "line-width": [
-                "interpolate", ["linear"], ["zoom"], 12, 0.3, 16, 2.5,
-              ] as unknown as number,
-              "line-opacity": [
-                "interpolate", ["linear"], ["zoom"], 11, 0, 13, 1,
-              ] as unknown as number,
-            }}
-          />
-          {/* Primary / secondary roads */}
-          <Layer
-            id="roads-major"
-            type="line"
-            source-layer="transportation"
-            filter={["match", ["get", "class"], ["primary", "secondary"], true, false]}
-            layout={{ "line-join": "round", "line-cap": "round" }}
-            paint={{
-              "line-color": "#bfc2c5",
-              "line-width": [
-                "interpolate", ["linear"], ["zoom"], 8, 0.4, 12, 2, 16, 4,
-              ] as unknown as number,
-              "line-opacity": [
-                "interpolate", ["linear"], ["zoom"], 7, 0, 9, 1,
-              ] as unknown as number,
-            }}
-          />
-          {/* Motorways / trunk */}
-          <Layer
-            id="highways"
-            type="line"
-            source-layer="transportation"
-            filter={["match", ["get", "class"], ["motorway", "trunk"], true, false]}
-            layout={{ "line-join": "round", "line-cap": "round" }}
-            paint={{
-              "line-color": "#b0b6be",
-              "line-width": [
-                "interpolate", ["linear"], ["zoom"], 4, 0.4, 8, 1, 12, 2.5, 16, 5,
-              ] as unknown as number,
-            }}
-          />
-          {/* Street names — appear at street zoom, placed along the road line */}
-          <Layer
-            id="street-labels"
-            type="symbol"
-            source-layer="transportation_name"
-            filter={["match", ["get", "class"], ["primary", "secondary", "tertiary", "minor", "residential"], true, false]}
-            layout={{
-              "symbol-placement": "line",
-              "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]] as unknown as string,
-              "text-font": ["Noto Sans Regular"],
-              "text-size": 11,
-            }}
-            paint={{
-              "text-color": "#8a7a68",
-              "text-halo-color": "#ffffff",
-              "text-halo-width": 1.2,
-              "text-opacity": ["interpolate", ["linear"], ["zoom"], 13, 0, 14, 1] as unknown as number,
-            }}
-          />
-        </Source>
+          <Source
+            id="osm-vector"
+            type="vector"
+            url="https://tiles.openfreemap.org/planet"
+          >
+            {/* Water — replaces flat white with a soft tint, fading in on zoom */}
+            <Layer
+              id="water"
+              type="fill"
+              source-layer="water"
+              paint={{
+                "fill-color": "#dbe5eb",
+                "fill-opacity": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  4,
+                  0,
+                  7,
+                  0.9,
+                ] as unknown as number,
+              }}
+            />
+            {/* Green land cover (woods/grass/parks) — muted sage, city context */}
+            <Layer
+              id="landcover-green"
+              type="fill"
+              source-layer="landcover"
+              filter={[
+                "match",
+                ["get", "class"],
+                ["wood", "grass", "scrub", "farmland"],
+                true,
+                false,
+              ]}
+              paint={{
+                "fill-color": "#d0d4b6",
+                "fill-opacity": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  8,
+                  0,
+                  11,
+                  0.5,
+                ] as unknown as number,
+              }}
+            />
+            {/* Rivers / streams */}
+            <Layer
+              id="waterways"
+              type="line"
+              source-layer="waterway"
+              paint={{
+                "line-color": "#bcccd4",
+                "line-width": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  9,
+                  0.3,
+                  14,
+                  1.5,
+                ] as unknown as number,
+                "line-opacity": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  8,
+                  0,
+                  10,
+                  1,
+                ] as unknown as number,
+              }}
+            />
+            {/* Minor / residential streets — appear at street zoom */}
+            <Layer
+              id="roads-minor"
+              type="line"
+              source-layer="transportation"
+              filter={[
+                "match",
+                ["get", "class"],
+                ["minor", "service", "tertiary"],
+                true,
+                false,
+              ]}
+              layout={{ "line-join": "round", "line-cap": "round" }}
+              paint={{
+                "line-color": "#cbcdcf",
+                "line-width": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  12,
+                  0.3,
+                  16,
+                  2.5,
+                ] as unknown as number,
+                "line-opacity": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  11,
+                  0,
+                  13,
+                  1,
+                ] as unknown as number,
+              }}
+            />
+            {/* Primary / secondary roads */}
+            <Layer
+              id="roads-major"
+              type="line"
+              source-layer="transportation"
+              filter={[
+                "match",
+                ["get", "class"],
+                ["primary", "secondary"],
+                true,
+                false,
+              ]}
+              layout={{ "line-join": "round", "line-cap": "round" }}
+              paint={{
+                "line-color": "#bfc2c5",
+                "line-width": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  8,
+                  0.4,
+                  12,
+                  2,
+                  16,
+                  4,
+                ] as unknown as number,
+                "line-opacity": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  7,
+                  0,
+                  9,
+                  1,
+                ] as unknown as number,
+              }}
+            />
+            {/* Motorways / trunk */}
+            <Layer
+              id="highways"
+              type="line"
+              source-layer="transportation"
+              filter={[
+                "match",
+                ["get", "class"],
+                ["motorway", "trunk"],
+                true,
+                false,
+              ]}
+              layout={{ "line-join": "round", "line-cap": "round" }}
+              paint={{
+                "line-color": "#b0b6be",
+                "line-width": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  4,
+                  0.4,
+                  8,
+                  1,
+                  12,
+                  2.5,
+                  16,
+                  5,
+                ] as unknown as number,
+              }}
+            />
+            {/* Street names — appear at street zoom, placed along the road line */}
+            <Layer
+              id="street-labels"
+              type="symbol"
+              source-layer="transportation_name"
+              filter={[
+                "match",
+                ["get", "class"],
+                ["primary", "secondary", "tertiary", "minor", "residential"],
+                true,
+                false,
+              ]}
+              layout={{
+                "symbol-placement": "line",
+                "text-field": [
+                  "coalesce",
+                  ["get", "name:en"],
+                  ["get", "name"],
+                ] as unknown as string,
+                "text-font": ["Noto Sans Regular"],
+                "text-size": 11,
+              }}
+              paint={{
+                "text-color": "#8a7a68",
+                "text-halo-color": "#ffffff",
+                "text-halo-width": 1.2,
+                "text-opacity": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  13,
+                  0,
+                  14,
+                  1,
+                ] as unknown as number,
+              }}
+            />
+          </Source>
         )}
 
         {/* SPIKE: dot-density — all city points in one clustered GeoJSON source.
@@ -974,7 +1100,10 @@ function MapInner({
               type="symbol"
               filter={["has", "point_count"]}
               layout={{
-                "text-field": ["to-string", ["get", "artists"]] as unknown as string,
+                "text-field": [
+                  "to-string",
+                  ["get", "artists"],
+                ] as unknown as string,
                 "text-font": ["Noto Sans Regular"],
                 "text-size": 11,
                 "text-allow-overlap": true,
@@ -997,7 +1126,11 @@ function MapInner({
                 "text-radial-offset": 1.1,
                 "text-justify": "auto",
                 "text-padding": 1,
-                "symbol-sort-key": ["-", 0, ["get", "artists"]] as unknown as number,
+                "symbol-sort-key": [
+                  "-",
+                  0,
+                  ["get", "artists"],
+                ] as unknown as number,
               }}
               paint={{
                 "text-color": "#5c4a3a",
@@ -1013,7 +1146,12 @@ function MapInner({
                 "circle-radius": cityRadius,
                 "circle-color": dotColor("artistCount"),
                 "circle-opacity": 1,
-                "circle-stroke-width": ["case", ["get", "isSelected"], 3, 0] as unknown as number,
+                "circle-stroke-width": [
+                  "case",
+                  ["get", "isSelected"],
+                  3,
+                  0,
+                ] as unknown as number,
                 "circle-stroke-color": "#ffffff",
                 "circle-stroke-opacity": 1,
               }}
@@ -1045,7 +1183,11 @@ function MapInner({
                 "text-radial-offset": 0.9,
                 "text-justify": "auto",
                 "text-padding": 1,
-                "symbol-sort-key": ["-", 0, ["get", "artistCount"]] as unknown as number,
+                "symbol-sort-key": [
+                  "-",
+                  0,
+                  ["get", "artistCount"],
+                ] as unknown as number,
               }}
               paint={{
                 "text-color": "#5c4a3a",
@@ -1077,9 +1219,12 @@ function MapInner({
                   "interpolate",
                   ["linear"],
                   ["get", "point_count"],
-                  2, 12,
-                  10, 22,
-                  30, 32,
+                  2,
+                  12,
+                  10,
+                  22,
+                  30,
+                  32,
                 ] as unknown as number,
                 "circle-color": "#c0392b",
                 "circle-opacity": SHOP_FADE_CIRCLE,
@@ -1090,12 +1235,18 @@ function MapInner({
               type="symbol"
               filter={["has", "point_count"]}
               layout={{
-                "text-field": ["to-string", ["get", "point_count"]] as unknown as string,
+                "text-field": [
+                  "to-string",
+                  ["get", "point_count"],
+                ] as unknown as string,
                 "text-font": ["Noto Sans Regular"],
                 "text-size": 11,
                 "text-allow-overlap": true,
               }}
-              paint={{ "text-color": "#ffffff", "text-opacity": SHOP_FADE_TEXT }}
+              paint={{
+                "text-color": "#ffffff",
+                "text-opacity": SHOP_FADE_TEXT,
+              }}
             />
             <Layer
               id="shop-unclustered"
@@ -1106,10 +1257,14 @@ function MapInner({
                   "interpolate",
                   ["linear"],
                   ["sqrt", ["max", ["get", "artistCount"], 1]],
-                  1, 8,
-                  2, 10,
-                  4, 14,
-                  7, 18,
+                  1,
+                  8,
+                  2,
+                  10,
+                  4,
+                  14,
+                  7,
+                  18,
                 ] as unknown as number,
                 "circle-color": "#c0392b",
                 "circle-opacity": SHOP_FADE_CIRCLE,
@@ -1124,12 +1279,18 @@ function MapInner({
                 [">", ["get", "artistCount"], 0],
               ]}
               layout={{
-                "text-field": ["to-string", ["get", "artistCount"]] as unknown as string,
+                "text-field": [
+                  "to-string",
+                  ["get", "artistCount"],
+                ] as unknown as string,
                 "text-font": ["Noto Sans Regular"],
                 "text-size": 10,
                 "text-allow-overlap": true,
               }}
-              paint={{ "text-color": "#ffffff", "text-opacity": SHOP_FADE_TEXT }}
+              paint={{
+                "text-color": "#ffffff",
+                "text-opacity": SHOP_FADE_TEXT,
+              }}
             />
             <Layer
               id="shop-unclustered-label"
@@ -1151,7 +1312,6 @@ function MapInner({
             />
           </Source>
         )}
-
       </MapGL>
 
       {!isMobile && tooltipData && (
@@ -1161,11 +1321,7 @@ function MapInner({
           style={{ position: "fixed", pointerEvents: "none" }}
         >
           <div className={styles.tooltipCity}>
-            {[
-              tooltipData.name,
-              tooltipData.stateName,
-              tooltipData.countryName,
-            ]
+            {[tooltipData.name, tooltipData.stateName, tooltipData.countryName]
               .filter(Boolean)
               .join(", ")}
           </div>
