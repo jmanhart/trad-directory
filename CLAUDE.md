@@ -125,12 +125,18 @@ one that breaks the extension (missing handler or rejected method).
 - `REDIS_URL` - Redis cache (optional)
 - `CRON_SECRET` - Cron job auth
 - `SENTRY_AUTH_TOKEN` - Sentry source maps
+- `IG_SESSIONID` - burner Instagram `sessionid` cookie for the local link checker (`.env.local` only)
 
 ## Cron Jobs
 
-- **Instagram link checker:** Runs every 15 min, 2-6 AM UTC (configured in `vercel.json`)
-- Checks batches of 50 profiles, stores results in `link_check_results`
-- Admin view at `/admin/broken-links`
+- **Instagram link checker:** The reliable path is **local** —
+  `npm run check-links` (`scripts/checkInstagramLinks.js`), authenticated with a
+  burner IG `sessionid` (`IG_SESSIONID` in `.env.local`), run from a residential
+  IP in resumable batches. Writes `link_check_results`; admin view at
+  `/admin/broken-links`.
+- The Vercel cron (`0 2-5 * * *`) hits the same IG endpoint anonymously, which
+  IG blocks (every call → 429 → no status change) and penalizes on datacenter
+  IPs — it confirms nothing on its own. Kept for Sentry monitoring only.
 
 ## Known Tech Debt / Future Improvements
 

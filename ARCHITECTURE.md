@@ -188,7 +188,7 @@ Protected by `_middleware/auth.ts` which checks `Authorization: Bearer ${ADMIN_A
 
 | Endpoint | Schedule | Purpose |
 |---|---|---|
-| `checkInstagramLinks` | Every 15 min, 2–6 AM UTC | Batch-checks 50 Instagram profiles per run |
+| `checkInstagramLinks` | Hourly, 2–5 AM UTC | Anonymous IG probe — blocked by IG since 2026; real checker is local `npm run check-links` (see below) |
 | `backup` | Sundays, 7 AM UTC | Exports all tables to GitHub backup repo |
 
 ### Services Layer
@@ -289,10 +289,30 @@ CSS Modules (`.module.css` files) scoped to each component. Design tokens define
 ## Cron Jobs
 
 ### Instagram Link Checker
-- **Schedule:** `*/15 2-6 * * *` (every 15 min, 2–6 AM UTC)
-- **How:** Fetches 50 profiles per run from a cursor-tracked queue. Sends HEAD requests to Instagram with 3–5s random delays to avoid rate limiting. Stores results in `link_check_results`.
-- **Monitoring:** Sentry check-in (`instagram-link-checker` monitor). Broken links logged as Sentry warnings.
-- **Admin view:** `/admin/broken-links`
+
+Confirms whether an artist/shop Instagram handle still exists. A dead handle
+almost always means the person renamed their account — the flag is a to-do to
+go find the new handle manually. State machine lives in
+`api/_utils/linkHealth.ts` (shared by every checker): one dead probe →
+`suspect`, three consecutive → `dead`; any `alive` resets. Results in
+`link_check_results`, surfaced at `/admin/broken-links`.
+
+**Two execution paths — the local one is the one that works:**
+
+- **Local authenticated batch (primary):** `npm run check-links`
+  (`scripts/checkInstagramLinks.js`). Runs from your residential IP with a
+  burner IG account's `sessionid` cookie (`IG_SESSIONID` in `.env.local`) and
+  calls IG's `web_profile_info` endpoint: `200`+user → alive, `404` → dead,
+  `401/403` → session expired (stops, refresh the cookie), `429` → exponential
+  backoff. Processes the full due queue in polite batches; resumable (Ctrl-C and
+  re-run). Flags: `--dry-run`, `--limit N`, `--all`, `--verbose`.
+- **Vercel cron (`api/checkInstagramLinks.ts`, `0 2-5 * * *`):** same endpoint
+  but **anonymous**. As of 2026 IG blocks anonymous `web_profile_info` (every
+  call → `429` → `unknown` → no status change) *and* flags Vercel's datacenter
+  IPs hardest, so this path confirms nothing on its own. Left in place for
+  monitoring/Sentry check-ins only; the local script is the source of truth.
+- **Monitoring:** Sentry check-in (`instagram-link-checker` monitor); newly-dead
+  links captured as Sentry warnings.
 
 ### Database Backup
 - **Schedule:** `0 7 * * 0` (Sundays 7 AM UTC)
