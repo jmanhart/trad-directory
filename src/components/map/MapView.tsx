@@ -429,10 +429,13 @@ function MapInner({
   const handleMapClick = useCallback(
     (e: MapLayerMouseEvent) => {
       const feat = e.features?.[0];
+      // Normalize the invisible "-hit" tap-target layers to their visual
+      // counterpart so the switch below treats a ring tap like a dot tap.
+      const layerId = feat?.layer?.id?.replace(/-hit$/, "");
 
       // Dot-density: cluster click expands to the next zoom; city point opens
       // the panel and fits the viewport to that city's shops.
-      if (feat?.layer?.id === "clusters") {
+      if (layerId === "clusters") {
         const clusterId = feat.properties?.cluster_id;
         const geom = feat.geometry;
         if (geom.type !== "Point") return;
@@ -460,7 +463,7 @@ function MapInner({
         }
         return;
       }
-      if (feat?.layer?.id === "unclustered") {
+      if (layerId === "unclustered") {
         const p = feat.properties || {};
         const geom = feat.geometry;
         if (geom.type !== "Point") return;
@@ -484,7 +487,7 @@ function MapInner({
         onCityClick?.(city);
         return;
       }
-      if (feat?.layer?.id === "shop-clusters") {
+      if (layerId === "shop-clusters") {
         const clusterId = feat.properties?.cluster_id;
         const geom = feat.geometry;
         if (geom.type !== "Point") return;
@@ -510,7 +513,7 @@ function MapInner({
         }
         return;
       }
-      if (feat?.layer?.id === "shop-unclustered") {
+      if (layerId === "shop-unclustered") {
         const p = feat.properties || {};
         onShopClick?.({ id: p.shopId, shop_name: p.shopName });
         return;
@@ -543,12 +546,13 @@ function MapInner({
         return;
       }
       const feat = e.features[0];
+      const layerId = feat.layer?.id?.replace(/-hit$/, "");
       // Dot-density hover: pointer + tooltip on clusters and city points.
-      if (feat.layer?.id === "clusters" || feat.layer?.id === "unclustered") {
+      if (layerId === "clusters" || layerId === "unclustered") {
         if (mapRef.current) mapRef.current.getCanvas().style.cursor = "pointer";
         const p = feat.properties || {};
         const data =
-          feat.layer.id === "clusters"
+          layerId === "clusters"
             ? {
                 name: "",
                 stateName: null,
@@ -577,11 +581,11 @@ function MapInner({
         return;
       }
       if (
-        feat.layer?.id === "shop-clusters" ||
-        feat.layer?.id === "shop-unclustered"
+        layerId === "shop-clusters" ||
+        layerId === "shop-unclustered"
       ) {
         if (mapRef.current) mapRef.current.getCanvas().style.cursor = "pointer";
-        if (feat.layer.id === "shop-unclustered") {
+        if (layerId === "shop-unclustered") {
           const p = feat.properties || {};
           const data = {
             name: p.shopName,
@@ -741,8 +745,8 @@ function MapInner({
         onMouseLeave={handleMapMouseLeave}
         interactiveLayerIds={
           zoom >= 9.5
-            ? ["clusters", "unclustered", "shop-clusters", "shop-unclustered"]
-            : ["clusters", "unclustered"]
+            ? ["clusters", "unclustered", "unclustered-hit", "shop-clusters", "shop-unclustered", "shop-unclustered-hit"]
+            : ["clusters", "unclustered", "unclustered-hit"]
         }
         scrollZoom={{
           around: "center",
@@ -1057,6 +1061,19 @@ function MapInner({
                 "text-opacity": cityLabelOpacity,
               }}
             />
+            <Layer
+              id="unclustered-hit"
+              type="circle"
+              filter={["!", ["has", "point_count"]]}
+              paint={{
+                // Invisible finger-friendly tap target (~44px on mobile) so
+                // small city dots are easy to hit; visuals unchanged. Sits on
+                // top; handlers strip the "-hit" suffix to treat it as a dot.
+                "circle-radius": isMobile ? 22 : 12,
+                "circle-color": "#000000",
+                "circle-opacity": 0,
+              }}
+            />
           </Source>
         )}
 
@@ -1150,6 +1167,16 @@ function MapInner({
                 "text-color": "#7a2318",
                 "text-halo-color": "#f3efe9",
                 "text-halo-width": 1.4,
+              }}
+            />
+            <Layer
+              id="shop-unclustered-hit"
+              type="circle"
+              filter={["!", ["has", "point_count"]]}
+              paint={{
+                "circle-radius": isMobile ? 22 : 12,
+                "circle-color": "#000000",
+                "circle-opacity": 0,
               }}
             />
           </Source>
