@@ -96,7 +96,8 @@ const LEGACY_ADMIN_PATHS = [
 
 function AppContent() {
   const location = useLocation();
-  const isHomePage = location.pathname === "/";
+  const isHomePage =
+    location.pathname === "/" || location.pathname === "/home";
   const isMapPage = location.pathname === "/map";
   const isAdminRoute = location.pathname.startsWith("/admin");
   const isAdminLayoutRoute =
@@ -137,7 +138,8 @@ function AppContent() {
         className={`${styles.mainContent} ${!showFooter ? styles.mainContentNoFixedFooter : ""} ${isAdminLayoutRoute ? styles.adminLayoutMain : isAdminRoute ? styles.adminContent : ""}`}
       >
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<Navigate to="/map" replace />} />
+          <Route path="/home" element={<HomePage />} />
           <Route path="/artists" element={<AllArtistsPage />} />
           <Route path="/shops" element={<AllShopsPage />} />
           <Route path="/countries" element={<AllCountriesPage />} />
