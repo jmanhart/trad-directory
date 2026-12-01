@@ -36,6 +36,25 @@ const animMs = (ms: number): number =>
     ? 0
     : ms;
 
+// City/shop dot layers, bottom→top. The OSM vector-tile road/water layers mount
+// asynchronously (after these dots), so they can land on top; we re-raise this
+// overlay to the top on every map idle to keep dots above roads.
+const OVERLAY_LAYER_IDS = [
+  "clusters",
+  "cluster-count",
+  "cluster-label",
+  "unclustered",
+  "unclustered-count",
+  "unclustered-label",
+  "unclustered-hit",
+  "shop-clusters",
+  "shop-cluster-count",
+  "shop-unclustered",
+  "shop-unclustered-count",
+  "shop-unclustered-label",
+  "shop-unclustered-hit",
+];
+
 
 // Countries whose artist data is rich enough to drill down to individual
 // states/provinces (state clustering on the map + state breadcrumb in the
@@ -298,6 +317,18 @@ function MapInner({
       const crossed = (prev > 1.8) !== (z > 1.8) || (prev >= 9.5) !== (z >= 9.5);
       return crossed ? z : prev;
     });
+  }, []);
+
+  // Keep the dot overlay above the async-loaded OSM road/water layers. Cheap
+  // getLayersOrder guard so we only reorder when something landed on top.
+  const raiseOverlay = useCallback(() => {
+    const m = mapRef.current?.getMap();
+    if (!m) return;
+    const present = OVERLAY_LAYER_IDS.filter(id => m.getLayer(id));
+    if (present.length === 0) return;
+    const order = m.getLayersOrder();
+    if (order[order.length - 1] === present[present.length - 1]) return;
+    for (const id of present) m.moveLayer(id);
   }, []);
 
   // Handle map zoom changes
@@ -760,6 +791,7 @@ function MapInner({
           // the user on a crooked map. Keep north locked.
           mapRef.current?.getMap().touchZoomRotate.disableRotation();
         }}
+        onIdle={raiseOverlay}
         onZoom={handleZoom}
         onClick={handleMapClick}
         onMouseMove={handleMapMouseMove}
