@@ -377,23 +377,13 @@ function MapInner({
   const prevPanelOpenRef = useRef(false);
   useEffect(() => {
     if (prevPanelOpenRef.current && !panelOpen && mapRef.current) {
-      const m = mapRef.current;
-      // eslint-disable-next-line no-console
-      console.log("[recenter] fire; padding before =", JSON.stringify(m.getPadding?.()));
-      m.easeTo({
+      mapRef.current.easeTo({
         padding: { top: 0, bottom: 0, left: 0, right: 0 },
         duration: 650,
       });
-      // eslint-disable-next-line no-console
-      console.log("[recenter] easeTo called; padding after =", JSON.stringify(m.getPadding?.()));
     }
     prevPanelOpenRef.current = !!panelOpen;
   }, [panelOpen]);
-
-  // TEMP DEBUG: expose map instance for live easeTo testing
-  useEffect(() => {
-    (window as unknown as { __map?: unknown }).__map = mapRef.current;
-  });
 
   // Move tooltip via DOM
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
