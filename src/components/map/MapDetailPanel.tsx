@@ -1,4 +1,4 @@
-import { useState, useMemo, Fragment } from "react";
+import { useState, useMemo } from "react";
 import { Tabs } from "../common/Tabs";
 import { CountBadge } from "../common/CountBadge";
 import type { Artist } from "../../types/entities";
@@ -274,29 +274,6 @@ export default function MapDetailPanel({
       <div className={styles.heroRegion}>
         <PanelHeroBackground />
         <div className={styles.heroContent}>
-
-      {breadcrumb && breadcrumb.length > 1 && (
-        <nav className={styles.breadcrumb} aria-label="Location path">
-          {breadcrumb.map((crumb, i) => (
-            <Fragment key={i}>
-              {i > 0 && (
-                <span className={styles.breadcrumbSeparator}>›</span>
-              )}
-              {crumb.onClick ? (
-                <button
-                  type="button"
-                  className={styles.breadcrumbLink}
-                  onClick={crumb.onClick}
-                >
-                  {crumb.label}
-                </button>
-              ) : (
-                <span className={styles.breadcrumbCurrent}>{crumb.label}</span>
-              )}
-            </Fragment>
-          ))}
-        </nav>
-      )}
 
       <div className={styles.header}>
         <div>
