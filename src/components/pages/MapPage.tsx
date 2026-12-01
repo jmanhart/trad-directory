@@ -18,6 +18,7 @@ import Tag from "../../components/common/Tag";
 import Tooltip from "../../components/common/Tooltip";
 import IntroModal from "../../components/common/IntroModal";
 import { formatArtistLocation } from "../../utils/formatArtistLocation";
+import { getFeedback } from "@sentry/react";
 import styles from "./MapPage.module.css";
 
 interface SelectedRegion {
@@ -74,6 +75,16 @@ export default function MapPage() {
 
   // Track which query we last processed to avoid re-processing
   const lastProcessedQuery = useRef<string | null>(null);
+
+  // The Beta tag doubles as the feedback trigger. Replaces the old floating
+  // "Got Feedback?" button, which overlapped the search suggestions on mobile.
+  // Feedback is registered in production only; in dev attachTo is a no-op.
+  const betaRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const feedback = getFeedback();
+    if (!feedback || !betaRef.current) return;
+    return feedback.attachTo(betaRef.current);
+  }, []);
 
   // Watch URL params to fly to a city
   // Supports ?city=X&state=Y (deep link) or ?q=X (search from top bar)
@@ -774,7 +785,18 @@ export default function MapPage() {
             placeholder="Search artist, shop, or city..."
           />
         </div>
-        <div className={styles.betaBadge}>
+        <div
+          className={styles.betaBadge}
+          ref={betaRef}
+          role="button"
+          tabIndex={0}
+          onKeyDown={e => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              betaRef.current?.click();
+            }
+          }}
+        >
           <Tooltip
             content="This is a beta and still working out the kinks"
             placement="bottom"
