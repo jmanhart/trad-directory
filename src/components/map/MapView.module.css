@@ -194,4 +194,12 @@
   .zoomControls {
     display: none;
   }
+
+  /* Drop the canvas drop-shadow on mobile: it forces the compositor to
+     recompute a 24px blur of the full-screen WebGL surface on every frame the
+     globe repaints (rotate/pan/zoom), which tanks framerate on phones. The
+     halo is a subtle lift that mobile doesn't need. */
+  .mapWrapper :global(.maplibregl-canvas) {
+    filter: none;
+  }
 }
