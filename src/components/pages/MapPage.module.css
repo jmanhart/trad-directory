@@ -147,7 +147,10 @@
   left: 0;
   right: 0;
   z-index: 20;
-  background: var(--color-surface);
+  /* Match the panel hero tint so the drag-handle strip blends into the hero
+     instead of leaving a white gap above it. The list content (white card)
+     covers the rest. */
+  background: var(--color-background);
   border-radius: 12px 12px 0 0;
   box-shadow: var(--shadow-lg);
   height: 90dvh;
