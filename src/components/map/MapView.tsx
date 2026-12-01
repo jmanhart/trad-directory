@@ -725,7 +725,7 @@ function MapInner({
       onMouseMove={handleMouseMove}
     >
       <div
-        className={styles.zoomControls}
+        className={`${styles.zoomControls} ${panelOpen ? styles.zoomControlsRaised : ""}`}
         onClick={e => e.stopPropagation()}
       >
         <button
