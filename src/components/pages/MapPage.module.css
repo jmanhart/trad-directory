@@ -6,6 +6,9 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* Stop iOS/Android pull-to-refresh & overscroll glow from firing when the
+     finger pans the map (the map owns the full viewport). */
+  overscroll-behavior: none;
   z-index: 1;
 }
 
@@ -193,6 +196,8 @@
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  /* Keep the artist-list scroll from chaining into map pan / pull-to-refresh. */
+  overscroll-behavior: contain;
 }
 
 /* ── Mobile overrides ── */
