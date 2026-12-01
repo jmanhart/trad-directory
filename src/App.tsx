@@ -80,6 +80,7 @@ const PAGES_WITHOUT_FOOTER = [
   "/shops",
   "/countries",
   "/store",
+  "/",
   "/map",
 ];
 
@@ -96,9 +97,9 @@ const LEGACY_ADMIN_PATHS = [
 
 function AppContent() {
   const location = useLocation();
-  const isHomePage =
-    location.pathname === "/" || location.pathname === "/home";
-  const isMapPage = location.pathname === "/map";
+  const isHomePage = location.pathname === "/home";
+  const isMapPage =
+    location.pathname === "/" || location.pathname === "/map";
   const isAdminRoute = location.pathname.startsWith("/admin");
   const isAdminLayoutRoute =
     isAdminRoute && !LEGACY_ADMIN_PATHS.includes(location.pathname);
@@ -138,7 +139,7 @@ function AppContent() {
         className={`${styles.mainContent} ${!showFooter ? styles.mainContentNoFixedFooter : ""} ${isAdminLayoutRoute ? styles.adminLayoutMain : isAdminRoute ? styles.adminContent : ""}`}
       >
         <Routes>
-          <Route path="/" element={<Navigate to="/map" replace />} />
+          <Route path="/" element={<MapPage />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/artists" element={<AllArtistsPage />} />
           <Route path="/shops" element={<AllShopsPage />} />
