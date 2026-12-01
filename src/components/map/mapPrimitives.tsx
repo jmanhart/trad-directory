@@ -15,8 +15,10 @@ maplibregl.addProtocol("pmtiles", pmtilesProtocol.tile);
 // SearchResultMapPreview (search results). Keeping these in one module avoids
 // duplicating the token-free MapLibre style + border-loading logic.
 
+// 110m (low-detail) is plenty for the flat gray country fills on the globe —
+// ~105KB vs ~738KB for 50m, and far less main-thread TopoJSON→GeoJSON work.
 export const WORLD_GEO_URL =
-  "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
+  "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 // US states for the small non-interactive previews (MapBorders). The full
 // interactive /map uses a higher-fidelity PMTiles vector tileset instead.
 export const US_STATES_GEO_URL =
