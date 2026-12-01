@@ -13,6 +13,24 @@
   filter: drop-shadow(0 0 24px rgba(0, 0, 0, 0.12));
 }
 
+/* Loading pill shown centered-top while /api/mapData is still fetching, so a
+   slow connection doesn't just show an empty globe. Theme-token driven. */
+.mapLoading {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 0.375rem 0.875rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
 .tooltip {
   position: fixed;
   background: rgba(0, 0, 0, 0.9);

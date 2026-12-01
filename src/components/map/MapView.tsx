@@ -28,6 +28,14 @@ const ZOOM_CITY = 6.5;
 const DEFAULT_CENTER: [number, number] = [-97, 39];
 const DEFAULT_ZOOM = 2.6;
 
+// Respect the OS "reduce motion" preference: collapse camera animation
+// durations to 0 so flyTo/easeTo jump rather than sweep (vestibular safety).
+const animMs = (ms: number): number =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ? 0
+    : ms;
+
 
 // Countries whose artist data is rich enough to drill down to individual
 // states/provinces (state clustering on the map + state breadcrumb in the
@@ -207,6 +215,7 @@ function MapInner({
   shops = [],
   onShopClick,
   selectedCity,
+  loading,
 }: MapViewProps) {
   const isMobile = useIsMobile();
   const mapRef = useRef<MapRef>(null);
@@ -229,7 +238,7 @@ function MapInner({
     mapRef.current.easeTo({
       center: geoTargetRef.current,
       zoom: DEFAULT_ZOOM,
-      duration: 1400,
+      duration: animMs(1400),
     });
   }, []);
 
@@ -269,8 +278,8 @@ function MapInner({
     shopCount: number;
   } | null>(null);
 
-  const [zoom, setZoom] = useState(1.5);
-  const zoomRef = useRef(1.5);
+  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+  const zoomRef = useRef(DEFAULT_ZOOM);
 
   // Load GeoJSON data
   const worldGeoJSON = useGeoJSON(WORLD_GEO_URL, "countries");
@@ -329,7 +338,7 @@ function MapInner({
             [minLng, minLat],
             [maxLng, maxLat],
           ],
-          { padding: getMapPadding(), duration: 1000, maxZoom: 13 }
+          { padding: getMapPadding(), duration: animMs(1000), maxZoom: 13 }
         );
         const span = Math.max(maxLng - minLng, maxLat - minLat, 0.02);
         const estimatedZoom = Math.min(Math.log2(360 / span) + 0.5, 13);
@@ -339,7 +348,7 @@ function MapInner({
         mapRef.current.flyTo({
           center,
           zoom,
-          duration: 1000,
+          duration: animMs(1000),
           padding: getMapPadding(),
         });
         syncTier(zoom);
@@ -360,7 +369,7 @@ function MapInner({
         mapRef.current.flyTo({
           center: flyTo.coordinates,
           zoom: mlZoom,
-          duration: 1200,
+          duration: animMs(1200),
           padding: getMapPadding(),
         });
         syncTier(mlZoom);
@@ -379,7 +388,7 @@ function MapInner({
     if (prevPanelOpenRef.current && !panelOpen && mapRef.current) {
       mapRef.current.easeTo({
         padding: { top: 0, bottom: 0, left: 0, right: 0 },
-        duration: 650,
+        duration: animMs(650),
       });
     }
     prevPanelOpenRef.current = !!panelOpen;
@@ -406,11 +415,11 @@ function MapInner({
   }, []);
 
   const handleZoomIn = useCallback(() => {
-    mapRef.current?.zoomIn({ duration: 300 });
+    mapRef.current?.zoomIn({ duration: animMs(300) });
   }, []);
 
   const handleZoomOut = useCallback(() => {
-    mapRef.current?.zoomOut({ duration: 300 });
+    mapRef.current?.zoomOut({ duration: animMs(300) });
   }, []);
 
   const handleReset = useCallback(() => {
@@ -419,7 +428,7 @@ function MapInner({
       zoom: DEFAULT_ZOOM,
       bearing: 0,
       pitch: 0,
-      duration: 800,
+      duration: animMs(800),
     });
     syncTier(DEFAULT_ZOOM);
     onCountrySelect?.(null);
@@ -455,7 +464,7 @@ function MapInner({
               mapRef.current?.easeTo({
                 center: coords,
                 zoom: z + 0.3,
-                duration: 600,
+                duration: animMs(600),
               });
               syncTier(z + 0.3);
             })
@@ -505,7 +514,7 @@ function MapInner({
               mapRef.current?.easeTo({
                 center: coords,
                 zoom: z + 0.3,
-                duration: 600,
+                duration: animMs(600),
               });
               syncTier(z + 0.3);
             })
@@ -694,6 +703,9 @@ function MapInner({
           title={
             projection === "globe" ? "Switch to flat map" : "Switch to globe"
           }
+          aria-label={
+            projection === "globe" ? "Switch to flat map" : "Switch to globe"
+          }
         >
           {projection === "globe" ? "2D" : "3D"}
         </button>
@@ -701,6 +713,7 @@ function MapInner({
           className={styles.zoomButton}
           onClick={handleZoomIn}
           title="Zoom in"
+          aria-label="Zoom in"
         >
           +
         </button>
@@ -708,6 +721,7 @@ function MapInner({
           className={styles.zoomButton}
           onClick={handleZoomOut}
           title="Zoom out"
+          aria-label="Zoom out"
         >
           −
         </button>
@@ -716,11 +730,18 @@ function MapInner({
             className={styles.zoomButton}
             onClick={handleReset}
             title="Reset zoom"
+            aria-label="Reset zoom"
           >
             ↺
           </button>
         )}
       </div>
+
+      {loading && cityData.length === 0 && (
+        <div className={styles.mapLoading} role="status" aria-live="polite">
+          Loading map…
+        </div>
+      )}
 
       <MapGL
         ref={mapRef}
