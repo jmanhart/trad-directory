@@ -337,17 +337,20 @@
     padding: 0.75rem 1rem;
   }
 
-  .breadcrumb {
-    padding: 0.25rem 1rem 0;
-  }
-
+  /* Mobile type runs larger — the panel read too small on phones. Names wrap
+     instead of truncating (room allows). */
   .title {
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-2xl);
   }
 
   .subtitle {
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
     margin: 0.125rem 0 0;
+  }
+
+  /* Center the Artists/Shops tabs on mobile. */
+  .tabs {
+    justify-content: center;
   }
 
   .dragHandle {
@@ -360,9 +363,23 @@
 
   .listItem {
     min-height: 44px;
-    padding: 0.625rem 1rem;
+    padding: 0.75rem 1rem;
     margin: 0;
     width: 100%;
+    align-items: flex-start;
+  }
+
+  .artistName,
+  .shopName {
+    font-size: var(--font-size-base);
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    flex: 1;
+  }
+
+  .handle {
+    font-size: var(--font-size-sm);
   }
 
   .cityGroupHeader {
@@ -370,22 +387,17 @@
     min-height: 44px;
   }
 
+  .cityGroupName {
+    font-size: var(--font-size-base);
+  }
+
   .cityGroup .listItem {
     padding-left: 2rem;
   }
 
+  /* No close button on mobile — swipe the sheet down to dismiss. */
   .headerActions {
-    top: 0.5rem;
-    right: 0.5rem;
-  }
-
-  .closeButton {
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
+    display: none;
   }
 
   .loading {
