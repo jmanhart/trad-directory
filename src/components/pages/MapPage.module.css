@@ -174,11 +174,17 @@
 }
 
 .dragHandleArea {
+  /* Overlay the handle on top of the panel hero so the hero background (tint +
+     flash illustrations) fills the full top of the sheet, behind the handle. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 0 4px;
-  flex-shrink: 0;
+  padding: 10px 0 6px;
   cursor: grab;
   touch-action: none;
   -webkit-user-select: none;
@@ -203,6 +209,32 @@
   -webkit-overflow-scrolling: touch;
   /* Keep the artist-list scroll from chaining into map pan / pull-to-refresh. */
   overscroll-behavior: contain;
+}
+
+/* Content clearance so the last list items can scroll clear of the pinned bar. */
+.withIgBar {
+  padding-bottom: 5rem;
+}
+
+/* Instagram CTA pinned to the bottom of the viewport (outside the transformed
+   sheet, so it stays put while the card scrolls behind it). Shown for the
+   artist/shop panels on mobile. */
+.mobileIgBar {
+  position: fixed;
+  bottom: 0.75rem;
+  left: 1rem;
+  right: 1rem;
+  z-index: 25;
+  display: block;
+  text-align: center;
+  padding: 0.875rem 1rem;
+  background: var(--color-text-primary);
+  color: var(--color-surface);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  border-radius: 10px;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 
 /* ── Mobile overrides ── */
