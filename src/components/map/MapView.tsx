@@ -145,18 +145,11 @@ const dotRadius = (prop: string) =>
     26, 40,
   ] as unknown as number;
 
-// Subtle warm ramp: light terracotta -> burnt orange -> deep sienna as count rises.
-const dotColor = (prop: string) =>
-  [
-    "interpolate",
-    ["linear"],
-    ["get", prop],
-    1, "#dd9b76",
-    6, "#d07a4e",
-    18, "#c2410c",
-    45, "#9a3412",
-    120, "#7a1f1a",
-  ] as unknown as string;
+// Single, consistent fill for every city dot/cluster so they all read as
+// tappable markers — count is carried by size + the printed number, not color
+// (the old light→dark ramp made low-count dots look faded/disabled on the tan
+// map). Matches --map-marker-bg-active.
+const CITY_DOT_COLOR = "#c2410c";
 
 // Shops (dots, count badges, and name labels) stay hidden at world/region zoom
 // so the overview reads as city dots only, then snap to FULL opacity as soon as
@@ -1083,8 +1076,11 @@ function MapInner({
               filter={["has", "point_count"]}
               paint={{
                 "circle-radius": dotRadius("artists"),
-                "circle-color": dotColor("artists"),
+                "circle-color": CITY_DOT_COLOR,
                 "circle-opacity": 1,
+                "circle-stroke-width": 1.5,
+                "circle-stroke-color": "#ffffff",
+                "circle-stroke-opacity": 1,
               }}
             />
             <Layer
@@ -1129,9 +1125,9 @@ function MapInner({
               filter={["!", ["has", "point_count"]]}
               paint={{
                 "circle-radius": cityRadius,
-                "circle-color": dotColor("artistCount"),
+                "circle-color": CITY_DOT_COLOR,
                 "circle-opacity": 1,
-                "circle-stroke-width": ["case", ["get", "isSelected"], 3, 0] as unknown as number,
+                "circle-stroke-width": ["case", ["get", "isSelected"], 3, 1.5] as unknown as number,
                 "circle-stroke-color": "#ffffff",
                 "circle-stroke-opacity": 1,
               }}
