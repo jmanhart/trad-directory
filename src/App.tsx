@@ -11,13 +11,11 @@ import AboutPage from "./components/pages/AboutPage";
 import ShopPage from "./components/pages/ShopPage";
 import StorePage from "./components/pages/StorePage";
 import SearchResults from "./components/pages/SearchResults";
-import LogoTypePlayground from "./components/logo/LogoTypePlayground";
 import AllArtistsPage from "./components/pages/AllArtistsPage";
 import AllShopsPage from "./components/pages/AllShopsPage";
 import AllCountriesPage from "./components/pages/AllCountriesPage";
 import UnitedStatesMapPage from "./components/pages/UnitedStatesMapPage";
 import MapPage from "./components/pages/MapPage";
-import TypeTestingPage from "./components/pages/TypeTestingPage";
 import styles from "./App.module.css";
 import { Sentry } from "./utils/sentry";
 import ArtistPage from "./components/pages/ArtistPage";
@@ -148,10 +146,8 @@ function AppContent() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/united-states" element={<UnitedStatesMapPage />} />
           <Route path="/map" element={<MapPage />} />
-          <Route path="/type-test" element={<TypeTestingPage />} />
           <Route path="/shop/:slugOrId" element={<ShopPage />} />
           <Route path="/search-results" element={<SearchResults />} />
-          <Route path="/logo-type" element={<LogoTypePlayground />} />
           <Route path="/artist/:slugOrId" element={<ArtistPage />} />
           <Route path="/city/:slug" element={<CityPage />} />
           {flags.accounts && (
