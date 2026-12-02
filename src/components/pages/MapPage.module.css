@@ -159,18 +159,8 @@
   flex-direction: column;
   overflow: hidden;
   will-change: transform;
-  /* Start at peek: push down by (90 - 33) = 57vh so only ~1/3 screen is visible */
-  transform: translateY(57dvh);
-  animation: slideUpToPeek 0.3s ease-out;
-}
-
-@keyframes slideUpToPeek {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(57dvh);
-  }
+  /* Start hidden; useBottomSheet slides it up to the right snap on open. */
+  transform: translateY(100%);
 }
 
 .dragHandleArea {
