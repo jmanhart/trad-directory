@@ -245,7 +245,46 @@
     padding: 0.75rem 1rem;
   }
 
+  /* Larger mobile type throughout — the panel read too small on phones. */
   .nameLink {
+    font-size: var(--font-size-2xl);
+  }
+
+  .handle {
+    font-size: var(--font-size-base);
+  }
+
+  .sectionLabel {
+    font-size: var(--font-size-sm);
+  }
+
+  .location,
+  .detailLink {
+    font-size: var(--font-size-lg);
+  }
+
+  .artistName {
+    font-size: var(--font-size-lg);
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    flex: 1;
+  }
+
+  .artistHandle {
+    font-size: var(--font-size-base);
+  }
+
+  .statValue {
+    font-size: var(--font-size-xl);
+  }
+
+  .statLabel {
+    font-size: var(--font-size-sm);
+  }
+
+  .instagramButton,
+  .viewPageLink {
     font-size: var(--font-size-base);
   }
 
@@ -263,6 +302,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5rem;
+    font-size: 1.75rem;
   }
 }
