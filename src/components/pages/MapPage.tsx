@@ -757,6 +757,11 @@ export default function MapPage() {
   // Whether any panel is showing
   const hasPanel = !!(selectedCity || selectedRegion || selectedArtist || selectedShop);
 
+  // Instagram is the primary action — on mobile, pin it to the bottom for the
+  // artist/shop panels so it stays put while the card scrolls behind it.
+  const mobileIgHandle =
+    selectedArtist?.instagram_handle || selectedShop?.instagram_handle || null;
+
   const { sheetRef, handleRef, isDragging } = useBottomSheet({
     onDismiss: handleClosePanel,
     isOpen: hasPanel && isMobile,
@@ -879,60 +884,72 @@ export default function MapPage() {
 
       {/* Mobile bottom sheet */}
       {hasPanel && isMobile && (
-        <div className={styles.mobileSheet} ref={sheetRef}>
-          <div className={styles.dragHandleArea} ref={handleRef}>
-            <div className={styles.dragHandleBar} />
+        <>
+          <div className={styles.mobileSheet} ref={sheetRef}>
+            <div className={styles.dragHandleArea} ref={handleRef}>
+              <div className={styles.dragHandleBar} />
+            </div>
+            <div
+              className={`${styles.mobileSheetContent} ${mobileIgHandle ? styles.withIgBar : ""}`}
+              style={{ overflowY: isDragging ? "hidden" : "auto" }}
+            >
+              {selectedArtist ? (
+                <MapArtistPanel
+                  artist={selectedArtist}
+                  onClose={() => setSelectedArtist(null)}
+                  showBackButton
+                />
+              ) : selectedShop ? (
+                <MapShopPanel
+                  shop={selectedShop}
+                  onClose={() => setSelectedShop(null)}
+                  showBackButton
+                  onArtistClick={handleArtistClick}
+                />
+              ) : selectedCity ? (
+                <MapDetailPanel
+                  title={selectedCity.cityName}
+                  subtitle={citySubtitle}
+                  variant="city"
+                  artists={cityArtists}
+                  shops={cityShops}
+                  loading={loadingArtists}
+                  onClose={handleClosePanel}
+                  onArtistClick={handleArtistClick}
+                  onShopClick={handleShopClick}
+                  breadcrumb={breadcrumb}
+                />
+              ) : selectedRegion ? (
+                <MapDetailPanel
+                  title={selectedRegion.name}
+                  subtitle={regionSubtitle}
+                  variant="region"
+                  artists={regionArtists}
+                  shops={regionShops}
+                  cityDots={regionCityDots}
+                  loading={loadingArtists}
+                  onClose={handleClosePanel}
+                  onCityClick={handleRegionCityClick}
+                  onArtistClick={handleArtistClick}
+                  onShopClick={handleShopClick}
+                  groupBy={regionGroupBy}
+                  breadcrumb={breadcrumb}
+                  onStateClick={handleStateClick}
+                />
+              ) : null}
+            </div>
           </div>
-          <div
-            className={styles.mobileSheetContent}
-            style={{ overflowY: isDragging ? "hidden" : "auto" }}
-          >
-            {selectedArtist ? (
-              <MapArtistPanel
-                artist={selectedArtist}
-                onClose={() => setSelectedArtist(null)}
-                showBackButton
-              />
-            ) : selectedShop ? (
-              <MapShopPanel
-                shop={selectedShop}
-                onClose={() => setSelectedShop(null)}
-                showBackButton
-                onArtistClick={handleArtistClick}
-              />
-            ) : selectedCity ? (
-              <MapDetailPanel
-                title={selectedCity.cityName}
-                subtitle={citySubtitle}
-                variant="city"
-                artists={cityArtists}
-                shops={cityShops}
-                loading={loadingArtists}
-                onClose={handleClosePanel}
-                onArtistClick={handleArtistClick}
-                onShopClick={handleShopClick}
-                breadcrumb={breadcrumb}
-              />
-            ) : selectedRegion ? (
-              <MapDetailPanel
-                title={selectedRegion.name}
-                subtitle={regionSubtitle}
-                variant="region"
-                artists={regionArtists}
-                shops={regionShops}
-                cityDots={regionCityDots}
-                loading={loadingArtists}
-                onClose={handleClosePanel}
-                onCityClick={handleRegionCityClick}
-                onArtistClick={handleArtistClick}
-                onShopClick={handleShopClick}
-                groupBy={regionGroupBy}
-                breadcrumb={breadcrumb}
-                onStateClick={handleStateClick}
-              />
-            ) : null}
-          </div>
-        </div>
+          {mobileIgHandle && (
+            <a
+              className={styles.mobileIgBar}
+              href={`https://instagram.com/${mobileIgHandle}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View on Instagram
+            </a>
+          )}
+        </>
       )}
     </div>
   );
