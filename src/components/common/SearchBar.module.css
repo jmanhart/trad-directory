@@ -210,6 +210,17 @@
     width: 100%;
   }
 
+  /* Bigger compact search on mobile so it matches the enlarged panel type. */
+  .compact .input {
+    min-height: 52px;
+    font-size: 18px;
+    padding: 14px 14px 14px 44px;
+  }
+
+  .compact .input::placeholder {
+    font-size: 18px;
+  }
+
   .searchBar.large .inputWrapper {
     max-width: 100%;
     padding: 0 0;
