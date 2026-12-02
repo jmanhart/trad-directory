@@ -215,27 +215,27 @@ export default function useBottomSheet({
     };
   }, [onTouchStart, onTouchMove, onTouchEnd, isOpen]);
 
-  // After the CSS entrance animation finishes, set the inline transform
-  // so the hook owns positioning from this point forward.
+  // Entrance + snap management. On the first open, slide the sheet up from
+  // hidden to the initial snap. When the desired snap changes while already
+  // open (e.g. switching a city panel for a taller artist/shop panel), animate
+  // to the new snap without re-hiding.
+  const wasOpenRef = useRef(false);
   useEffect(() => {
-    const el = sheetRef.current;
-    if (!el) return;
-
-    const onAnimationEnd = () => {
-      applyTransform(snapToTranslateVh(initialSnap), false);
-      setCurrentSnap(initialSnap);
-    };
-
-    el.addEventListener("animationend", onAnimationEnd, { once: true });
-    return () => el.removeEventListener("animationend", onAnimationEnd);
-  }, [initialSnap, applyTransform, snapToTranslateVh, isOpen]);
-
-  // Reset to the initial snap each time the sheet opens, so a stale snap from
-  // a previous open can't be read on first touch (e.g. if the entrance
-  // animationend never fires under prefers-reduced-motion).
-  useEffect(() => {
-    if (isOpen) setCurrentSnap(initialSnap);
-  }, [isOpen, initialSnap]);
+    if (isOpen && !wasOpenRef.current) {
+      wasOpenRef.current = true;
+      applyTransform(100, false);
+      const id = requestAnimationFrame(() => {
+        applyTransform(snapToTranslateVh(initialSnap), true);
+        setCurrentSnap(initialSnap);
+      });
+      return () => cancelAnimationFrame(id);
+    }
+    if (isOpen) {
+      snapTo(initialSnap);
+    } else {
+      wasOpenRef.current = false;
+    }
+  }, [isOpen, initialSnap, applyTransform, snapToTranslateVh, snapTo]);
 
   return {
     sheetRef,

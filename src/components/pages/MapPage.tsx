@@ -765,6 +765,10 @@ export default function MapPage() {
   const { sheetRef, handleRef, isDragging } = useBottomSheet({
     onDismiss: handleClosePanel,
     isOpen: hasPanel && isMobile,
+    // Artist/shop cards are short + have a pinned footer, so open them taller
+    // (half) so the footer sits under the content instead of overlapping the
+    // peek. City/region lists stay at peek.
+    initialSnap: selectedArtist || selectedShop ? "half" : "peek",
   });
 
   return (
