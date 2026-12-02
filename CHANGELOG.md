@@ -14,6 +14,67 @@ From the next tagged release onward this file is maintained automatically by
 [Conventional Commits](https://www.conventionalcommits.org/) — do not hand-edit
 released sections.
 
+## [0.9.0](https://github.com/jmanhart/trad-directory/compare/tattoo-directory-v0.8.0...tattoo-directory-v0.9.0) (2026-12-02)
+
+
+### Added
+
+* **admin:** gender filter in Data Builder ([837af5c](https://github.com/jmanhart/trad-directory/commit/837af5cbd51925f0fbcf070d6298ea5ec3237e9a))
+* cut artist gender over to the genders lookup (app) ([b7ad2dd](https://github.com/jmanhart/trad-directory/commit/b7ad2dd3b8821e7ea8574f13e12d88200b829e7c))
+* **db:** gender lookup table (expand + backfill) ([e21a4e2](https://github.com/jmanhart/trad-directory/commit/e21a4e2749b0f14a76df3d8b7f25e697dd8d0b37))
+* **link-checker:** local authenticated batched Instagram link checker ([0dcebc8](https://github.com/jmanhart/trad-directory/commit/0dcebc81f27c399694cd6f5072955631798557f9))
+* **map:** city dot shows unshopped-artist remainder at city zoom ([7db4a3f](https://github.com/jmanhart/trad-directory/commit/7db4a3f6d973cc4f34442ce51a7bf97bbbb242d8))
+* **map:** finger-friendly tap targets for city & shop dots ([3d2ccb8](https://github.com/jmanhart/trad-directory/commit/3d2ccb85a287a1c545005dcdfba6b9c5ed08b2c7))
+* **map:** hero under drag handle + pinned Instagram CTA on mobile ([f8a43d2](https://github.com/jmanhart/trad-directory/commit/f8a43d26da63985bc722f7f53f3336306bfea0be))
+* **map:** loading indicator, reduced-motion, aria labels, zoom init ([d2277e4](https://github.com/jmanhart/trad-directory/commit/d2277e4f94f31c24ace348fb4e97a5ec29113ece))
+* **map:** one-tap cluster expand (fit to leaves) ([1aa5026](https://github.com/jmanhart/trad-directory/commit/1aa5026b264520870eb57f96df34878b2790a242))
+* **map:** open artist/shop sheet taller so the pinned footer fits ([14e5c71](https://github.com/jmanhart/trad-directory/commit/14e5c7176e5b2fa47f4ad5b3e72045c284c6f2fb))
+* **map:** redesign shop/artist panel details with icons ([23a4a91](https://github.com/jmanhart/trad-directory/commit/23a4a91fbbd048191fe6445b16888ebf61e2b924))
+* **map:** render dots and labels at full opacity ([751968d](https://github.com/jmanhart/trad-directory/commit/751968d5ce7529c14ccd80e32d363ee6e00409da))
+* **map:** show artist count inside shop pins ([2ac786b](https://github.com/jmanhart/trad-directory/commit/2ac786bf34f00c45be3c332ef0242d7af9ef81c9))
+* **map:** show zoom controls on mobile ([8482920](https://github.com/jmanhart/trad-directory/commit/84829204f8d6e051d0a700b8e04f9fe7ee35918e))
+* **routing:** land on the map by default ([a552e4d](https://github.com/jmanhart/trad-directory/commit/a552e4d339f733b34ec0da1296838bf268252240))
+* **seo:** add curated llms.txt for AI agents ([9304791](https://github.com/jmanhart/trad-directory/commit/9304791ad33631617b746a4543b53e75b9e3fa0a))
+* **seo:** add robots.txt + IndexNow key ([58f9886](https://github.com/jmanhart/trad-directory/commit/58f98862a18414651be417f4f16e54614e274910))
+* **seo:** add SEO core (buildSeo SSOT) + client-side meta via helmet ([52ca5d9](https://github.com/jmanhart/trad-directory/commit/52ca5d99afa85d090c1acc92e0ffe3ecfaf1ecbd))
+* **seo:** centralized client meta for static routes (RouteSeo) ([4a8a3ae](https://github.com/jmanhart/trad-directory/commit/4a8a3ae6615db96d1dfbee0c5cf59489b8ab3166))
+* **seo:** city pages (/city/:slug) ([37e1b38](https://github.com/jmanhart/trad-directory/commit/37e1b389e9533a0220782f7beba0f528672fb14f))
+* **seo:** dynamic sitemap.xml from Supabase ([8dd810d](https://github.com/jmanhart/trad-directory/commit/8dd810de20baecd2791f27693fbc93c7dc9141a0))
+* **seo:** gender write shim (A) — accept legacy text, dual-write ([e789a37](https://github.com/jmanhart/trad-directory/commit/e789a37421a6bf3f584c09c815a7b376ef43f336))
+* **seo:** server-render artist + shop pages from Supabase ([125b529](https://github.com/jmanhart/trad-directory/commit/125b52936c3edd3489899fe35d81030624caf73e))
+* **seo:** server-render SEO routes (middleware + api/render) [v1: static] ([df4ea6a](https://github.com/jmanhart/trad-directory/commit/df4ea6ad09b67823afeee8a773fa1991efeb2e51))
+
+
+### Fixed
+
+* **dev:** stop /api proxy from swallowing client api/ module imports ([d15ec3f](https://github.com/jmanhart/trad-directory/commit/d15ec3f05e395719dcc8bd69f85cf311da03782f))
+* **map:** blend the sheet drag-handle into the hero tint ([6dd3fbc](https://github.com/jmanhart/trad-directory/commit/6dd3fbcfde673fcbd0938208f90fa6f67353bd74))
+* **map:** keep city/shop dots above the road layers ([c35fc77](https://github.com/jmanhart/trad-directory/commit/c35fc776ef0ef58f8018aa5af214c8992305ed5f))
+* **map:** keep the clicked city's dot anchored at full opacity ([0cd41ba](https://github.com/jmanhart/trad-directory/commit/0cd41ba67c4d40d6b98aef9cf7eecd3e4ecfa5b7))
+* **map:** lock browser overscroll on the map page ([6f64fb4](https://github.com/jmanhart/trad-directory/commit/6f64fb43baaaebe80fc70559f001e8aa16bdc796))
+* **map:** lock touch rotation, reset bearing/pitch on reset ([ecbe4ce](https://github.com/jmanhart/trad-directory/commit/ecbe4ce18e8d1867e57aa6b7023b7c6470a786d8))
+* **map:** make the Beta tag open feedback; drop floating button ([0c66ad7](https://github.com/jmanhart/trad-directory/commit/0c66ad7b99a565f7b8e2909fe82695cca9aad7cc))
+* **map:** remove the redundant breadcrumb from the detail panel ([e747544](https://github.com/jmanhart/trad-directory/commit/e7475440df1729963d11f3e102b6994488eb677a))
+* **map:** stop mobile feedback button overlapping the search bar ([754620a](https://github.com/jmanhart/trad-directory/commit/754620adb053f5a9a090793e00987e3bcdd3bec0))
+* **map:** use an X (not a back arrow) on the sub-panels ([d6973d5](https://github.com/jmanhart/trad-directory/commit/d6973d5cf00dd7fc67074ebe4c6e59a32ce9e9c2))
+* **routing:** render the map at / instead of redirecting ([399f015](https://github.com/jmanhart/trad-directory/commit/399f01507e0090ef3f16181c4c52fe912be52db8))
+* **seo:** middleware uses raw protocol headers (drop @vercel/functions) ([03be299](https://github.com/jmanhart/trad-directory/commit/03be29984127684c5ae704bbe2cebafe4e2ec708))
+* **seo:** run middleware on the Node.js runtime ([93d2b94](https://github.com/jmanhart/trad-directory/commit/93d2b946a0ae9db17d2f63fd968d6ad8fdf1c22e))
+* **seo:** server render with CJS-safe module boundary (retry) ([f96ac5a](https://github.com/jmanhart/trad-directory/commit/f96ac5ab49a0acbfc2fa467cf95aa8b4926d50ee))
+* **seo:** trim place fields (city/state/country) for clean titles/meta ([34b4500](https://github.com/jmanhart/trad-directory/commit/34b45006c390071cb58c9373df4b8c7df47e64bf))
+
+
+### Changed
+
+* **map:** drop full-canvas drop-shadow on mobile ([d870663](https://github.com/jmanhart/trad-directory/commit/d8706635f2b28ef38ea710454f20a1143331ec53))
+* **map:** throttle zoom-driven re-renders to threshold crossings ([581e95a](https://github.com/jmanhart/trad-directory/commit/581e95ac7fdf21ea0aad5ae644ad2eff9416a9d0))
+* **map:** use 110m world borders instead of 50m ([de08f7f](https://github.com/jmanhart/trad-directory/commit/de08f7fef356598fed81cb4eb2d461e4d59fdae5))
+
+
+### Reverted
+
+* **map:** hide zoom controls on mobile again ([e20c06d](https://github.com/jmanhart/trad-directory/commit/e20c06df35c3e89efd6cc796b572b319c1160de6))
+
 ## [0.8.0](https://github.com/jmanhart/trad-directory/compare/tattoo-directory-v0.7.0...tattoo-directory-v0.8.0) (2026-09-12)
 
 
