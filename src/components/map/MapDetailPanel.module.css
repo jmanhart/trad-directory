@@ -371,7 +371,7 @@
 
   .artistName,
   .shopName {
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-lg);
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
@@ -379,7 +379,7 @@
   }
 
   .handle {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-base);
   }
 
   .cityGroupHeader {
@@ -388,7 +388,7 @@
   }
 
   .cityGroupName {
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-lg);
   }
 
   .cityGroup .listItem {
