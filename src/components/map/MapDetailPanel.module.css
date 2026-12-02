@@ -13,6 +13,9 @@
 .heroRegion {
   position: relative;
   flex-shrink: 0;
+  /* Subtle deep-red separator between the header and the list. */
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
 
 .heroContent {
@@ -109,7 +112,8 @@
 .tabs {
   margin-bottom: 0;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--gray-200);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
 
 .list {
@@ -334,7 +338,7 @@
   }
 
   .header {
-    padding: 0.75rem 1rem;
+    padding: 1.75rem 1rem 0.75rem;
   }
 
   /* Mobile type runs larger — the panel read too small on phones. Names wrap
@@ -359,6 +363,14 @@
 
   .stats {
     padding: 0.5rem 1rem;
+  }
+
+  .statValue {
+    font-size: var(--font-size-2xl);
+  }
+
+  .statLabel {
+    font-size: var(--font-size-base);
   }
 
   .listItem {
