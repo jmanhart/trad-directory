@@ -61,7 +61,7 @@ export default function MapArtistPanel({
           onClick={onClose}
           title={showBackButton ? "Back" : "Close"}
         >
-          {showBackButton ? "\u2190" : "\u00d7"}
+          {"\u00d7"}
         </button>
       </div>
         </div>
