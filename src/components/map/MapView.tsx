@@ -485,19 +485,49 @@ function MapInner({
         ];
         // maplibre types getSource as the Source union; narrow to the clustered
         // GeoJSON source's runtime clustering API.
+        // One tap: zoom to frame ALL the cities inside this cluster (its
+        // leaves), instead of nudging down one split level at a time.
         const src = mapRef.current?.getSource("city-points") as
-          | { getClusterExpansionZoom: (id: number) => Promise<number> }
+          | {
+              getClusterLeaves: (
+                id: number,
+                limit: number,
+                offset: number
+              ) => Promise<
+                { geometry: { coordinates: [number, number] } }[]
+              >;
+            }
           | undefined;
         if (src && clusterId != null) {
           src
-            .getClusterExpansionZoom(clusterId)
-            .then(z => {
-              mapRef.current?.easeTo({
-                center: coords,
-                zoom: z + 0.3,
-                duration: animMs(600),
-              });
-              syncTier(z + 0.3);
+            .getClusterLeaves(clusterId, 1000, 0)
+            .then(leaves => {
+              let minLng = Infinity,
+                minLat = Infinity,
+                maxLng = -Infinity,
+                maxLat = -Infinity;
+              for (const f of leaves) {
+                const [lng, lat] = f.geometry.coordinates;
+                if (lng < minLng) minLng = lng;
+                if (lng > maxLng) maxLng = lng;
+                if (lat < minLat) minLat = lat;
+                if (lat > maxLat) maxLat = lat;
+              }
+              if (!Number.isFinite(minLng) || (minLng === maxLng && minLat === maxLat)) {
+                mapRef.current?.easeTo({
+                  center: coords,
+                  zoom: Math.max(zoomRef.current + 2, ZOOM_CITY + 1),
+                  duration: animMs(600),
+                });
+                return;
+              }
+              mapRef.current?.fitBounds(
+                [
+                  [minLng, minLat],
+                  [maxLng, maxLat],
+                ],
+                { padding: getMapPadding(false), maxZoom: 11, duration: animMs(700) }
+              );
             })
             .catch(() => {});
         }
@@ -536,18 +566,46 @@ function MapInner({
           geom.coordinates[1],
         ];
         const src = mapRef.current?.getSource("shop-points") as
-          | { getClusterExpansionZoom: (id: number) => Promise<number> }
+          | {
+              getClusterLeaves: (
+                id: number,
+                limit: number,
+                offset: number
+              ) => Promise<
+                { geometry: { coordinates: [number, number] } }[]
+              >;
+            }
           | undefined;
         if (src && clusterId != null) {
           src
-            .getClusterExpansionZoom(clusterId)
-            .then(z => {
-              mapRef.current?.easeTo({
-                center: coords,
-                zoom: z + 0.3,
-                duration: animMs(600),
-              });
-              syncTier(z + 0.3);
+            .getClusterLeaves(clusterId, 1000, 0)
+            .then(leaves => {
+              let minLng = Infinity,
+                minLat = Infinity,
+                maxLng = -Infinity,
+                maxLat = -Infinity;
+              for (const f of leaves) {
+                const [lng, lat] = f.geometry.coordinates;
+                if (lng < minLng) minLng = lng;
+                if (lng > maxLng) maxLng = lng;
+                if (lat < minLat) minLat = lat;
+                if (lat > maxLat) maxLat = lat;
+              }
+              if (!Number.isFinite(minLng) || (minLng === maxLng && minLat === maxLat)) {
+                mapRef.current?.easeTo({
+                  center: coords,
+                  zoom: Math.max(zoomRef.current + 2, 13),
+                  duration: animMs(600),
+                });
+                return;
+              }
+              mapRef.current?.fitBounds(
+                [
+                  [minLng, minLat],
+                  [maxLng, maxLat],
+                ],
+                { padding: getMapPadding(false), maxZoom: 15, duration: animMs(700) }
+              );
             })
             .catch(() => {});
         }
