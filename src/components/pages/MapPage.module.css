@@ -144,14 +144,15 @@
 .mobileSheet {
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
+  /* Inset from the screen edges so the map peeks out around the card. */
+  left: 0.5rem;
+  right: 0.5rem;
   z-index: 20;
   /* Match the panel hero tint so the drag-handle strip blends into the hero
      instead of leaving a white gap above it. The list content (white card)
      covers the rest. */
   background: var(--color-background);
-  border-radius: 12px 12px 0 0;
+  border-radius: 12px;
   box-shadow: var(--shadow-lg);
   height: 90dvh;
   display: flex;
