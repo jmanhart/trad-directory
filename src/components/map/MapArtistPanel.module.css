@@ -12,6 +12,9 @@
 .heroRegion {
   position: relative;
   flex-shrink: 0;
+  /* Subtle deep-red separator between the header and the body. */
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
 
 .heroContent {
@@ -179,7 +182,7 @@
 /* ── Mobile ── */
 @media (max-width: 767px) {
   .header {
-    padding: 0.75rem 1rem;
+    padding: 1.75rem 1rem 0.75rem;
   }
 
   /* Larger mobile type throughout — the panel read too small on phones. */
@@ -214,8 +217,9 @@
     padding: 1rem;
   }
 
+  /* Instagram CTA is pinned at the viewport bottom on mobile (MapPage). */
   .footer {
-    padding: 0.75rem 1rem;
+    display: none;
   }
 
   .closeButton {

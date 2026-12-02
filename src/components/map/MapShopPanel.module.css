@@ -12,6 +12,9 @@
 .heroRegion {
   position: relative;
   flex-shrink: 0;
+  /* Subtle deep-red separator between the header and the details. */
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
 
 .heroContent {
@@ -105,23 +108,63 @@
 }
 
 .details {
-  padding: 0.75rem 1.5rem;
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   flex-shrink: 0;
 }
 
 .detailRow {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  line-height: 1.5;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
 }
 
-.detailLink {
+.detailIcon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  color: var(--color-text-tertiary);
+}
+
+.detailText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.detailPrimary {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.4;
+}
+
+.detailAddress {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  line-height: 1.4;
+}
+
+.detailAction {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   color: var(--color-text-secondary);
   text-decoration: none;
   transition: color 0.15s;
 }
 
-.detailLink:hover {
+.detailAction:hover {
+  color: var(--color-primary);
+}
+
+.detailAction:hover .detailIcon {
   color: var(--color-primary);
 }
 
@@ -242,7 +285,7 @@
 /* ── Mobile ── */
 @media (max-width: 767px) {
   .header {
-    padding: 0.75rem 1rem;
+    padding: 1.75rem 1rem 0.75rem;
   }
 
   /* Larger mobile type throughout — the panel read too small on phones. */
@@ -258,9 +301,18 @@
     font-size: var(--font-size-sm);
   }
 
-  .location,
-  .detailLink {
+  .detailPrimary,
+  .detailAction {
     font-size: var(--font-size-lg);
+  }
+
+  .detailAddress {
+    font-size: var(--font-size-base);
+  }
+
+  .detailIcon {
+    width: 20px;
+    height: 20px;
   }
 
   .artistName {
@@ -292,8 +344,9 @@
     padding: 1rem;
   }
 
+  /* Instagram CTA is pinned at the viewport bottom on mobile (MapPage). */
   .footer {
-    padding: 0.75rem 1rem;
+    display: none;
   }
 
   .closeButton {
