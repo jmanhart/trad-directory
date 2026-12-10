@@ -19,6 +19,7 @@ import {
 import type { MapLayerMouseEvent, ViewStateChangeEvent } from "react-map-gl";
 import useIsMobile from "../../hooks/useIsMobile";
 import styles from "./MapView.module.css";
+import { flags } from "../../lib/flags";
 
 // City-tier zoom threshold (MapLibre zoom level)
 const ZOOM_CITY = 6.5;
@@ -177,43 +178,54 @@ const cityHasRemainder = [">", ["get", "unshoppedCount"], 0];
 // NOTE: a ["zoom"] expression must stay at the top level of a step/interpolate;
 // it cannot be nested inside a ["case"], so the isSelected branch lives in the
 // per-stop OUTPUT values instead (MapLibre drops the whole layer otherwise).
-const cityRadius = [
-  "interpolate",
-  ["linear"],
-  ["zoom"],
-  CITY_Z_OUT, dotRadius("artistCount"),
-  CITY_Z_IN, [
-    "case",
-    ["get", "isSelected"], dotRadius("artistCount"),
-    cityHasRemainder, dotRadius("unshoppedCount"),
-    0,
-  ],
-] as unknown as number;
+// When flags.shopArtists is off, shop pins carry no artist counts, so the city
+// dot always shows its full artist total (no remainder handoff). When on, the
+// dot morphs total -> remainder across the shop-pin fade band (see above).
+const cityRadius = flags.shopArtists
+  ? ([
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      CITY_Z_OUT, dotRadius("artistCount"),
+      CITY_Z_IN, [
+        "case",
+        ["get", "isSelected"], dotRadius("artistCount"),
+        cityHasRemainder, dotRadius("unshoppedCount"),
+        0,
+      ],
+    ] as unknown as number)
+  : (dotRadius("artistCount") as unknown as number);
 // Number flips total -> remainder once, mid-band; the selected city stays total.
-const cityCountField = [
-  "step",
-  ["zoom"],
-  ["to-string", ["get", "artistCount"]],
-  10, [
-    "case",
-    ["get", "isSelected"], ["to-string", ["get", "artistCount"]],
-    ["to-string", ["get", "unshoppedCount"]],
-  ],
-] as unknown as string;
+const cityCountField = flags.shopArtists
+  ? ([
+      "step",
+      ["zoom"],
+      ["to-string", ["get", "artistCount"]],
+      10, [
+        "case",
+        ["get", "isSelected"], ["to-string", ["get", "artistCount"]],
+        ["to-string", ["get", "unshoppedCount"]],
+      ],
+    ] as unknown as string)
+  : (["to-string", ["get", "artistCount"]] as unknown as string);
 // Hide the number at close zoom when there's no remainder (selected city keeps it).
-const cityCountOpacity = [
-  "step",
-  ["zoom"],
-  1,
-  10, ["case", ["get", "isSelected"], 1, cityHasRemainder, 1, 0],
-] as unknown as number;
+const cityCountOpacity = flags.shopArtists
+  ? ([
+      "step",
+      ["zoom"],
+      1,
+      10, ["case", ["get", "isSelected"], 1, cityHasRemainder, 1, 0],
+    ] as unknown as number)
+  : (1 as unknown as number);
 // Keep the city name while its dot is visible (always for the selected city).
-const cityLabelOpacity = [
-  "step",
-  ["zoom"],
-  1,
-  CITY_Z_IN, ["case", ["get", "isSelected"], 1, cityHasRemainder, 1, 0],
-] as unknown as number;
+const cityLabelOpacity = flags.shopArtists
+  ? ([
+      "step",
+      ["zoom"],
+      1,
+      CITY_Z_IN, ["case", ["get", "isSelected"], 1, cityHasRemainder, 1, 0],
+    ] as unknown as number)
+  : (1 as unknown as number);
 
 // Inner component with map logic
 function MapInner({
@@ -281,6 +293,7 @@ function MapInner({
     countryName?: string | null;
     artistCount: number;
     shopCount: number;
+    isShop?: boolean;
   } | null>(null);
   const [tooltipData, setTooltipData] = useState<{
     name: string;
@@ -288,6 +301,7 @@ function MapInner({
     countryName?: string | null;
     artistCount: number;
     shopCount: number;
+    isShop?: boolean;
   } | null>(null);
 
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
@@ -684,6 +698,7 @@ function MapInner({
             countryName: null,
             artistCount: p.artistCount || 0,
             shopCount: 0,
+            isShop: true,
           };
           if (tooltipDataRef.current?.name !== data.name) {
             tooltipDataRef.current = data;
@@ -1229,35 +1244,39 @@ function MapInner({
               type="circle"
               filter={["!", ["has", "point_count"]]}
               paint={{
-                "circle-radius": [
-                  "interpolate",
-                  ["linear"],
-                  ["sqrt", ["max", ["get", "artistCount"], 1]],
-                  1, 8,
-                  2, 10,
-                  4, 14,
-                  7, 18,
-                ] as unknown as number,
+                "circle-radius": flags.shopArtists
+                  ? ([
+                      "interpolate",
+                      ["linear"],
+                      ["sqrt", ["max", ["get", "artistCount"], 1]],
+                      1, 8,
+                      2, 10,
+                      4, 14,
+                      7, 18,
+                    ] as unknown as number)
+                  : 8,
                 "circle-color": "#c0392b",
                 "circle-opacity": SHOP_FADE_CIRCLE,
               }}
             />
-            <Layer
-              id="shop-unclustered-count"
-              type="symbol"
-              filter={[
-                "all",
-                ["!", ["has", "point_count"]],
-                [">", ["get", "artistCount"], 0],
-              ]}
-              layout={{
-                "text-field": ["to-string", ["get", "artistCount"]] as unknown as string,
-                "text-font": ["Noto Sans Regular"],
-                "text-size": 10,
-                "text-allow-overlap": true,
-              }}
-              paint={{ "text-color": "#ffffff", "text-opacity": SHOP_FADE_TEXT }}
-            />
+            {flags.shopArtists && (
+              <Layer
+                id="shop-unclustered-count"
+                type="symbol"
+                filter={[
+                  "all",
+                  ["!", ["has", "point_count"]],
+                  [">", ["get", "artistCount"], 0],
+                ]}
+                layout={{
+                  "text-field": ["to-string", ["get", "artistCount"]] as unknown as string,
+                  "text-font": ["Noto Sans Regular"],
+                  "text-size": 10,
+                  "text-allow-overlap": true,
+                }}
+                paint={{ "text-color": "#ffffff", "text-opacity": SHOP_FADE_TEXT }}
+              />
+            )}
             <Layer
               id="shop-unclustered-label"
               type="symbol"
@@ -1306,17 +1325,19 @@ function MapInner({
               .filter(Boolean)
               .join(", ")}
           </div>
-          <div className={styles.tooltipCount}>
-            {tooltipData.artistCount}{" "}
-            {tooltipData.artistCount === 1 ? "artist" : "artists"}
-            {tooltipData.shopCount ? (
-              <>
-                {" "}
-                &middot; {tooltipData.shopCount}{" "}
-                {tooltipData.shopCount === 1 ? "shop" : "shops"}
-              </>
-            ) : null}
-          </div>
+          {!(tooltipData.isShop && !flags.shopArtists) && (
+            <div className={styles.tooltipCount}>
+              {tooltipData.artistCount}{" "}
+              {tooltipData.artistCount === 1 ? "artist" : "artists"}
+              {tooltipData.shopCount ? (
+                <>
+                  {" "}
+                  &middot; {tooltipData.shopCount}{" "}
+                  {tooltipData.shopCount === 1 ? "shop" : "shops"}
+                </>
+              ) : null}
+            </div>
+          )}
         </div>
       )}
     </div>
