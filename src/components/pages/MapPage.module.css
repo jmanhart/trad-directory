@@ -67,7 +67,7 @@
   left: var(--map-panel-inset);
   z-index: 10;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 3px solid var(--color-primary);
   border-radius: 8px;
   padding: 0.75rem 1rem;
   box-shadow: var(--shadow-lg);
@@ -96,7 +96,7 @@
   z-index: 10;
   width: var(--map-panel-width);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 3px solid var(--color-primary);
   border-radius: 8px;
   box-shadow: var(--shadow-lg);
   display: flex;
@@ -131,7 +131,7 @@
   width: var(--map-panel-width);
   max-height: calc(100vh - 5rem);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 3px solid var(--color-primary);
   border-radius: 8px;
   box-shadow: var(--shadow-lg);
   display: flex;
@@ -154,6 +154,7 @@
   background: var(--color-background);
   border-radius: 12px;
   box-shadow: var(--shadow-lg);
+  border: 3px solid var(--color-primary);
   height: 90dvh;
   display: flex;
   flex-direction: column;
@@ -365,7 +366,7 @@
   z-index: 16;
   width: var(--map-panel-width);
   background: var(--color-surface);
-  border-left: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
   box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
