@@ -15,7 +15,7 @@ import MapShopPanel from "../../components/map/MapShopPanel";
 import type { MapShopData } from "../../components/map/MapShopPanel";
 import SearchBar from "../../components/common/SearchBar";
 import RecentlyAdded from "../../components/recent/RecentlyAdded";
-import ClockIcon from "../../assets/icons/clockIcon";
+import ChartIcon from "../../assets/icons/chartIcon";
 import Tag from "../../components/common/Tag";
 import Tooltip from "../../components/common/Tooltip";
 import IntroModal from "../../components/common/IntroModal";
@@ -871,7 +871,7 @@ export default function MapPage() {
           aria-expanded={showRecent}
           aria-label="Directory stats and recent activity"
         >
-          <ClockIcon className={styles.recentIcon} />
+          <ChartIcon className={styles.recentIcon} />
           <span className={styles.recentLabel}>
             {loadingMap ? (
               "Directory"
