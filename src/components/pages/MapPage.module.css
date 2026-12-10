@@ -370,6 +370,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* Own compositor layer so scrolling the list doesn't recomposite the
+     full-screen WebGL canvas (which carries an expensive 24px drop-shadow). */
+  will-change: transform;
   animation: slideInRight 0.25s ease-out;
 }
 
@@ -388,6 +391,7 @@
 .recentBody {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.5rem 0.75rem 1rem;
 }
 

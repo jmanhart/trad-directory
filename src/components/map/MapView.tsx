@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  memo,
 } from "react";
 import MapGL, {
   Source,
@@ -1344,6 +1345,6 @@ function MapInner({
   );
 }
 
-export default function MapView(props: MapViewProps) {
+export default memo(function MapView(props: MapViewProps) {
   return <MapInner {...props} />;
-}
+});
