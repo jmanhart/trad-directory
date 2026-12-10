@@ -373,14 +373,47 @@ export default function MapPage() {
     return Array.from(shopMap.values());
   }, [selectedRegion, allArtists]);
 
-  // Stats for the info card
-  const displayDots = selectedCountry
-    ? cityDots.filter(d => d.countryName === selectedCountry)
-    : cityDots;
-  const totalCities = displayDots.length;
-  const totalArtists = displayDots.reduce(
-    (s, d) => s + d.artistCount,
-    0
+  // Directory-wide totals — shown on the stats pill + in the stats sidebar.
+  const totalArtists = useMemo(
+    () => cityDots.reduce((s, d) => s + d.artistCount, 0),
+    [cityDots]
+  );
+  const totalShops = useMemo(
+    () => cityDots.reduce((s, d) => s + d.shopCount, 0),
+    [cityDots]
+  );
+  const totalCities = cityDots.length;
+  const totalCountries = useMemo(
+    () => new Set(cityDots.map(d => d.countryName).filter(Boolean)).size,
+    [cityDots]
+  );
+  const statsBlock = (
+    <div className={styles.statsBlock}>
+      <div className={styles.statGrid}>
+        <div className={styles.stat}>
+          <span className={styles.statNum}>{totalArtists.toLocaleString()}</span>
+          <span className={styles.statLabel}>Artists</span>
+        </div>
+        <div className={styles.stat}>
+          <span className={styles.statNum}>{totalShops.toLocaleString()}</span>
+          <span className={styles.statLabel}>Shops</span>
+        </div>
+        <div className={styles.stat}>
+          <span className={styles.statNum}>{totalCities.toLocaleString()}</span>
+          <span className={styles.statLabel}>Cities</span>
+        </div>
+        <div className={styles.stat}>
+          <span className={styles.statNum}>
+            {totalCountries.toLocaleString()}
+          </span>
+          <span className={styles.statLabel}>Countries</span>
+        </div>
+      </div>
+      <p className={styles.statsBlurb}>
+        Every traditional tattoo artist and shop in the directory, mapped — and
+        growing as new ones get added.
+      </p>
+    </div>
   );
 
   const handleCityClick = useCallback(
@@ -836,10 +869,21 @@ export default function MapPage() {
             setShowRecent(prev => !prev);
           }}
           aria-expanded={showRecent}
-          aria-label="Recently added"
+          aria-label="Directory stats and recent activity"
         >
           <ClockIcon className={styles.recentIcon} />
-          <span className={styles.recentLabel}>Recent</span>
+          <span className={styles.recentLabel}>
+            {loadingMap ? (
+              "Directory"
+            ) : (
+              <>
+                {totalArtists.toLocaleString()}
+                <span className={styles.statWord}> artists</span> ·{" "}
+                {totalShops.toLocaleString()}
+                <span className={styles.statWord}> shops</span>
+              </>
+            )}
+          </span>
         </button>
       </div>
       <MapView
@@ -926,6 +970,7 @@ export default function MapPage() {
             ×
           </button>
           <div className={styles.recentBody}>
+            {statsBlock}
             <RecentlyAdded limit={30} />
           </div>
         </div>
@@ -943,7 +988,10 @@ export default function MapPage() {
               style={{ overflowY: isDragging ? "hidden" : "auto" }}
             >
               {showRecent ? (
-                <RecentlyAdded limit={30} />
+                <>
+                  {statsBlock}
+                  <RecentlyAdded limit={30} />
+                </>
               ) : selectedArtist ? (
                 <MapArtistPanel
                   artist={selectedArtist}

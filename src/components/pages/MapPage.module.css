@@ -339,20 +339,53 @@
   padding: 0.5rem 0.75rem 1rem;
 }
 
-/* Mobile: icon-only button tucked below the search bar; the sheet shows the list. */
+/* Stats block (sidebar header): the directory numbers. */
+.statsBlock {
+  padding: 0.75rem 0.25rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 0.25rem;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.statNum {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.statLabel {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.statsBlurb {
+  margin: 0.875rem 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* Mobile: compact count pill below the search bar; the sheet shows the list. */
 @media (max-width: 767px) {
   .recentOverlay {
     top: calc(var(--map-panel-inset) + 60px);
     right: var(--map-panel-inset);
   }
 
-  .recentLabel {
+  .statWord {
     display: none;
-  }
-
-  .recentButton {
-    padding: 0;
-    width: 44px;
-    justify-content: center;
   }
 }
