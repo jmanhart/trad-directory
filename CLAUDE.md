@@ -34,6 +34,20 @@ npm run deploy:preview   # Deploy Vercel preview
 npm run check-links      # Run Instagram link checker
 ```
 
+## Workflow (defaults — don't make me ask)
+
+- **Branch per task.** Start any non-trivial change on its own branch
+  (`git checkout -b <area>/<short-desc>`) off `main`. Don't commit straight to
+  `main`, and don't wait to be told to make a branch.
+- **Commit along the way.** Commit each logical step as you go — small, focused
+  commits with clear messages — not one big commit at the end. Erring toward
+  more commits is correct.
+- **Verify, then wrap up.** When the work is done and verified, open a PR and
+  merge with `--rebase` (preserve every commit; never squash), or leave the
+  branch for review if asked. Mention the branch/PR when handing back.
+- This is the standing default for every task here. Stop making me ask for a
+  branch or for incremental commits.
+
 ## Project Structure
 
 ```
