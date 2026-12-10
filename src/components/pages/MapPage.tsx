@@ -880,7 +880,9 @@ export default function MapPage() {
           </Tooltip>
         </div>
       </div>
-      <div className={styles.recentOverlay}>
+      <div
+        className={`${styles.recentOverlay} ${showRecent ? styles.recentOverlayOpen : ""}`}
+      >
         <button
           type="button"
           className={`${styles.recentButton} ${showRecent ? styles.recentButtonOpen : ""}`}

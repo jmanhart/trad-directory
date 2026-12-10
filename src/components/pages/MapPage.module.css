@@ -258,6 +258,12 @@
   right: var(--map-panel-inset);
   z-index: 20;
   pointer-events: auto;
+  transition: right 0.3s ease;
+}
+
+/* Open: slide the pill left to pin against the panel's left edge (map side). */
+.recentOverlayOpen {
+  right: calc(var(--map-panel-width) + 0.5rem);
 }
 
 .recentButton {
@@ -281,6 +287,16 @@
 
 .recentButton:hover {
   background: var(--list-item-hover-bg);
+}
+
+/* No blue focus ring on mouse click; keep a themed ring for keyboard users. */
+.recentButton:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.recentButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .recentButtonOpen {
@@ -418,6 +434,10 @@
 @media (max-width: 767px) {
   .recentOverlay {
     top: calc(var(--map-panel-inset) + 60px);
+    right: var(--map-panel-inset);
+  }
+
+  .recentOverlayOpen {
     right: var(--map-panel-inset);
   }
 }
