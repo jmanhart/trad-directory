@@ -19,6 +19,15 @@ export const flags = {
    * and wired.
    */
   accounts: import.meta.env.VITE_FEATURE_ACCOUNTS === "true",
+
+  /**
+   * Show the list of artists associated with a shop (the shop page / map shop
+   * panel "Artists at …" roster). Artists move between shops constantly, so the
+   * roster goes stale fast — hidden by default. Unlike `accounts`, this gates a
+   * *shipped* feature OFF: leave the var unset to hide it everywhere; set
+   * `VITE_FEATURE_SHOP_ARTISTS=true` to flip it back on.
+   */
+  shopArtists: import.meta.env.VITE_FEATURE_SHOP_ARTISTS === "true",
 } as const;
 
 export type FeatureFlag = keyof typeof flags;

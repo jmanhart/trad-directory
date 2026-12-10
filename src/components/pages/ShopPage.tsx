@@ -10,6 +10,7 @@ import styles from "./ShopPage.module.css";
 const USE_NEW_SHOP_PAGE = false;
 import InstagramLogoUrl from "/logo-instagram.svg";
 import ClaimListing from "../claim/ClaimListing";
+import { flags } from "../../lib/flags";
 
 interface Artist {
   id: number;
@@ -224,7 +225,7 @@ export default function ShopPage() {
         </div>
       </div>
 
-      {shop.artists && shop.artists.length > 0 && (
+      {flags.shopArtists && shop.artists && shop.artists.length > 0 && (
         <div className={styles.artistsSection}>
           <h2 className={styles.artistsTitle}>
             Artists at {shop.shop_name} ({shop.artists.length})

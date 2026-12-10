@@ -2,6 +2,7 @@ import React from "react";
 import { formatArtistLocation } from "../../utils/formatArtistLocation";
 import ArtistCard from "../artist/ArtistCard";
 import styles from "./ShopPageV2.module.css";
+import { flags } from "../../lib/flags";
 
 export interface ShopPageV2Artist {
   id: number;
@@ -127,7 +128,7 @@ export default function ShopPageV2({
         </div>
       </div>
 
-      {shop.artists && shop.artists.length > 0 && (
+      {flags.shopArtists && shop.artists && shop.artists.length > 0 && (
         <div className={styles.artistsSection}>
           <h2 className={styles.artistsTitle}>
             Artists at {shop.shop_name} ({shop.artists.length})

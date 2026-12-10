@@ -4,6 +4,7 @@ import { formatArtistLocation } from "../../utils/formatArtistLocation";
 import type { Artist } from "../../types/entities";
 import styles from "./MapShopPanel.module.css";
 import { PanelHeroBackground } from "./PanelHeroBackground";
+import { flags } from "../../lib/flags";
 
 function PinIcon({ className }: { className?: string }) {
   return (
@@ -170,7 +171,7 @@ export default function MapShopPanel({
       </div>
 
       <div className={styles.body}>
-        {shop.artists.length > 0 && (
+        {flags.shopArtists && shop.artists.length > 0 && (
           <div className={styles.section}>
             <div className={styles.sectionLabel}>Artists</div>
             <div className={styles.artistList}>
