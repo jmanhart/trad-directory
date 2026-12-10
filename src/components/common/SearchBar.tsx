@@ -23,6 +23,8 @@ interface SearchBarProps {
   keepOpen?: boolean;
   /** Additional CSS class for parent override */
   className?: string;
+  /** Map branding: swap the leading search glyph for the TD logo. */
+  brand?: boolean;
 }
 
 /**
@@ -44,6 +46,7 @@ export default function SearchBar({
   placeholder = "Search by artist, shop, city, or country...",
   keepOpen = false,
   className,
+  brand = false,
 }: SearchBarProps) {
   const [internalQuery, setInternalQuery] = useState(keepOpen ? "test" : "");
   const query = value !== undefined ? value : internalQuery;
@@ -239,15 +242,22 @@ export default function SearchBar({
 
   return (
     <div
-      className={`${styles.searchBar} ${sizeClass} ${keepOpen ? styles.keepOpen : ""} ${className || ""}`}
+      className={`${styles.searchBar} ${sizeClass} ${keepOpen ? styles.keepOpen : ""} ${brand ? styles.brand : ""} ${className || ""}`}
       ref={wrapperRef}
       data-debug={debug ? "true" : undefined}
       data-keep-open={keepOpen ? "true" : undefined}
       data-testid="search-bar"
     >
       <div className={styles.inputWrapper}>
-        <span className={`${styles.icon} ${iconSizeClass}`} aria-hidden="true">
-          <SearchIcon />
+        <span
+          className={`${styles.icon} ${iconSizeClass} ${brand ? styles.brandIcon : ""}`}
+          aria-hidden={brand ? undefined : "true"}
+        >
+          {brand ? (
+            <img src="/TRAD-NEW-SMALL.svg" alt="Trad Directory" />
+          ) : (
+            <SearchIcon />
+          )}
         </span>
         <input
           ref={inputRef}

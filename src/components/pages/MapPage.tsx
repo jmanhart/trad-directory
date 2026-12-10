@@ -788,6 +788,7 @@ export default function MapPage() {
         <div className={styles.overlaySearch}>
           <SearchBar
             size="compact"
+            brand
             onSearch={handleMapSearch}
             suggestions={suggestions}
             onSelectSuggestion={handleMapSelectSuggestion}
