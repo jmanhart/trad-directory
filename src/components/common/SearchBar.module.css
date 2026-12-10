@@ -169,13 +169,13 @@
 }
 
 .compact .input {
-  padding: 10px 12px 10px 44px;
-  font-size: 16px;
-  min-height: 44px;
+  padding: 12px 120px 12px 44px;
+  font-size: 17px;
+  min-height: 50px;
 }
 
 .compact .input::placeholder {
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .small .input {
@@ -212,9 +212,9 @@
 
   /* Bigger compact search on mobile so it matches the enlarged panel type. */
   .compact .input {
-    min-height: 52px;
+    min-height: 56px;
     font-size: 18px;
-    padding: 14px 14px 14px 44px;
+    padding: 16px 120px 16px 44px;
   }
 
   .compact .input::placeholder {
