@@ -263,7 +263,8 @@
 .recentButton {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  justify-content: center;
+  min-width: 150px;
   height: 44px;
   padding: 0 1rem;
   background: var(--color-surface);
@@ -281,11 +282,32 @@
   background: var(--list-item-hover-bg);
 }
 
-.recentIcon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  color: var(--color-primary);
+/* Rotating stat on the pill (artists -> shops -> countries). */
+.rotatingStat {
+  display: inline-block;
+  animation: statIn 0.45s ease;
+}
+
+.rotatingUnit {
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+@keyframes statIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotatingStat {
+    animation: none;
+  }
 }
 
 .recentPanel {
@@ -383,9 +405,5 @@
   .recentOverlay {
     top: calc(var(--map-panel-inset) + 60px);
     right: var(--map-panel-inset);
-  }
-
-  .statWord {
-    display: none;
   }
 }
