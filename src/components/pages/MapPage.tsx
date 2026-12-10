@@ -15,6 +15,7 @@ import MapShopPanel from "../../components/map/MapShopPanel";
 import type { MapShopData } from "../../components/map/MapShopPanel";
 import SearchBar from "../../components/common/SearchBar";
 import RecentlyAdded from "../../components/recent/RecentlyAdded";
+import CloseIcon from "../../assets/icons/closeIcon";
 import Tag from "../../components/common/Tag";
 import Tooltip from "../../components/common/Tooltip";
 import IntroModal from "../../components/common/IntroModal";
@@ -882,24 +883,26 @@ export default function MapPage() {
       <div className={styles.recentOverlay}>
         <button
           type="button"
-          className={styles.recentButton}
+          className={`${styles.recentButton} ${showRecent ? styles.recentButtonOpen : ""}`}
           onClick={() => {
             handleClosePanel();
             setShowRecent(prev => !prev);
           }}
           aria-expanded={showRecent}
-          aria-label="Directory stats and recent activity"
+          aria-label={showRecent ? "Close" : "Directory stats and recent activity"}
         >
-          <span className={styles.recentLabel}>
-            {loadingMap ? (
-              "Directory"
-            ) : (
+          {showRecent ? (
+            <CloseIcon className={styles.pillX} />
+          ) : loadingMap ? (
+            <span className={styles.recentLabel}>Directory</span>
+          ) : (
+            <span className={styles.recentLabel}>
               <span key={statIndex} className={styles.rotatingStat}>
                 {pillStat.n.toLocaleString()}
                 <span className={styles.rotatingUnit}> {pillStat.label}</span>
               </span>
-            )}
-          </span>
+            </span>
+          )}
         </button>
       </div>
       <MapView
@@ -977,14 +980,6 @@ export default function MapPage() {
       {/* Desktop Recent sidebar (right) */}
       {showRecent && !isMobile && (
         <div className={styles.recentPanel}>
-          <button
-            type="button"
-            className={styles.recentClose}
-            onClick={() => setShowRecent(false)}
-            aria-label="Close recent"
-          >
-            ×
-          </button>
           <div className={styles.recentBody}>
             {statsBlock}
             <RecentlyAdded limit={30} />
