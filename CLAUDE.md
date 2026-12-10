@@ -153,3 +153,10 @@ one that breaks the extension (missing handler or rejected method).
 - Redis cache is optional and falls back gracefully
 - The project uses Vite's proxy to forward `/api` calls to localhost:3001 during dev
 - SVGs can be imported as React components (via vite-plugin-svgr)
+
+## Dev server
+- URL: https://trad.localhost (via portless; name set in portless.json)
+- Start: `portless` from the project root (runs the "dev" script)
+- Before starting a server, run `portless list`. If trad is already running, use it.
+- If it isn't running, ask me to start it rather than starting it yourself,
+  so the output stays in my terminal.
