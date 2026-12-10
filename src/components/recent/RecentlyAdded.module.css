@@ -297,3 +297,17 @@
     text-overflow: ellipsis;
   }
 }
+
+/* Sidebar/panel variant: fill the parent height, scroll naturally, no row wrap. */
+.wrapperFill {
+  height: auto;
+}
+
+.feedFill {
+  max-height: none;
+  overflow: visible;
+}
+
+.contentNoWrap {
+  flex-wrap: nowrap;
+}

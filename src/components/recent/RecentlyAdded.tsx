@@ -65,12 +65,19 @@ interface FeedItem {
 interface RecentlyAddedProps {
   limit?: number;
   includeLocations?: boolean; // Option to include/exclude locations and countries
+  /** Fill the parent's height and scroll naturally (sidebar), instead of the
+   *  capped, self-scrolling homepage widget. Also keeps rows on one line. */
+  fill?: boolean;
 }
 
 export default function RecentlyAdded({
   limit = 10,
   includeLocations = false,
+  fill = false,
 }: RecentlyAddedProps) {
+  const wrapperClass = `${styles.wrapper} ${fill ? styles.wrapperFill : ""}`;
+  const feedClass = `${styles.feed} ${fill ? styles.feedFill : ""}`;
+  const contentClass = `${styles.content} ${fill ? styles.contentNoWrap : ""}`;
   const [artists, setArtists] = useState<Artist[]>([]);
   const [shops, setShops] = useState<Shop[]>([]);
   const [countries, setCountries] = useState<Country[]>([]);
@@ -233,10 +240,10 @@ export default function RecentlyAdded({
 
   if (isLoading) {
     return (
-      <div className={styles.wrapper}>
+      <div className={wrapperClass}>
         <h3 className={styles.label}>Recently Added</h3>
         <div className={styles.container}>
-          <div className={styles.feed}>
+          <div className={feedClass}>
             {/* Skeleton loader - show 5 placeholder items */}
             {Array.from({ length: 5 }).map((_, index) => (
               <div key={index} className={styles.skeletonItem}>
@@ -262,7 +269,7 @@ export default function RecentlyAdded({
 
   if (error) {
     return (
-      <div className={styles.wrapper}>
+      <div className={wrapperClass}>
         <h3 className={styles.label}>Recently Added</h3>
         <div className={styles.container}>
           <p className={styles.error}>{error}</p>
@@ -294,10 +301,10 @@ export default function RecentlyAdded({
   };
 
   return (
-    <div className={styles.wrapper}>
+    <div className={wrapperClass}>
       <h3 className={styles.label}>Recently Added</h3>
       <div className={styles.container}>
-        <div className={styles.feed}>
+        <div className={feedClass}>
           {feedItems.length === 0 ? (
             <p className={styles.empty}>No recent items</p>
           ) : (
@@ -322,7 +329,7 @@ export default function RecentlyAdded({
                       })
                     }
                   >
-                    <div className={styles.content}>
+                    <div className={contentClass}>
                       {item.type === "artist" ? (
                         instagramUrl ? (
                           <a
