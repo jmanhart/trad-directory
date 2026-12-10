@@ -95,6 +95,7 @@
   bottom: var(--map-panel-inset);
   z-index: 10;
   width: var(--map-panel-width);
+  box-sizing: border-box;
   background: var(--color-surface);
   border: 3px solid var(--color-border);
   border-radius: 8px;
@@ -129,6 +130,7 @@
   left: calc(var(--map-panel-inset) + var(--map-panel-width) + var(--map-panel-gap));
   z-index: 10;
   width: var(--map-panel-width);
+  box-sizing: border-box;
   max-height: calc(100vh - 5rem);
   background: var(--color-surface);
   border: 3px solid var(--color-border);
@@ -365,6 +367,7 @@
   bottom: 0;
   z-index: 16;
   width: var(--map-panel-width);
+  box-sizing: border-box;
   background: var(--color-surface);
   border-left: 3px solid var(--color-border);
   box-shadow: var(--shadow-lg);
