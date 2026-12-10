@@ -984,7 +984,7 @@ export default function MapPage() {
         <div className={styles.recentPanel}>
           <div className={styles.recentBody}>
             {statsBlock}
-            <RecentlyAdded limit={30} />
+            <RecentlyAdded limit={30} fill />
           </div>
         </div>
       )}
@@ -1003,7 +1003,7 @@ export default function MapPage() {
               {showRecent ? (
                 <>
                   {statsBlock}
-                  <RecentlyAdded limit={30} />
+                  <RecentlyAdded limit={30} fill />
                 </>
               ) : selectedArtist ? (
                 <MapArtistPanel
