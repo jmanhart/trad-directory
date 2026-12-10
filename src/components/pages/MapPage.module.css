@@ -22,7 +22,7 @@
   align-items: center;
   gap: 0.5rem;
   pointer-events: auto;
-  width: var(--map-panel-width);
+  width: calc(var(--map-panel-width) + 64px);
 }
 
 .overlayLogo {
@@ -59,14 +59,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 108px;
-  height: 34px;
-  padding: 0 0.75rem;
+  min-width: 88px;
+  height: 28px;
+  padding: 0 0.55rem;
   background: var(--color-primary-soft);
   border: none;
   border-radius: 9999px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--color-primary);
   white-space: nowrap;
@@ -88,15 +88,33 @@
   outline-offset: 2px;
 }
 
-.searchStatsPillOpen {
-  min-width: 34px;
-  width: 34px;
-  padding: 0;
-}
 
 .searchStatsPill .rotatingUnit {
   color: var(--color-primary);
   opacity: 0.6;
+}
+
+/* Sidebar close (top-right of the panel). */
+.recentClose {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 2;
+  display: flex;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+}
+
+.recentClose:hover {
+  color: var(--color-text-primary);
+}
+
+.recentClose svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* ── Info card (no city selected) ── */
