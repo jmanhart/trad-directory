@@ -169,7 +169,7 @@
 }
 
 .compact .input {
-  padding: 12px 100px 12px 44px;
+  padding: 12px 44px 12px 44px;
   font-size: 17px;
   min-height: 50px;
 }
@@ -214,7 +214,7 @@
   .compact .input {
     min-height: 56px;
     font-size: 18px;
-    padding: 16px 100px 16px 44px;
+    padding: 16px 44px 16px 44px;
   }
 
   .compact .input::placeholder {
