@@ -41,6 +41,7 @@ export default function MapPage() {
   const [selectedShop, setSelectedShop] = useState<MapShopData | null>(null);
   const [highlightedCity, setHighlightedCity] = useState<CityDot | null>(null);
   const [showRecent, setShowRecent] = useState(false);
+  const [searchActive, setSearchActive] = useState(false);
 
   // flyTo state for programmatic map navigation
   const [flyTo, setFlyTo] = useState<{
@@ -845,28 +846,31 @@ export default function MapPage() {
             onSearch={handleMapSearch}
             suggestions={suggestions}
             onSelectSuggestion={handleMapSelectSuggestion}
+            onValueChange={q => setSearchActive(q.trim().length > 0)}
             placeholder="Search the directory…"
           />
         </div>
-        <button
-          type="button"
-          className={styles.searchStatsPill}
-          onClick={() => {
-            handleClosePanel();
-            setShowRecent(prev => !prev);
-          }}
-          aria-expanded={showRecent}
-          aria-label="Directory stats and recent activity"
-        >
-          {loadingMap ? (
-            <span className={styles.rotatingStat}>…</span>
-          ) : (
-            <span key={statIndex} className={styles.rotatingStat}>
-              {pillStat.n.toLocaleString()}
-              <span className={styles.rotatingUnit}> {pillStat.label}</span>
-            </span>
-          )}
-        </button>
+        {!searchActive && (
+          <button
+            type="button"
+            className={styles.searchStatsPill}
+            onClick={() => {
+              handleClosePanel();
+              setShowRecent(prev => !prev);
+            }}
+            aria-expanded={showRecent}
+            aria-label="Directory stats and recent activity"
+          >
+            {loadingMap ? (
+              <span className={styles.rotatingStat}>…</span>
+            ) : (
+              <span key={statIndex} className={styles.rotatingStat}>
+                {pillStat.n.toLocaleString()}
+                <span className={styles.rotatingUnit}> {pillStat.label}</span>
+              </span>
+            )}
+          </button>
+        )}
       </div>
       <MapView
         cityData={cityDots}
