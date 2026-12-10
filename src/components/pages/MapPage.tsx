@@ -15,7 +15,6 @@ import MapShopPanel from "../../components/map/MapShopPanel";
 import type { MapShopData } from "../../components/map/MapShopPanel";
 import SearchBar from "../../components/common/SearchBar";
 import RecentlyAdded from "../../components/recent/RecentlyAdded";
-import ChartIcon from "../../assets/icons/chartIcon";
 import Tag from "../../components/common/Tag";
 import Tooltip from "../../components/common/Tooltip";
 import IntroModal from "../../components/common/IntroModal";
@@ -415,6 +414,26 @@ export default function MapPage() {
       </p>
     </div>
   );
+
+  // Pill cycles slowly through the three headline totals for a bit of life.
+  const pillStats = useMemo(
+    () => [
+      { n: totalArtists, label: "artists" },
+      { n: totalShops, label: "shops" },
+      { n: totalCountries, label: "countries" },
+    ],
+    [totalArtists, totalShops, totalCountries]
+  );
+  const [statIndex, setStatIndex] = useState(0);
+  useEffect(() => {
+    const reduce = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    )?.matches;
+    if (reduce || loadingMap) return;
+    const id = setInterval(() => setStatIndex(i => (i + 1) % 3), 3000);
+    return () => clearInterval(id);
+  }, [loadingMap]);
+  const pillStat = pillStats[statIndex] ?? pillStats[0];
 
   const handleCityClick = useCallback(
     (city: CityDot) => {
@@ -871,17 +890,14 @@ export default function MapPage() {
           aria-expanded={showRecent}
           aria-label="Directory stats and recent activity"
         >
-          <ChartIcon className={styles.recentIcon} />
           <span className={styles.recentLabel}>
             {loadingMap ? (
               "Directory"
             ) : (
-              <>
-                {totalArtists.toLocaleString()}
-                <span className={styles.statWord}> artists</span> ·{" "}
-                {totalShops.toLocaleString()}
-                <span className={styles.statWord}> shops</span>
-              </>
+              <span key={statIndex} className={styles.rotatingStat}>
+                {pillStat.n.toLocaleString()}
+                <span className={styles.rotatingUnit}> {pillStat.label}</span>
+              </span>
             )}
           </span>
         </button>
