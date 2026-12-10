@@ -48,16 +48,55 @@
   min-width: 0;
 }
 
-/* Beta tag overlaid on the right end of the search bar so the search fills the
-   full card width (instead of the tag pushing it narrower / sticking out). */
-.betaBadge {
+/* Stats/count pill at the right end of the search bar (replaces the old Beta
+   tag): rotates the directory totals; click opens the stats sidebar. */
+.searchStatsPill {
   position: absolute;
   top: 50%;
-  right: 0.75rem;
+  right: 0.5rem;
   transform: translateY(-50%);
   z-index: 16;
-  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 108px;
+  height: 34px;
+  padding: 0 0.75rem;
+  background: var(--color-primary-soft);
+  border: none;
+  border-radius: 9999px;
   cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+  pointer-events: auto;
+  transition: background 0.15s, min-width 0.3s ease, width 0.3s ease,
+    padding 0.3s ease;
+}
+
+.searchStatsPill:hover {
+  background: color-mix(in srgb, var(--color-primary) 22%, white);
+}
+
+.searchStatsPill:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.searchStatsPill:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.searchStatsPillOpen {
+  min-width: 34px;
+  width: 34px;
+  padding: 0;
+}
+
+.searchStatsPill .rotatingUnit {
+  color: var(--color-primary);
+  opacity: 0.6;
 }
 
 /* ── Info card (no city selected) ── */
@@ -254,64 +293,11 @@
   }
 }
 
-/* ── Recent sidebar (right): search-bar-styled button + slide-out panel ── */
-.recentOverlay {
-  position: absolute;
-  top: var(--map-panel-inset);
-  right: var(--map-panel-inset);
-  z-index: 20;
-  pointer-events: auto;
-  transition: right 0.3s ease;
-}
-
-/* Open: slide the pill left to pin against the panel's left edge (map side). */
-.recentOverlayOpen {
-  right: calc(var(--map-panel-width) + 0.5rem);
-}
-
-.recentButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 150px;
-  height: 44px;
-  padding: 0 1rem;
-  background: var(--color-surface);
-  border: 3px solid var(--color-border);
-  border-radius: 9999px;
-  box-shadow: var(--shadow-lg);
-  cursor: pointer;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  transition: background 0.15s, min-width 0.3s ease, width 0.3s ease,
-    padding 0.3s ease;
-}
-
-.recentButton:hover {
-  background: var(--list-item-hover-bg);
-}
-
-/* No blue focus ring on mouse click; keep a themed ring for keyboard users. */
-.recentButton:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.recentButton:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.recentButtonOpen {
-  min-width: 44px;
-  width: 44px;
-  padding: 0;
-}
 
 .pillX {
-  width: 20px;
-  height: 20px;
-  color: var(--color-text-secondary);
+  width: 16px;
+  height: 16px;
+  color: var(--color-primary);
   animation: xIn 0.3s ease;
 }
 
@@ -436,16 +422,4 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
   line-height: 1.4;
-}
-
-/* Mobile: compact count pill below the search bar; the sheet shows the list. */
-@media (max-width: 767px) {
-  .recentOverlay {
-    top: calc(var(--map-panel-inset) + 60px);
-    right: var(--map-panel-inset);
-  }
-
-  .recentOverlayOpen {
-    right: var(--map-panel-inset);
-  }
 }

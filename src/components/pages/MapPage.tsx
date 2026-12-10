@@ -16,11 +16,8 @@ import type { MapShopData } from "../../components/map/MapShopPanel";
 import SearchBar from "../../components/common/SearchBar";
 import RecentlyAdded from "../../components/recent/RecentlyAdded";
 import CloseIcon from "../../assets/icons/closeIcon";
-import Tag from "../../components/common/Tag";
-import Tooltip from "../../components/common/Tooltip";
 import IntroModal from "../../components/common/IntroModal";
 import { formatArtistLocation } from "../../utils/formatArtistLocation";
-import { getFeedback } from "@sentry/react";
 import styles from "./MapPage.module.css";
 
 interface SelectedRegion {
@@ -79,15 +76,6 @@ export default function MapPage() {
   // Track which query we last processed to avoid re-processing
   const lastProcessedQuery = useRef<string | null>(null);
 
-  // The Beta tag doubles as the feedback trigger. Replaces the old floating
-  // "Got Feedback?" button, which overlapped the search suggestions on mobile.
-  // Feedback is registered in production only; in dev attachTo is a no-op.
-  const betaRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const feedback = getFeedback();
-    if (!feedback || !betaRef.current) return;
-    return feedback.attachTo(betaRef.current);
-  }, []);
 
   // Watch URL params to fly to a city
   // Supports ?city=X&state=Y (deep link) or ?q=X (search from top bar)
@@ -857,52 +845,31 @@ export default function MapPage() {
             onSearch={handleMapSearch}
             suggestions={suggestions}
             onSelectSuggestion={handleMapSelectSuggestion}
-            placeholder="Search artist, shop, or city..."
+            placeholder="Search the directory…"
           />
         </div>
-        <div
-          className={styles.betaBadge}
-          ref={betaRef}
-          role="button"
-          tabIndex={0}
-          onKeyDown={e => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              betaRef.current?.click();
-            }
-          }}
-        >
-          <Tooltip
-            content="This is a beta and still working out the kinks"
-            placement="bottom"
-          >
-            <Tag tone="soft">Beta</Tag>
-          </Tooltip>
-        </div>
-      </div>
-      <div
-        className={`${styles.recentOverlay} ${showRecent ? styles.recentOverlayOpen : ""}`}
-      >
         <button
           type="button"
-          className={`${styles.recentButton} ${showRecent ? styles.recentButtonOpen : ""}`}
+          className={`${styles.searchStatsPill} ${
+            showRecent ? styles.searchStatsPillOpen : ""
+          }`}
           onClick={() => {
             handleClosePanel();
             setShowRecent(prev => !prev);
           }}
           aria-expanded={showRecent}
-          aria-label={showRecent ? "Close" : "Directory stats and recent activity"}
+          aria-label={
+            showRecent ? "Close" : "Directory stats and recent activity"
+          }
         >
           {showRecent ? (
             <CloseIcon className={styles.pillX} />
           ) : loadingMap ? (
-            <span className={styles.recentLabel}>Directory</span>
+            <span className={styles.rotatingStat}>…</span>
           ) : (
-            <span className={styles.recentLabel}>
-              <span key={statIndex} className={styles.rotatingStat}>
-                {pillStat.n.toLocaleString()}
-                <span className={styles.rotatingUnit}> {pillStat.label}</span>
-              </span>
+            <span key={statIndex} className={styles.rotatingStat}>
+              {pillStat.n.toLocaleString()}
+              <span className={styles.rotatingUnit}> {pillStat.label}</span>
             </span>
           )}
         </button>
