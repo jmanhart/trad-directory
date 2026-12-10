@@ -14,6 +14,8 @@ import MapArtistPanel from "../../components/map/MapArtistPanel";
 import MapShopPanel from "../../components/map/MapShopPanel";
 import type { MapShopData } from "../../components/map/MapShopPanel";
 import SearchBar from "../../components/common/SearchBar";
+import RecentlyAdded from "../../components/recent/RecentlyAdded";
+import ClockIcon from "../../assets/icons/clockIcon";
 import Tag from "../../components/common/Tag";
 import Tooltip from "../../components/common/Tooltip";
 import IntroModal from "../../components/common/IntroModal";
@@ -41,6 +43,7 @@ export default function MapPage() {
   const [selectedArtist, setSelectedArtist] = useState<Artist | null>(null);
   const [selectedShop, setSelectedShop] = useState<MapShopData | null>(null);
   const [highlightedCity, setHighlightedCity] = useState<CityDot | null>(null);
+  const [showRecent, setShowRecent] = useState(false);
 
   // flyTo state for programmatic map navigation
   const [flyTo, setFlyTo] = useState<{
@@ -232,6 +235,7 @@ export default function MapPage() {
         setSelectedShop(null);
         setSelectedCity(null);
         setSelectedRegion(null);
+        setShowRecent(false);
       }
     };
     document.addEventListener("keydown", handler);
@@ -757,18 +761,26 @@ export default function MapPage() {
   // Whether any panel is showing
   const hasPanel = !!(selectedCity || selectedRegion || selectedArtist || selectedShop);
 
+  // Opening any detail panel closes the Recent sidebar (single focus at a time).
+  useEffect(() => {
+    if (hasPanel) setShowRecent(false);
+  }, [hasPanel]);
+
   // Instagram is the primary action — on mobile, pin it to the bottom for the
   // artist/shop panels so it stays put while the card scrolls behind it.
   const mobileIgHandle =
     selectedArtist?.instagram_handle || selectedShop?.instagram_handle || null;
 
   const { sheetRef, handleRef, isDragging } = useBottomSheet({
-    onDismiss: handleClosePanel,
-    isOpen: hasPanel && isMobile,
+    onDismiss: () => {
+      handleClosePanel();
+      setShowRecent(false);
+    },
+    isOpen: (hasPanel || showRecent) && isMobile,
     // Artist/shop cards are short + have a pinned footer, so open them taller
     // (half) so the footer sits under the content instead of overlapping the
     // peek. City/region lists stay at peek.
-    initialSnap: selectedArtist || selectedShop ? "half" : "peek",
+    initialSnap: selectedArtist || selectedShop || showRecent ? "half" : "peek",
   });
 
   return (
@@ -814,6 +826,21 @@ export default function MapPage() {
             <Tag tone="soft">Beta</Tag>
           </Tooltip>
         </div>
+      </div>
+      <div className={styles.recentOverlay}>
+        <button
+          type="button"
+          className={styles.recentButton}
+          onClick={() => {
+            handleClosePanel();
+            setShowRecent(prev => !prev);
+          }}
+          aria-expanded={showRecent}
+          aria-label="Recently added"
+        >
+          <ClockIcon className={styles.recentIcon} />
+          <span className={styles.recentLabel}>Recent</span>
+        </button>
       </div>
       <MapView
         cityData={cityDots}
@@ -887,8 +914,25 @@ export default function MapPage() {
         </div>
       )}
 
+      {/* Desktop Recent sidebar (right) */}
+      {showRecent && !isMobile && (
+        <div className={styles.recentPanel}>
+          <button
+            type="button"
+            className={styles.recentClose}
+            onClick={() => setShowRecent(false)}
+            aria-label="Close recent"
+          >
+            ×
+          </button>
+          <div className={styles.recentBody}>
+            <RecentlyAdded limit={30} />
+          </div>
+        </div>
+      )}
+
       {/* Mobile bottom sheet */}
-      {hasPanel && isMobile && (
+      {(hasPanel || showRecent) && isMobile && (
         <>
           <div className={styles.mobileSheet} ref={sheetRef}>
             <div className={styles.dragHandleArea} ref={handleRef}>
@@ -898,7 +942,9 @@ export default function MapPage() {
               className={`${styles.mobileSheetContent} ${mobileIgHandle ? styles.withIgBar : ""}`}
               style={{ overflowY: isDragging ? "hidden" : "auto" }}
             >
-              {selectedArtist ? (
+              {showRecent ? (
+                <RecentlyAdded limit={30} />
+              ) : selectedArtist ? (
                 <MapArtistPanel
                   artist={selectedArtist}
                   onClose={() => setSelectedArtist(null)}
