@@ -324,3 +324,25 @@
 .searchBar[data-keep-open="true"] .suggestionsList {
   display: block;
 }
+
+/* Map branding — TD logo replaces the search glyph (brand prop). */
+.brandIcon {
+  height: 24px;
+  width: auto;
+}
+
+.brandIcon img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+.searchBar.brand .input {
+  padding-left: 56px;
+}
+
+@media (max-width: 768px) {
+  .searchBar.brand .input {
+    padding-left: 58px;
+  }
+}
