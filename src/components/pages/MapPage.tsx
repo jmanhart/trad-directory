@@ -850,21 +850,15 @@ export default function MapPage() {
         </div>
         <button
           type="button"
-          className={`${styles.searchStatsPill} ${
-            showRecent ? styles.searchStatsPillOpen : ""
-          }`}
+          className={styles.searchStatsPill}
           onClick={() => {
             handleClosePanel();
             setShowRecent(prev => !prev);
           }}
           aria-expanded={showRecent}
-          aria-label={
-            showRecent ? "Close" : "Directory stats and recent activity"
-          }
+          aria-label="Directory stats and recent activity"
         >
-          {showRecent ? (
-            <CloseIcon className={styles.pillX} />
-          ) : loadingMap ? (
+          {loadingMap ? (
             <span className={styles.rotatingStat}>…</span>
           ) : (
             <span key={statIndex} className={styles.rotatingStat}>
@@ -949,6 +943,14 @@ export default function MapPage() {
       {/* Desktop Recent sidebar (right) */}
       {showRecent && !isMobile && (
         <div className={styles.recentPanel}>
+          <button
+            type="button"
+            className={styles.recentClose}
+            onClick={() => setShowRecent(false)}
+            aria-label="Close"
+          >
+            <CloseIcon />
+          </button>
           <div className={styles.recentBody}>
             {statsBlock}
             <RecentlyAdded limit={30} fill />
