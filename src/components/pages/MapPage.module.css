@@ -256,7 +256,7 @@
   position: absolute;
   top: var(--map-panel-inset);
   right: var(--map-panel-inset);
-  z-index: 15;
+  z-index: 20;
   pointer-events: auto;
 }
 
@@ -275,11 +275,42 @@
   font-size: 16px;
   font-weight: 600;
   color: var(--color-text-primary);
-  transition: background 0.15s;
+  transition: background 0.15s, min-width 0.3s ease, width 0.3s ease,
+    padding 0.3s ease;
 }
 
 .recentButton:hover {
   background: var(--list-item-hover-bg);
+}
+
+.recentButtonOpen {
+  min-width: 44px;
+  width: 44px;
+  padding: 0;
+}
+
+.pillX {
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-secondary);
+  animation: xIn 0.3s ease;
+}
+
+@keyframes xIn {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillX {
+    animation: none;
+  }
 }
 
 /* Rotating stat on the pill (artists -> shops -> countries). */
@@ -337,23 +368,6 @@
   }
 }
 
-.recentClose {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 2;
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-  padding: 0 0.25rem;
-}
-
-.recentClose:hover {
-  color: var(--color-text-primary);
-}
 
 .recentBody {
   flex: 1;
