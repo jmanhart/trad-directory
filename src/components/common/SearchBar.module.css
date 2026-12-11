@@ -345,6 +345,11 @@
   background: none;
   border: none;
   cursor: pointer;
+  /* The .icon wrapper is pointer-events:none; re-enable on the button so the
+     logo captures clicks instead of the input below it. */
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
 }
 
 .searchBar.brand .input {
