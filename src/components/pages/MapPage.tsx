@@ -908,10 +908,9 @@ export default function MapPage() {
             onValueChange={q => {
               prevTypedRef.current = typedRef.current;
               typedRef.current = q;
-              const has = q.trim().length > 0;
-              setSearchActive(has);
-              if (!has) setSearchResultsOpen(false);
+              setSearchActive(q.trim().length > 0);
             }}
+            onClear={handleCloseSearchResults}
             placeholder="Search the directory…"
           />
         </div>
@@ -1029,6 +1028,7 @@ export default function MapPage() {
               loading={loadingArtists}
               onClose={handleCloseSearchResults}
               heroInset
+              hideClose
               onArtistClick={handleArtistClick}
               onShopClick={handleShopClick}
               breadcrumb={breadcrumb}
@@ -1044,6 +1044,7 @@ export default function MapPage() {
               loading={loadingArtists}
               onClose={handleCloseSearchResults}
               heroInset
+              hideClose
               onCityClick={handleRegionCityClick}
               onArtistClick={handleArtistClick}
               onShopClick={handleShopClick}

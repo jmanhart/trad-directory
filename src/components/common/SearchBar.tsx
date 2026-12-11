@@ -25,6 +25,8 @@ interface SearchBarProps {
   className?: string;
   /** Map branding: swap the leading search glyph for the TD logo. */
   brand?: boolean;
+  /** Fired when the clear (X) button is pressed. */
+  onClear?: () => void;
 }
 
 /**
@@ -47,6 +49,7 @@ export default function SearchBar({
   keepOpen = false,
   className,
   brand = false,
+  onClear,
 }: SearchBarProps) {
   const [internalQuery, setInternalQuery] = useState(keepOpen ? "test" : "");
   const query = value !== undefined ? value : internalQuery;
@@ -282,6 +285,7 @@ export default function SearchBar({
               setQuery("");
               setShowSuggestions(false);
               setHighlightedIndex(-1);
+              onClear?.();
               inputRef.current?.focus();
             }}
             aria-label="Clear search"
