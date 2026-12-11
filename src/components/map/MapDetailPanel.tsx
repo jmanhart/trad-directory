@@ -23,6 +23,9 @@ interface MapDetailPanelProps {
   onStateClick?: (stateName: string) => void;
   groupBy?: "city" | "state";
   breadcrumb?: { label: string; onClick?: () => void }[];
+  /** Pad the hero content down to clear a search bar floating over the panel
+   *  top (docked search sidebar), letting the hero art fill behind it. */
+  heroInset?: boolean;
 }
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -86,6 +89,7 @@ export default function MapDetailPanel({
   onStateClick,
   groupBy = "city",
   breadcrumb,
+  heroInset,
 }: MapDetailPanelProps) {
   const [activeTab, setActiveTab] = useState("artists");
   const [expandedCities, setExpandedCities] = useState<Set<string>>(
@@ -273,7 +277,13 @@ export default function MapDetailPanel({
       <div className={styles.dragHandle} />
       <div className={styles.heroRegion}>
         <PanelHeroBackground />
-        <div className={styles.heroContent}>
+        <div
+          className={
+            heroInset
+              ? `${styles.heroContent} ${styles.heroContentInset}`
+              : styles.heroContent
+          }
+        >
 
       <div className={styles.header}>
         <div>

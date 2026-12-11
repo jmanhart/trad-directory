@@ -2,6 +2,8 @@
   --map-panel-width: 376px;
   --map-panel-gap: 0.75rem;
   --map-panel-inset: 1rem;
+  /* Vertical space the floating search bar occupies over the panel top. */
+  --map-panel-clear: calc(var(--map-panel-inset) + 50px + var(--map-panel-gap));
 
   position: fixed;
   inset: 0;
@@ -387,11 +389,13 @@
   left: 0;
   z-index: 12;
   box-sizing: border-box;
-  background: var(--color-surface);
+  /* Tinted strip behind the search bar (fills the old white gap); surface below. */
+  background: linear-gradient(
+    var(--color-background) 0 var(--map-panel-clear),
+    var(--color-surface) var(--map-panel-clear)
+  );
   border-right: 3px solid var(--color-border);
   box-shadow: var(--shadow-lg);
-  /* Clear the floating search bar that sits over the panel's top-left. */
-  padding-top: calc(var(--map-panel-inset) + 50px + var(--map-panel-gap));
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -407,8 +411,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  /* Side + bottom only; the panel's padding-top clears the search bar. */
-  padding: 0 var(--map-panel-inset) 1rem;
+  /* Top clears the floating search bar; the tinted strip sits behind it. */
+  padding: var(--map-panel-clear) var(--map-panel-inset) 1rem;
 }
 
 .searchResultsList {
@@ -430,5 +434,5 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 var(--map-panel-inset) 1rem;
+  padding: var(--map-panel-clear) var(--map-panel-inset) 1rem;
 }
