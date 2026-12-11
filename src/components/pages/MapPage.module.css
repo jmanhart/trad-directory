@@ -446,7 +446,7 @@
 .searchResultsPanel {
   position: absolute;
   top: 0;
-  width: calc(var(--map-panel-width) + var(--map-panel-inset));
+  width: calc(var(--map-panel-width) + var(--map-panel-inset) * 2);
   bottom: 0;
   left: 0;
   z-index: 12;
@@ -465,7 +465,8 @@
   min-height: 0;
   overflow-y: auto;
   /* Clear the floating search bar that sits over the panel's top-left. */
-  padding: calc(50px + var(--map-panel-gap)) 0.75rem 1rem var(--map-panel-inset);
+  padding: calc(50px + var(--map-panel-gap)) var(--map-panel-inset) 1rem
+    var(--map-panel-inset);
 }
 
 .searchResultsList {
