@@ -1028,6 +1028,7 @@ export default function MapPage() {
               shops={cityShops}
               loading={loadingArtists}
               onClose={handleCloseSearchResults}
+              heroInset
               onArtistClick={handleArtistClick}
               onShopClick={handleShopClick}
               breadcrumb={breadcrumb}
@@ -1042,6 +1043,7 @@ export default function MapPage() {
               cityDots={regionCityDots}
               loading={loadingArtists}
               onClose={handleCloseSearchResults}
+              heroInset
               onCityClick={handleRegionCityClick}
               onArtistClick={handleArtistClick}
               onShopClick={handleShopClick}

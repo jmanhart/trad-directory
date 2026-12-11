@@ -23,6 +23,12 @@
   z-index: 1;
 }
 
+/* Docked search sidebar: push hero content below the floating search bar so
+   the tint + illustrations fill the space behind it. */
+.heroContentInset {
+  padding-top: var(--map-panel-clear);
+}
+
 .dragHandle {
   display: none;
 }
