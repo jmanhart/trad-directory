@@ -18,6 +18,7 @@ import SuggestionItem from "../../components/common/SuggestionItem";
 import RecentlyAdded from "../../components/recent/RecentlyAdded";
 import CloseIcon from "../../assets/icons/closeIcon";
 import IntroModal from "../../components/common/IntroModal";
+import { AboutContent } from "./AboutPage";
 import { formatArtistLocation } from "../../utils/formatArtistLocation";
 import styles from "./MapPage.module.css";
 
@@ -42,6 +43,7 @@ export default function MapPage() {
   const [selectedShop, setSelectedShop] = useState<MapShopData | null>(null);
   const [highlightedCity, setHighlightedCity] = useState<CityDot | null>(null);
   const [showRecent, setShowRecent] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
   const [searchActive, setSearchActive] = useState(false);
   const [searchResultsOpen, setSearchResultsOpen] = useState(false);
   const [resultsQuery, setResultsQuery] = useState("");
@@ -230,6 +232,7 @@ export default function MapPage() {
         setSelectedCity(null);
         setSelectedRegion(null);
         setShowRecent(false);
+        setShowAbout(false);
       }
     };
     document.addEventListener("keydown", handler);
@@ -521,6 +524,14 @@ export default function MapPage() {
     handleClosePanel();
   }, [handleClosePanel]);
 
+  // Brand logo toggles the About panel, closing the other left panels.
+  const handleLogoClick = useCallback(() => {
+    setSearchResultsOpen(false);
+    setShowRecent(false);
+    handleClosePanel();
+    setShowAbout(prev => !prev);
+  }, [handleClosePanel]);
+
   const handleArtistClick = useCallback((artist: Artist) => {
     setSelectedArtist(artist);
     setSelectedShop(null);
@@ -693,6 +704,7 @@ export default function MapPage() {
       if (query.trim()) {
         setResultsQuery(query.trim());
         setSearchResultsOpen(true);
+        setShowAbout(false);
         navigate(`/map?q=${encodeURIComponent(query.trim())}`, {
           replace: true,
         });
@@ -756,6 +768,7 @@ export default function MapPage() {
     (suggestion: Suggestion) => {
       setResultsQuery(prevTypedRef.current || suggestion.label);
       setSearchResultsOpen(true);
+      setShowAbout(false);
       if (suggestion.type === "artist" || suggestion.type === "shop") {
         if (allArtists) {
           if (processSuggestion(suggestion, allArtists)) return;
@@ -864,7 +877,10 @@ export default function MapPage() {
 
   // Opening any detail panel closes the Recent sidebar (single focus at a time).
   useEffect(() => {
-    if (hasPanel && !searchResultsOpen) setShowRecent(false);
+    if (hasPanel && !searchResultsOpen) {
+      setShowRecent(false);
+      setShowAbout(false);
+    }
   }, [hasPanel, searchResultsOpen]);
 
   // Instagram is the primary action — on mobile, pin it to the bottom for the
@@ -876,12 +892,16 @@ export default function MapPage() {
     onDismiss: () => {
       handleClosePanel();
       setShowRecent(false);
+      setShowAbout(false);
     },
-    isOpen: (hasPanel || showRecent) && isMobile,
+    isOpen: (hasPanel || showRecent || showAbout) && isMobile,
     // Artist/shop cards are short + have a pinned footer, so open them taller
     // (half) so the footer sits under the content instead of overlapping the
     // peek. City/region lists stay at peek.
-    initialSnap: selectedArtist || selectedShop || showRecent ? "half" : "peek",
+    initialSnap:
+      selectedArtist || selectedShop || showRecent || showAbout
+        ? "half"
+        : "peek",
   });
 
   return (
@@ -911,6 +931,7 @@ export default function MapPage() {
               setSearchActive(q.trim().length > 0);
             }}
             onClear={handleCloseSearchResults}
+            onLogoClick={handleLogoClick}
             placeholder="Search the directory…"
           />
         </div>
@@ -921,6 +942,7 @@ export default function MapPage() {
             onClick={() => {
               handleClosePanel();
               setSearchResultsOpen(false);
+              setShowAbout(false);
               setShowRecent(prev => !prev);
             }}
             aria-expanded={showRecent}
@@ -1083,8 +1105,27 @@ export default function MapPage() {
         </div>
       )}
 
+      {/* About panel — opened from the brand logo, same left-docked shell */}
+      {showAbout && !isMobile && (
+        <div className={styles.leftPanel}>
+          <div className={styles.aboutBody}>
+            <div className={styles.aboutCloseRow}>
+              <button
+                type="button"
+                className={styles.aboutClose}
+                onClick={() => setShowAbout(false)}
+                aria-label="Close"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+            <AboutContent />
+          </div>
+        </div>
+      )}
+
       {/* Mobile bottom sheet */}
-      {(hasPanel || showRecent) && isMobile && (
+      {(hasPanel || showRecent || showAbout) && isMobile && (
         <>
           <div className={styles.mobileSheet} ref={sheetRef}>
             <div className={styles.dragHandleArea} ref={handleRef}>
@@ -1094,7 +1135,9 @@ export default function MapPage() {
               className={`${styles.mobileSheetContent} ${mobileIgHandle ? styles.withIgBar : ""}`}
               style={{ overflowY: isDragging ? "hidden" : "auto" }}
             >
-              {showRecent ? (
+              {showAbout ? (
+                <AboutContent />
+              ) : showRecent ? (
                 <>
                   {statsBlock}
                   <RecentlyAdded limit={30} fill />
