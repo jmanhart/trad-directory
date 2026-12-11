@@ -454,6 +454,8 @@
   background: var(--color-surface);
   border-right: 3px solid var(--color-border);
   box-shadow: var(--shadow-lg);
+  /* Clear the floating search bar that sits over the panel's top-left. */
+  padding-top: calc(var(--map-panel-inset) + 50px + var(--map-panel-gap));
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -464,9 +466,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  /* Clear the floating search bar that sits over the panel's top-left. */
-  padding: calc(50px + var(--map-panel-gap)) var(--map-panel-inset) 1rem
-    var(--map-panel-inset);
+  /* Side + bottom only; the panel's padding-top clears the search bar. */
+  padding: 0 var(--map-panel-inset) 1rem;
 }
 
 .searchResultsList {
