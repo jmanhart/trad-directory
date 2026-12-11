@@ -521,6 +521,7 @@ export default function MapPage() {
   // map is unobstructed.
   const handleCloseSearchResults = useCallback(() => {
     setSearchResultsOpen(false);
+    setShowAbout(false);
     handleClosePanel();
   }, [handleClosePanel]);
 
@@ -932,10 +933,11 @@ export default function MapPage() {
             }}
             onClear={handleCloseSearchResults}
             onLogoClick={handleLogoClick}
+            forceClear={showAbout}
             placeholder="Search the directory…"
           />
         </div>
-        {!searchActive && (
+        {!searchActive && !showAbout && (
           <button
             type="button"
             className={`${styles.searchStatsPill} ${showRecent ? styles.searchStatsPillOpen : ""}`}
@@ -1109,16 +1111,6 @@ export default function MapPage() {
       {showAbout && !isMobile && (
         <div className={styles.leftPanel}>
           <div className={styles.aboutBody}>
-            <div className={styles.aboutCloseRow}>
-              <button
-                type="button"
-                className={styles.aboutClose}
-                onClick={() => setShowAbout(false)}
-                aria-label="Close"
-              >
-                <CloseIcon />
-              </button>
-            </div>
             <AboutContent />
           </div>
         </div>
