@@ -26,6 +26,9 @@ interface MapDetailPanelProps {
   /** Pad the hero content down to clear a search bar floating over the panel
    *  top (docked search sidebar), letting the hero art fill behind it. */
   heroInset?: boolean;
+  /** Hide the card's own close button (the docked sidebar closes via the
+   *  search bar's X instead). */
+  hideClose?: boolean;
 }
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -90,6 +93,7 @@ export default function MapDetailPanel({
   groupBy = "city",
   breadcrumb,
   heroInset,
+  hideClose,
 }: MapDetailPanelProps) {
   const [activeTab, setActiveTab] = useState("artists");
   const [expandedCities, setExpandedCities] = useState<Set<string>>(
@@ -292,15 +296,17 @@ export default function MapDetailPanel({
             <p className={styles.subtitle}>{subtitle}</p>
           )}
         </div>
-        <div className={styles.headerActions}>
-          <button
-            className={styles.closeButton}
-            onClick={onClose}
-            title="Close"
-          >
-            &times;
-          </button>
-        </div>
+        {!hideClose && (
+          <div className={styles.headerActions}>
+            <button
+              className={styles.closeButton}
+              onClick={onClose}
+              title="Close"
+            >
+              &times;
+            </button>
+          </div>
+        )}
       </div>
 
       {hasTabs ? (
