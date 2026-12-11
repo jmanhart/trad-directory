@@ -22,7 +22,7 @@
   align-items: center;
   gap: 0.5rem;
   pointer-events: auto;
-  width: calc(var(--map-panel-width) + 64px);
+  width: var(--map-panel-width);
 }
 
 .overlayLogo {
