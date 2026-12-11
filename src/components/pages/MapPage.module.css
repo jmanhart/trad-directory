@@ -94,6 +94,19 @@
   opacity: 0.6;
 }
 
+/* Open state: the pill collapses to a round X that closes the stats panel. */
+.searchStatsPillOpen {
+  min-width: 28px;
+  width: 28px;
+  padding: 0;
+}
+
+.pillCloseIcon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
 /* ── Info card (no city selected) ── */
 .infoCard {
   position: absolute;
@@ -400,6 +413,11 @@
   animation: slideInLeft 0.25s ease-out;
 }
 
+/* Search results overlay any open panel (stats / detail) rather than hide it. */
+.searchResultsLayer {
+  z-index: 14;
+}
+
 .searchResultsBody {
   flex: 1;
   min-height: 0;
@@ -428,28 +446,4 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 var(--map-panel-inset) 1rem;
-}
-
-.statsCloseRow {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 0.25rem;
-}
-
-.statsClose {
-  display: inline-flex;
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-}
-
-.statsClose:hover {
-  color: var(--color-text-primary);
-}
-
-.statsClose svg {
-  width: 20px;
-  height: 20px;
 }
