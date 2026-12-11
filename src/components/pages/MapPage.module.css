@@ -446,7 +446,7 @@
 .searchResultsPanel {
   position: absolute;
   top: var(--map-panel-inset);
-  right: var(--map-panel-inset);
+  width: var(--map-panel-width);
   bottom: var(--map-panel-inset);
   left: var(--map-panel-inset);
   z-index: 12;
