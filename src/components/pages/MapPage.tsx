@@ -933,28 +933,32 @@ export default function MapPage() {
             }}
             onClear={handleCloseSearchResults}
             onLogoClick={handleLogoClick}
-            forceClear={showAbout}
             placeholder="Search the directory…"
           />
         </div>
-        {!searchActive && !showAbout && (
+        {!searchActive && (
           <button
             type="button"
-            className={`${styles.searchStatsPill} ${showRecent ? styles.searchStatsPillOpen : ""}`}
+            className={`${styles.searchStatsPill} ${
+              showRecent || showAbout ? styles.searchStatsPillOpen : ""
+            }`}
             onClick={() => {
+              if (showAbout) {
+                setShowAbout(false);
+                return;
+              }
               handleClosePanel();
               setSearchResultsOpen(false);
-              setShowAbout(false);
               setShowRecent(prev => !prev);
             }}
-            aria-expanded={showRecent}
+            aria-expanded={showRecent || showAbout}
             aria-label={
-              showRecent
-                ? "Close directory stats"
+              showRecent || showAbout
+                ? "Close panel"
                 : "Directory stats and recent activity"
             }
           >
-            {showRecent ? (
+            {showRecent || showAbout ? (
               <CloseIcon className={styles.pillCloseIcon} />
             ) : loadingMap ? (
               <span className={styles.rotatingStat}>…</span>
