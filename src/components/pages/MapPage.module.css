@@ -446,26 +446,3 @@
   padding: var(--map-panel-clear) var(--map-panel-inset) 1.5rem;
   color: var(--color-text-secondary);
 }
-
-.aboutCloseRow {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.aboutClose {
-  display: inline-flex;
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-}
-
-.aboutClose:hover {
-  color: var(--color-text-primary);
-}
-
-.aboutClose svg {
-  width: 20px;
-  height: 20px;
-}
