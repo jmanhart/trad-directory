@@ -27,6 +27,8 @@ interface SearchBarProps {
   brand?: boolean;
   /** Fired when the clear (X) button is pressed. */
   onClear?: () => void;
+  /** Make the brand logo a button (map About panel trigger). */
+  onLogoClick?: () => void;
 }
 
 /**
@@ -50,6 +52,7 @@ export default function SearchBar({
   className,
   brand = false,
   onClear,
+  onLogoClick,
 }: SearchBarProps) {
   const [internalQuery, setInternalQuery] = useState(keepOpen ? "test" : "");
   const query = value !== undefined ? value : internalQuery;
@@ -257,7 +260,18 @@ export default function SearchBar({
           aria-hidden={brand ? undefined : "true"}
         >
           {brand ? (
-            <img src="/TRAD-NEW-SMALL.svg" alt="Trad Directory" />
+            onLogoClick ? (
+              <button
+                type="button"
+                className={styles.brandButton}
+                onClick={onLogoClick}
+                aria-label="About the Trad Directory"
+              >
+                <img src="/TRAD-NEW-SMALL.svg" alt="Trad Directory" />
+              </button>
+            ) : (
+              <img src="/TRAD-NEW-SMALL.svg" alt="Trad Directory" />
+            )
           ) : (
             <SearchIcon />
           )}

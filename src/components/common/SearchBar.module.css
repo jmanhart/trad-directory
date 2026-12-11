@@ -337,6 +337,16 @@
   display: block;
 }
 
+.brandButton {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
 .searchBar.brand .input {
   padding-left: 56px;
 }
