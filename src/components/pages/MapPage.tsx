@@ -514,6 +514,13 @@ export default function MapPage() {
     setHighlightedCity(null);
   }, []);
 
+  // Closing the docked search sidebar also clears any selected panel so the
+  // map is unobstructed.
+  const handleCloseSearchResults = useCallback(() => {
+    setSearchResultsOpen(false);
+    handleClosePanel();
+  }, [handleClosePanel]);
+
   const handleArtistClick = useCallback((artist: Artist) => {
     setSelectedArtist(artist);
     setSelectedShop(null);
@@ -1005,22 +1012,54 @@ export default function MapPage() {
       {/* Search-results sidebar (left, under the search bar) */}
       {searchResultsOpen && !isMobile && (
         <div className={styles.searchResultsPanel}>
-          <div className={styles.searchResultsBody}>
-            {searchResults.length === 0 ? (
-              <p className={styles.searchResultsEmpty}>No matches</p>
-            ) : (
-              <ul className={styles.searchResultsList} role="listbox">
-                {searchResults.map((s, i) => (
-                  <SuggestionItem
-                    key={`${s.type}-${s.id ?? s.label}-${i}`}
-                    suggestion={s}
-                    showTypeBadge
-                    onSelect={handleMapSelectSuggestion}
-                  />
-                ))}
-              </ul>
-            )}
-          </div>
+          {selectedCity ? (
+            <MapDetailPanel
+              title={selectedCity.cityName}
+              subtitle={citySubtitle}
+              variant="city"
+              artists={cityArtists}
+              shops={cityShops}
+              loading={loadingArtists}
+              onClose={handleCloseSearchResults}
+              onArtistClick={handleArtistClick}
+              onShopClick={handleShopClick}
+              breadcrumb={breadcrumb}
+            />
+          ) : selectedRegion ? (
+            <MapDetailPanel
+              title={selectedRegion.name}
+              subtitle={regionSubtitle}
+              variant="region"
+              artists={regionArtists}
+              shops={regionShops}
+              cityDots={regionCityDots}
+              loading={loadingArtists}
+              onClose={handleCloseSearchResults}
+              onCityClick={handleRegionCityClick}
+              onArtistClick={handleArtistClick}
+              onShopClick={handleShopClick}
+              groupBy={regionGroupBy}
+              breadcrumb={breadcrumb}
+              onStateClick={handleStateClick}
+            />
+          ) : (
+            <div className={styles.searchResultsBody}>
+              {searchResults.length === 0 ? (
+                <p className={styles.searchResultsEmpty}>No matches</p>
+              ) : (
+                <ul className={styles.searchResultsList} role="listbox">
+                  {searchResults.map((s, i) => (
+                    <SuggestionItem
+                      key={`${s.type}-${s.id ?? s.label}-${i}`}
+                      suggestion={s}
+                      showTypeBadge
+                      onSelect={handleMapSelectSuggestion}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       )}
 
