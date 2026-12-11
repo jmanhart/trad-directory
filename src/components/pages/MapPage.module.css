@@ -442,8 +442,8 @@
   line-height: 1.4;
 }
 
-/* ── Search-results sidebar (left, slides out under the search bar) ── */
-.searchResultsPanel {
+/* ── Left-docked panel shell: search results + stats slide out under the bar ── */
+.leftPanel {
   position: absolute;
   top: 0;
   width: calc(var(--map-panel-width) + var(--map-panel-inset) * 2);
@@ -481,4 +481,37 @@
   padding: 1rem 0.75rem;
   color: var(--color-text-tertiary);
   font-size: 0.9rem;
+}
+
+/* ── Stats + recent activity (left panel body) ── */
+.statsBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--map-panel-inset) 1rem;
+}
+
+.statsCloseRow {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+.statsClose {
+  display: inline-flex;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+}
+
+.statsClose:hover {
+  color: var(--color-text-primary);
+}
+
+.statsClose svg {
+  width: 20px;
+  height: 20px;
 }
