@@ -29,8 +29,6 @@ interface SearchBarProps {
   onClear?: () => void;
   /** Make the brand logo a button (map About panel trigger). */
   onLogoClick?: () => void;
-  /** Force-show the clear X with an empty field (e.g. to close an open panel). */
-  forceClear?: boolean;
 }
 
 /**
@@ -55,7 +53,6 @@ export default function SearchBar({
   brand = false,
   onClear,
   onLogoClick,
-  forceClear,
 }: SearchBarProps) {
   const [internalQuery, setInternalQuery] = useState(keepOpen ? "test" : "");
   const query = value !== undefined ? value : internalQuery;
@@ -295,7 +292,7 @@ export default function SearchBar({
           data-testid="search-input"
         />
 
-        {(query || forceClear) && (
+        {query && (
           <button
             className={styles.clearButton}
             onClick={() => {
