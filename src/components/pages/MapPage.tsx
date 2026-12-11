@@ -756,7 +756,6 @@ export default function MapPage() {
     (suggestion: Suggestion) => {
       setResultsQuery(prevTypedRef.current || suggestion.label);
       setSearchResultsOpen(true);
-      setShowRecent(false);
       if (suggestion.type === "artist" || suggestion.type === "shop") {
         if (allArtists) {
           if (processSuggestion(suggestion, allArtists)) return;
@@ -865,8 +864,8 @@ export default function MapPage() {
 
   // Opening any detail panel closes the Recent sidebar (single focus at a time).
   useEffect(() => {
-    if (hasPanel) setShowRecent(false);
-  }, [hasPanel]);
+    if (hasPanel && !searchResultsOpen) setShowRecent(false);
+  }, [hasPanel, searchResultsOpen]);
 
   // Instagram is the primary action — on mobile, pin it to the bottom for the
   // artist/shop panels so it stays put while the card scrolls behind it.
@@ -911,8 +910,7 @@ export default function MapPage() {
               typedRef.current = q;
               const has = q.trim().length > 0;
               setSearchActive(has);
-              if (has) setShowRecent(false);
-              else setSearchResultsOpen(false);
+              if (!has) setSearchResultsOpen(false);
             }}
             placeholder="Search the directory…"
           />
@@ -920,16 +918,22 @@ export default function MapPage() {
         {!searchActive && (
           <button
             type="button"
-            className={styles.searchStatsPill}
+            className={`${styles.searchStatsPill} ${showRecent ? styles.searchStatsPillOpen : ""}`}
             onClick={() => {
               handleClosePanel();
               setSearchResultsOpen(false);
               setShowRecent(prev => !prev);
             }}
             aria-expanded={showRecent}
-            aria-label="Directory stats and recent activity"
+            aria-label={
+              showRecent
+                ? "Close directory stats"
+                : "Directory stats and recent activity"
+            }
           >
-            {loadingMap ? (
+            {showRecent ? (
+              <CloseIcon className={styles.pillCloseIcon} />
+            ) : loadingMap ? (
               <span className={styles.rotatingStat}>…</span>
             ) : (
               <span key={statIndex} className={styles.rotatingStat}>
@@ -1014,7 +1018,7 @@ export default function MapPage() {
 
       {/* Search-results sidebar (left, under the search bar) */}
       {searchResultsOpen && !isMobile && (
-        <div className={styles.leftPanel}>
+        <div className={`${styles.leftPanel} ${styles.searchResultsLayer}`}>
           {selectedCity ? (
             <MapDetailPanel
               title={selectedCity.cityName}
@@ -1070,16 +1074,6 @@ export default function MapPage() {
       {showRecent && !isMobile && (
         <div className={styles.leftPanel}>
           <div className={styles.statsBody}>
-            <div className={styles.statsCloseRow}>
-              <button
-                type="button"
-                className={styles.statsClose}
-                onClick={() => setShowRecent(false)}
-                aria-label="Close"
-              >
-                <CloseIcon />
-              </button>
-            </div>
             {statsBlock}
             <RecentlyAdded limit={30} fill />
           </div>
