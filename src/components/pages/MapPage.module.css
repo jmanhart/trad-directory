@@ -441,3 +441,43 @@
   color: var(--color-text-secondary);
   line-height: 1.4;
 }
+
+/* ── Search-results sidebar (left, slides out under the search bar) ── */
+.searchResultsPanel {
+  position: absolute;
+  top: var(--map-panel-inset);
+  right: var(--map-panel-inset);
+  bottom: var(--map-panel-inset);
+  left: var(--map-panel-inset);
+  z-index: 12;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 3px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: slideInLeft 0.25s ease-out;
+}
+
+.searchResultsBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Clear the floating search bar that sits over the panel's top-left. */
+  padding: calc(50px + var(--map-panel-gap)) 0.5rem 1rem;
+}
+
+.searchResultsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.searchResultsEmpty {
+  margin: 0;
+  padding: 1rem 0.75rem;
+  color: var(--color-text-tertiary);
+  font-size: 0.9rem;
+}

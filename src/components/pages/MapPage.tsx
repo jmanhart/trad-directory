@@ -14,6 +14,7 @@ import MapArtistPanel from "../../components/map/MapArtistPanel";
 import MapShopPanel from "../../components/map/MapShopPanel";
 import type { MapShopData } from "../../components/map/MapShopPanel";
 import SearchBar from "../../components/common/SearchBar";
+import SuggestionItem from "../../components/common/SuggestionItem";
 import RecentlyAdded from "../../components/recent/RecentlyAdded";
 import CloseIcon from "../../assets/icons/closeIcon";
 import IntroModal from "../../components/common/IntroModal";
@@ -42,6 +43,10 @@ export default function MapPage() {
   const [highlightedCity, setHighlightedCity] = useState<CityDot | null>(null);
   const [showRecent, setShowRecent] = useState(false);
   const [searchActive, setSearchActive] = useState(false);
+  const [searchResultsOpen, setSearchResultsOpen] = useState(false);
+  const [resultsQuery, setResultsQuery] = useState("");
+  const typedRef = useRef("");
+  const prevTypedRef = useRef("");
 
   // flyTo state for programmatic map navigation
   const [flyTo, setFlyTo] = useState<{
@@ -679,6 +684,8 @@ export default function MapPage() {
   const handleMapSearch = useCallback(
     (query: string) => {
       if (query.trim()) {
+        setResultsQuery(query.trim());
+        setSearchResultsOpen(true);
         navigate(`/map?q=${encodeURIComponent(query.trim())}`, {
           replace: true,
         });
@@ -740,6 +747,8 @@ export default function MapPage() {
 
   const handleMapSelectSuggestion = useCallback(
     (suggestion: Suggestion) => {
+      setResultsQuery(prevTypedRef.current || suggestion.label);
+      setSearchResultsOpen(true);
       if (suggestion.type === "artist" || suggestion.type === "shop") {
         if (allArtists) {
           if (processSuggestion(suggestion, allArtists)) return;
@@ -800,6 +809,15 @@ export default function MapPage() {
     return crumbs;
   }, [selectedCity, selectedRegion, selectedCountry, selectCountry, handleStateClick]);
 
+  // Results for the submitted query — shown in the left results sidebar.
+  const searchResults = useMemo(() => {
+    const q = resultsQuery.trim().toLowerCase();
+    if (!q) return [];
+    return suggestions
+      .filter(s => s.label.toLowerCase().includes(q))
+      .slice(0, 60);
+  }, [resultsQuery, suggestions]);
+
   // Whether any panel is showing
   const hasPanel = !!(selectedCity || selectedRegion || selectedArtist || selectedShop);
 
@@ -846,7 +864,13 @@ export default function MapPage() {
             onSearch={handleMapSearch}
             suggestions={suggestions}
             onSelectSuggestion={handleMapSelectSuggestion}
-            onValueChange={q => setSearchActive(q.trim().length > 0)}
+            onValueChange={q => {
+              prevTypedRef.current = typedRef.current;
+              typedRef.current = q;
+              const has = q.trim().length > 0;
+              setSearchActive(has);
+              if (!has) setSearchResultsOpen(false);
+            }}
             placeholder="Search the directory…"
           />
         </div>
@@ -941,6 +965,28 @@ export default function MapPage() {
             onClose={() => setSelectedShop(null)}
             onArtistClick={handleArtistClick}
           />
+        </div>
+      )}
+
+      {/* Search-results sidebar (left, under the search bar) */}
+      {searchResultsOpen && !isMobile && (
+        <div className={styles.searchResultsPanel}>
+          <div className={styles.searchResultsBody}>
+            {searchResults.length === 0 ? (
+              <p className={styles.searchResultsEmpty}>No matches</p>
+            ) : (
+              <ul className={styles.searchResultsList} role="listbox">
+                {searchResults.map((s, i) => (
+                  <SuggestionItem
+                    key={`${s.type}-${s.id ?? s.label}-${i}`}
+                    suggestion={s}
+                    showTypeBadge
+                    onSelect={handleMapSelectSuggestion}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       )}
 
