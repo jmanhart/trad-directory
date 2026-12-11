@@ -299,30 +299,15 @@
     white-space: nowrap;
     text-align: center;
   }
-}
 
-
-.pillX {
-  width: 16px;
-  height: 16px;
-  color: var(--color-primary);
-  animation: xIn 0.3s ease;
-}
-
-@keyframes xIn {
-  from {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0.6);
+  /* Open stats pill: clean X (no pill blob) to match the search clear-X. */
+  .searchStatsPill.searchStatsPillOpen {
+    background: none;
   }
-  to {
-    opacity: 1;
-    transform: rotate(0) scale(1);
-  }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .pillX {
-    animation: none;
+  .searchStatsPillOpen .pillCloseIcon {
+    width: 20px;
+    height: 20px;
   }
 }
 
