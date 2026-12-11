@@ -809,14 +809,48 @@ export default function MapPage() {
     return crumbs;
   }, [selectedCity, selectedRegion, selectedCountry, selectCountry, handleStateClick]);
 
-  // Results for the submitted query — shown in the left results sidebar.
+  // Results shown in the left sidebar. A selected city/region drives the list
+  // (its artists + shops); otherwise fall back to name matches for the typed
+  // query.
   const searchResults = useMemo(() => {
+    const toArtistRows = (list: Artist[]): Suggestion[] => {
+      const seen = new Set<number>();
+      const rows: Suggestion[] = [];
+      for (const a of list) {
+        if (seen.has(a.id)) continue;
+        seen.add(a.id);
+        rows.push({
+          label: a.name,
+          type: "artist",
+          detail: a.instagram_handle ? `@${a.instagram_handle}` : "",
+          id: a.id,
+        });
+      }
+      return rows;
+    };
+    const toShopRows = (
+      list: { id: number; shop_name: string }[]
+    ): Suggestion[] => list.map(s => ({ label: s.shop_name, type: "shop", id: s.id }));
+
+    if (selectedCity) return [...toArtistRows(cityArtists), ...toShopRows(cityShops)];
+    if (selectedRegion)
+      return [...toArtistRows(regionArtists), ...toShopRows(regionShops)];
+
     const q = resultsQuery.trim().toLowerCase();
     if (!q) return [];
     return suggestions
       .filter(s => s.label.toLowerCase().includes(q))
       .slice(0, 60);
-  }, [resultsQuery, suggestions]);
+  }, [
+    selectedCity,
+    selectedRegion,
+    cityArtists,
+    cityShops,
+    regionArtists,
+    regionShops,
+    resultsQuery,
+    suggestions,
+  ]);
 
   // Whether any panel is showing
   const hasPanel = !!(selectedCity || selectedRegion || selectedArtist || selectedShop);
