@@ -756,6 +756,7 @@ export default function MapPage() {
     (suggestion: Suggestion) => {
       setResultsQuery(prevTypedRef.current || suggestion.label);
       setSearchResultsOpen(true);
+      setShowRecent(false);
       if (suggestion.type === "artist" || suggestion.type === "shop") {
         if (allArtists) {
           if (processSuggestion(suggestion, allArtists)) return;
@@ -910,7 +911,8 @@ export default function MapPage() {
               typedRef.current = q;
               const has = q.trim().length > 0;
               setSearchActive(has);
-              if (!has) setSearchResultsOpen(false);
+              if (has) setShowRecent(false);
+              else setSearchResultsOpen(false);
             }}
             placeholder="Search the directory…"
           />
@@ -921,6 +923,7 @@ export default function MapPage() {
             className={styles.searchStatsPill}
             onClick={() => {
               handleClosePanel();
+              setSearchResultsOpen(false);
               setShowRecent(prev => !prev);
             }}
             aria-expanded={showRecent}
@@ -1011,7 +1014,7 @@ export default function MapPage() {
 
       {/* Search-results sidebar (left, under the search bar) */}
       {searchResultsOpen && !isMobile && (
-        <div className={styles.searchResultsPanel}>
+        <div className={styles.leftPanel}>
           {selectedCity ? (
             <MapDetailPanel
               title={selectedCity.cityName}
@@ -1063,18 +1066,20 @@ export default function MapPage() {
         </div>
       )}
 
-      {/* Desktop Recent sidebar (right) */}
+      {/* Stats + recent activity — left-docked, same shell as search results */}
       {showRecent && !isMobile && (
-        <div className={styles.recentPanel}>
-          <button
-            type="button"
-            className={styles.recentClose}
-            onClick={() => setShowRecent(false)}
-            aria-label="Close"
-          >
-            <CloseIcon />
-          </button>
-          <div className={styles.recentBody}>
+        <div className={styles.leftPanel}>
+          <div className={styles.statsBody}>
+            <div className={styles.statsCloseRow}>
+              <button
+                type="button"
+                className={styles.statsClose}
+                onClick={() => setShowRecent(false)}
+                aria-label="Close"
+              >
+                <CloseIcon />
+              </button>
+            </div>
             {statsBlock}
             <RecentlyAdded limit={30} fill />
           </div>
