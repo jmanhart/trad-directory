@@ -94,29 +94,6 @@
   opacity: 0.6;
 }
 
-/* Sidebar close (top-right of the panel). */
-.recentClose {
-  position: absolute;
-  top: 0.9rem;
-  right: 0.9rem;
-  z-index: 2;
-  display: flex;
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-}
-
-.recentClose:hover {
-  color: var(--color-text-primary);
-}
-
-.recentClose svg {
-  width: 20px;
-  height: 20px;
-}
-
 /* ── Info card (no city selected) ── */
 .infoCard {
   position: absolute;
@@ -362,45 +339,6 @@
   .rotatingStat {
     animation: none;
   }
-}
-
-.recentPanel {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 16;
-  width: var(--map-panel-width);
-  box-sizing: border-box;
-  background: var(--color-surface);
-  border-left: 3px solid var(--color-border);
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  /* Own compositor layer so scrolling the list doesn't recomposite the
-     full-screen WebGL canvas (which carries an expensive 24px drop-shadow). */
-  will-change: transform;
-  animation: slideInRight 0.25s ease-out;
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(1rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-
-.recentBody {
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0.5rem 0.75rem 1rem;
 }
 
 /* Stats block (sidebar header): the directory numbers. */
