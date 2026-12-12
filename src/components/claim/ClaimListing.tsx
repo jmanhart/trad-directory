@@ -48,7 +48,7 @@ export default function ClaimListing({
   const [modalOpen, setModalOpen] = useState(false);
 
   // Public claim surface stays out of production until launch.
-  if (!flags.accounts) return null;
+  if (!flags.claims) return null;
 
   const openClaimFlow = () => {
     // Logged-out click → sign in, then return to this listing.

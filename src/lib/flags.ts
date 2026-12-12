@@ -14,11 +14,20 @@
 
 export const flags = {
   /**
-   * Accounts + save-favorites + claim-your-listing. In active development;
-   * see CLAIM_FLOW_PLAN.md. Off in production until the experience is locked
-   * and wired.
+   * User accounts + save/favorite artists (magic-link auth, /login, /account,
+   * /saved, the save heart). In active rollout; off in production until the
+   * experience is locked. Does NOT include the Instagram claim flow (see
+   * `claims`).
    */
   accounts: import.meta.env.VITE_FEATURE_ACCOUNTS === "true",
+
+  /**
+   * "Claim your listing" Instagram-verification flow (public claim surface on
+   * artist/shop pages, the account "Your claims" section, the admin claims
+   * tab). Still a mock prototype with no DB/API backing, so it stays off
+   * independently of `accounts` — accounts can ship without it.
+   */
+  claims: import.meta.env.VITE_FEATURE_CLAIMS === "true",
 
   /**
    * Show the list of artists associated with a shop (the shop page / map shop

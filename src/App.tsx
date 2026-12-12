@@ -197,7 +197,7 @@ function AppContent() {
               element={<AdminAllData embeddedTab="new_artists" />}
             />
             <Route path="bugs" element={<AdminAllData embeddedTab="bugs" />} />
-            {flags.accounts && (
+            {flags.claims && (
               <Route
                 path="claims"
                 element={<AdminAllData embeddedTab="claims" />}
