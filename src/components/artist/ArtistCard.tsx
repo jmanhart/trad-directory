@@ -1,5 +1,6 @@
 import styles from "./ArtistCard.module.css";
-import { Link, useLocation } from "react-router-dom";
+import type React from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { formatRelativeTime } from "../../utils/relativeTime";
 import { formatArtistLocation } from "../../utils/formatArtistLocation";
 import { getArtistUrl } from "../../services/api";
@@ -7,6 +8,10 @@ import InstagramIcon from "../../assets/icons/instagramIcon";
 import GlobeIcon from "../../assets/icons/globeIcon";
 import { Button } from "../common/FormComponents";
 import type { Artist } from "../../types";
+import { useAuth } from "../../contexts/AuthContext";
+import { useSavedArtists } from "../../contexts/SavedArtistsContext";
+import { flags } from "../../lib/flags";
+import SaveButton from "../common/SaveButton";
 
 interface ArtistCardProps {
   artist: Artist;
@@ -18,6 +23,19 @@ export default function ArtistCard({
   showTimestamp = false,
 }: ArtistCardProps) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { isSaved, toggleSave } = useSavedArtists();
+
+  const handleToggleSave = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      navigate("/login", { state: { from: location } });
+      return;
+    }
+    toggleSave(artist.id);
+  };
   const artistInstagramUrl = artist.instagram_handle
     ? `https://www.instagram.com/${artist.instagram_handle}`
     : null;
@@ -44,6 +62,14 @@ export default function ArtistCard({
       className={styles.cardLink}
     >
       <div className={styles.card}>
+        {flags.accounts && (
+          <SaveButton
+            saved={isSaved(artist.id)}
+            onToggle={handleToggleSave}
+            size="small"
+            className={styles.saveButton}
+          />
+        )}
         <div className={styles.content}>
           <div className={styles.header}>
             <div className={styles.nameRow}>

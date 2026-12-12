@@ -48,6 +48,13 @@
   gap: var(--spacing-xxs);
 }
 
+.nameRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
 .name {
   font-size: var(--font-size-2xl);
   font-weight: 700;

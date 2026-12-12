@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
 import { fetchArtistById } from "../../services/api";
-import { useSavedArtists } from "../../hooks/useSavedArtists";
+import { useSavedArtists } from "../../contexts/SavedArtistsContext";
 import ArtistCard from "../artist/ArtistCard";
 import styles from "./SavedPage.module.css";
 

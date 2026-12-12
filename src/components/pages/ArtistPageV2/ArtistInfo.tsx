@@ -5,14 +5,25 @@ import { formatArtistLocation } from "../../../utils/formatArtistLocation";
 import type { ArtistPageV2Artist } from "./types";
 import styles from "./ArtistInfo.module.css";
 import ClaimListing from "../../claim/ClaimListing";
+import SaveButton from "../../common/SaveButton";
+import { flags } from "../../../lib/flags";
 
 export interface ArtistInfoProps {
   artist: ArtistPageV2Artist;
   /** Optional image URL; if not set, a placeholder is shown. */
   imageUrl?: string | null;
+  isSaved?: boolean;
+  onSave?: () => void;
+  saving?: boolean;
 }
 
-export default function ArtistInfo({ artist, imageUrl }: ArtistInfoProps) {
+export default function ArtistInfo({
+  artist,
+  imageUrl,
+  isSaved = false,
+  onSave,
+  saving = false,
+}: ArtistInfoProps) {
   const instagramUrl = artist.instagram_handle
     ? `https://www.instagram.com/${artist.instagram_handle}`
     : null;
@@ -45,7 +56,12 @@ export default function ArtistInfo({ artist, imageUrl }: ArtistInfoProps) {
 
       <div className={styles.content}>
         <div className={styles.header}>
-          <h1 className={styles.name}>{artist.name}</h1>
+          <div className={styles.nameRow}>
+            <h1 className={styles.name}>{artist.name}</h1>
+            {flags.accounts && onSave && (
+              <SaveButton saved={isSaved} onToggle={onSave} busy={saving} />
+            )}
+          </div>
           {instagramUrl && (
             <a
               className={styles.instagramLink}
