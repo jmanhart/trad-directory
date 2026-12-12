@@ -49,6 +49,8 @@ import RequireAuth from "./components/auth/RequireAuth";
 import AccountPage from "./components/pages/AccountPage";
 import SavedPage from "./components/pages/SavedPage";
 import { flags } from "./lib/flags";
+import { useFeatureFlag } from "./contexts/FeatureFlagsContext";
+import FeatureFlagsPage from "./components/pages/admin/pages/FeatureFlagsPage";
 import RouteSeo from "./seo/RouteSeo";
 
 // Enhanced App component with Sentry error boundary
@@ -108,6 +110,7 @@ function AppContent() {
 
   // Track page views on route changes
   usePageTracking();
+  const accountsEnabled = useFeatureFlag("accounts");
 
   return (
     <div
@@ -150,7 +153,7 @@ function AppContent() {
           <Route path="/search-results" element={<SearchResults />} />
           <Route path="/artist/:slugOrId" element={<ArtistPage />} />
           <Route path="/city/:slug" element={<CityPage />} />
-          {flags.accounts && (
+          {accountsEnabled && (
             <>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
@@ -205,6 +208,7 @@ function AppContent() {
             )}
             <Route path="broken-links" element={<AllLinkHealthPage />} />
             <Route path="data-builder" element={<AdminDataBuilder />} />
+            <Route path="feature-flags" element={<FeatureFlagsPage />} />
           </Route>
           <Route
             path="/admin/add-artist"

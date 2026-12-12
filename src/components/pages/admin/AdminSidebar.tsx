@@ -97,7 +97,7 @@ function buildEntries(badges: {
         </>
       ),
     },
-    ...(flags.accounts
+    ...(flags.claims
       ? [
           {
             to: "/admin/claims",
@@ -120,6 +120,16 @@ function buildEntries(badges: {
           <rect x="11" y="3" width="6" height="6" />
           <rect x="3" y="11" width="6" height="6" />
           <rect x="11" y="11" width="6" height="6" />
+        </>
+      ),
+    },
+    {
+      to: "/admin/feature-flags",
+      label: "Feature Flags",
+      icon: icon(
+        <>
+          <path d="M5 3v14" />
+          <path d="M5 4h9l-1.6 3L14 10H5" />
         </>
       ),
     },
