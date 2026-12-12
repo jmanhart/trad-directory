@@ -136,31 +136,6 @@
   margin: 0.125rem 0 0;
 }
 
-/* ── Desktop side panel (floats over map) ── */
-.sidePanel {
-  position: absolute;
-  top: calc(var(--map-panel-inset) + 44px + var(--map-panel-gap));
-  left: var(--map-panel-inset);
-  bottom: var(--map-panel-inset);
-  z-index: 10;
-  width: var(--map-panel-width);
-  box-sizing: border-box;
-  background: var(--color-surface);
-  border: 3px solid var(--color-border);
-  border-radius: 8px;
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: slideInLeft 0.25s ease-out;
-}
-
-/* Fit-content variant for artist/shop cards (no bottom stretch) */
-.sidePanelFit {
-  composes: sidePanel;
-  bottom: auto;
-}
-
 @keyframes slideInLeft {
   from {
     opacity: 0;
@@ -170,25 +145,6 @@
     opacity: 1;
     transform: translateX(0);
   }
-}
-
-/* ── Desktop artist detail panel (second floating panel) ── */
-.artistPanel {
-  position: absolute;
-  top: calc(var(--map-panel-inset) + 44px + var(--map-panel-gap));
-  left: calc(var(--map-panel-inset) + var(--map-panel-width) + var(--map-panel-gap));
-  z-index: 10;
-  width: var(--map-panel-width);
-  box-sizing: border-box;
-  max-height: calc(100vh - 5rem);
-  background: var(--color-surface);
-  border: 3px solid var(--color-border);
-  border-radius: 8px;
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: slideInLeft 0.25s ease-out;
 }
 
 /* ── Mobile bottom sheet ── */
