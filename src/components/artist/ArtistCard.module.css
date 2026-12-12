@@ -9,6 +9,13 @@
   position: relative;
 }
 
+.saveButton {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+}
+
 .card {
   background-color: var(--color-surface);
   color: var(--color-text-primary);

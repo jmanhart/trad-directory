@@ -11,6 +11,9 @@ export interface ArtistPageV2Props {
   isLoading: boolean;
   onBack: () => void;
   showBackButton?: boolean;
+  isSaved?: boolean;
+  onSave?: () => void;
+  saving?: boolean;
 }
 
 /**
@@ -22,6 +25,9 @@ export default function ArtistPageV2({
   isLoading,
   onBack,
   showBackButton = false,
+  isSaved = false,
+  onSave,
+  saving = false,
 }: ArtistPageV2Props) {
   if (isLoading) {
     return (
@@ -47,7 +53,13 @@ export default function ArtistPageV2({
             ← Back to results
           </button>
         )}
-        <ArtistInfo artist={artist} imageUrl={null} />
+        <ArtistInfo
+          artist={artist}
+          imageUrl={null}
+          isSaved={isSaved}
+          onSave={onSave}
+          saving={saving}
+        />
         {/* {SHOW_ARTIST_PORTFOLIO && <ArtistPortfolio />} */}
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { useSavedArtists } from "../../hooks/useSavedArtists";
+import { useSavedArtists } from "../../contexts/SavedArtistsContext";
 import { useAuth } from "../../contexts/AuthContext";
 import { ReportIssueModal } from "../../components/common/ReportIssueModal";
 import { isNumericId } from "../../utils/slug";
@@ -143,6 +143,9 @@ export default function ArtistPage() {
         isLoading={false}
         onBack={handleBack}
         showBackButton={fromSearch}
+        isSaved={isSaved(artist.id)}
+        onSave={handleSave}
+        saving={saving}
       />
     );
   }
