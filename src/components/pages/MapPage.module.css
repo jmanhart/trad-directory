@@ -263,6 +263,12 @@
   padding-bottom: 5rem;
 }
 
+/* Horizontal breathing room for the About / stats sheets (not the detail card). */
+.mobilePadded {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
 /* Instagram CTA pinned to the bottom of the viewport (outside the transformed
    sheet, so it stays put while the card scrolls behind it). Shown for the
    artist/shop panels on mobile. */

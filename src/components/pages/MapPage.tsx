@@ -1133,7 +1133,7 @@ export default function MapPage() {
               <div className={styles.dragHandleBar} />
             </div>
             <div
-              className={`${styles.mobileSheetContent} ${mobileIgHandle ? styles.withIgBar : ""}`}
+              className={`${styles.mobileSheetContent} ${mobileIgHandle ? styles.withIgBar : ""} ${showAbout || showRecent ? styles.mobilePadded : ""}`}
               style={{ overflowY: isDragging ? "hidden" : "auto" }}
             >
               {showAbout ? (
