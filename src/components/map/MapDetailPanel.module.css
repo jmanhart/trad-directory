@@ -298,45 +298,6 @@
   flex-shrink: 0;
 }
 
-/* ── Breadcrumb trail ── */
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 1.25rem 3rem 0 1.5rem;
-  font-size: 0.75rem;
-  color: var(--color-text-tertiary);
-}
-
-.breadcrumb + .header {
-  padding-top: 0.25rem;
-}
-
-.breadcrumbLink {
-  color: var(--color-text-tertiary);
-  cursor: pointer;
-  background: none;
-  border: none;
-  font: inherit;
-  padding: 0;
-}
-
-.breadcrumbLink:hover {
-  color: var(--color-text-secondary);
-  text-decoration: underline;
-}
-
-.breadcrumbSeparator {
-  color: var(--gray-400);
-}
-
-.breadcrumbCurrent {
-  color: var(--color-text-secondary);
-  font-weight: 600;
-}
-
 /* ── Mobile: bottom sheet ── */
 @media (max-width: 767px) {
   .card {

@@ -22,7 +22,6 @@ interface MapDetailPanelProps {
   onShopClick?: (shop: ShopEntry) => void;
   onStateClick?: (stateName: string) => void;
   groupBy?: "city" | "state";
-  breadcrumb?: { label: string; onClick?: () => void }[];
   /** Pad the hero content down to clear a search bar floating over the panel
    *  top (docked search sidebar), letting the hero art fill behind it. */
   heroInset?: boolean;
@@ -91,7 +90,6 @@ export default function MapDetailPanel({
   onShopClick,
   onStateClick,
   groupBy = "city",
-  breadcrumb,
   heroInset,
   hideClose,
 }: MapDetailPanelProps) {
@@ -292,7 +290,7 @@ export default function MapDetailPanel({
       <div className={styles.header}>
         <div>
           <h2 className={styles.title}>{title}</h2>
-          {subtitle && !(breadcrumb && breadcrumb.length > 1) && (
+          {subtitle && (
             <p className={styles.subtitle}>{subtitle}</p>
           )}
         </div>
