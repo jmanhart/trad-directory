@@ -443,7 +443,7 @@
   flex-direction: column;
   overflow: hidden;
   overscroll-behavior: contain;
-  padding: var(--map-panel-clear) var(--map-panel-inset) 1rem;
+  padding: var(--map-panel-clear) calc(var(--map-panel-inset) + 0.5rem) 1rem;
 }
 
 /* ── About panel (left panel body, opened from the logo) ── */
@@ -452,6 +452,6 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--map-panel-clear) var(--map-panel-inset) 1.5rem;
+  padding: var(--map-panel-clear) calc(var(--map-panel-inset) + 0.5rem) 1.5rem;
   color: var(--color-text-secondary);
 }
