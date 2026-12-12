@@ -1,0 +1,176 @@
+.container {
+  width: 100%;
+  margin: 0;
+  padding: 0.8rem 2rem 2rem;
+  box-sizing: border-box;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  color: var(--color-text-primary);
+}
+
+.viewerBadge {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  background-color: var(--color-primary-soft);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.explainer {
+  max-width: 60ch;
+  margin: 0 0 1.5rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  max-width: 720px;
+}
+
+.card {
+  padding: var(--spacing-lg);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--spacing-xs);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
+}
+
+.shipBadge {
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.shipBadgeOn {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.shipBadgeOff {
+  background-color: var(--color-border);
+  color: var(--color-text-tertiary);
+}
+
+.description {
+  margin: 0 0 var(--spacing-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+
+.notShippedNote {
+  margin: 0 0 var(--spacing-sm);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.code {
+  padding: 0.1rem 0.35rem;
+  background-color: var(--color-border);
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  color: var(--color-text-primary);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+}
+
+.segmentedDisabled {
+  opacity: 0.55;
+}
+
+.segBtn {
+  padding: 0.4rem 0.9rem;
+  background-color: var(--color-surface);
+  border: none;
+  border-radius: 0;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.segBtn + .segBtn {
+  border-left: 1px solid var(--color-border);
+}
+
+.segBtn:hover:not(:disabled):not(.segBtnActive) {
+  background-color: var(--color-primary-soft);
+}
+
+.segBtnActive {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.segBtn:disabled {
+  cursor: not-allowed;
+  color: var(--color-text-tertiary);
+}
+
+.segBtn:focus {
+  outline: none;
+}
+
+.segBtn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.segBtnActive:focus-visible {
+  outline-color: var(--color-surface);
+}
+
+.effect {
+  margin: var(--spacing-sm) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.effect strong {
+  color: var(--color-text-primary);
+}
