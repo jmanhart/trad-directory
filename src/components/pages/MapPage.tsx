@@ -26,6 +26,7 @@ import { flags } from "../../lib/flags";
 import AccountButton from "../../components/map/AccountButton";
 import AuthModal from "../../components/auth/AuthModal";
 import AccountPanel from "../../components/map/AccountPanel";
+import { Sentry } from "../../utils/sentry";
 
 interface SelectedRegion {
   name: string;
@@ -932,7 +933,10 @@ export default function MapPage() {
         )}
       </div>
       {flags.accounts && (
-        <>
+        <Sentry.ErrorBoundary
+          fallback={<></>}
+          beforeCapture={scope => scope.setTag("area", "account")}
+        >
           <div className={styles.accountOverlay}>
             <AccountButton
               name={user ? user.user_metadata?.name || user.email || null : null}
@@ -955,7 +959,7 @@ export default function MapPage() {
             isOpen={authModalOpen}
             onClose={() => setAuthModalOpen(false)}
           />
-        </>
+        </Sentry.ErrorBoundary>
       )}
       <MapView
         cityData={cityDots}
