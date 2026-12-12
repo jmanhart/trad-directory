@@ -351,6 +351,7 @@
   padding: 0.75rem 0 1rem;
   border-bottom: 1px solid var(--color-border);
   margin-bottom: 0.25rem;
+  flex-shrink: 0;
 }
 
 .statGrid {
@@ -438,7 +439,9 @@
 .statsBody {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   overscroll-behavior: contain;
   padding: var(--map-panel-clear) var(--map-panel-inset) 1rem;
 }
