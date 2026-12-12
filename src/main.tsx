@@ -6,6 +6,7 @@ import { initTelemetryOptOut, isSelfTraffic } from "./utils/telemetryOptOut";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider } from "./contexts/AuthContext";
 import { SavedArtistsProvider } from "./contexts/SavedArtistsContext";
+import { FeatureFlagsProvider } from "./contexts/FeatureFlagsContext";
 import App from "./App";
 import "./styles/variables.css";
 import "./styles/globals.css";
@@ -25,12 +26,14 @@ console.info(
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <HelmetProvider>
-      <AuthProvider>
-        <SavedArtistsProvider>
-          <App />
-          <Analytics beforeSend={event => (isSelfTraffic() ? null : event)} />
-        </SavedArtistsProvider>
-      </AuthProvider>
+      <FeatureFlagsProvider>
+        <AuthProvider>
+          <SavedArtistsProvider>
+            <App />
+            <Analytics beforeSend={event => (isSelfTraffic() ? null : event)} />
+          </SavedArtistsProvider>
+        </AuthProvider>
+      </FeatureFlagsProvider>
     </HelmetProvider>
   </StrictMode>
 );

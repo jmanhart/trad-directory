@@ -1,5 +1,6 @@
 import { useState, ReactNode } from "react";
 import styles from "./ProtectedRoute.module.css";
+import { FLAGS_CHANGED_EVENT } from "../../contexts/FeatureFlagsContext";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -19,6 +20,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
     e.preventDefault();
     if (password === ADMIN_PASSWORD) {
       sessionStorage.setItem(AUTH_STORAGE_KEY, "true");
+      window.dispatchEvent(new Event(FLAGS_CHANGED_EVENT));
       setIsAuthenticated(true);
       setError("");
     } else {
