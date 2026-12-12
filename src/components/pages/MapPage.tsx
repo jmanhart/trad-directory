@@ -987,66 +987,25 @@ export default function MapPage() {
         onShopClick={handleShopClick}
       />
 
-      {/* Desktop side panel */}
-      {(selectedCity || selectedRegion) && !isMobile && (
-        <div className={styles.sidePanel}>
-          {selectedCity ? (
-            <MapDetailPanel
-              title={selectedCity.cityName}
-              subtitle={citySubtitle}
-              variant="city"
-              artists={cityArtists}
-              shops={cityShops}
-              loading={loadingArtists}
-              onClose={handleClosePanel}
-              onArtistClick={handleArtistClick}
-              onShopClick={handleShopClick}
-              breadcrumb={breadcrumb}
-            />
-          ) : selectedRegion ? (
-            <MapDetailPanel
-              title={selectedRegion.name}
-              subtitle={regionSubtitle}
-              variant="region"
-              artists={regionArtists}
-              shops={regionShops}
-              cityDots={regionCityDots}
-              loading={loadingArtists}
-              onClose={handleClosePanel}
-              onCityClick={handleRegionCityClick}
-              onArtistClick={handleArtistClick}
-              onShopClick={handleShopClick}
-              groupBy={regionGroupBy}
-              breadcrumb={breadcrumb}
-              onStateClick={handleStateClick}
-            />
-          ) : null}
-        </div>
-      )}
-
-      {/* Desktop artist/shop detail panel — primary position if no city, secondary if city is open */}
-      {selectedArtist && !isMobile && (
-        <div className={selectedCity || selectedRegion ? styles.artistPanel : styles.sidePanelFit}>
-          <MapArtistPanel
-            artist={selectedArtist}
-            onClose={() => setSelectedArtist(null)}
-          />
-        </div>
-      )}
-      {selectedShop && !isMobile && (
-        <div className={selectedCity || selectedRegion ? styles.artistPanel : styles.sidePanelFit}>
-          <MapShopPanel
-            shop={selectedShop}
-            onClose={() => setSelectedShop(null)}
-            onArtistClick={handleArtistClick}
-          />
-        </div>
-      )}
-
-      {/* Search-results sidebar (left, under the search bar) */}
-      {searchResultsOpen && !isMobile && (
+      {/* Docked detail panel — search results, map-dot selections, artist/shop */}
+      {(searchResultsOpen || hasPanel) && !isMobile && (
         <div className={`${styles.leftPanel} ${styles.searchResultsLayer}`}>
-          {selectedCity ? (
+          {selectedArtist ? (
+            <MapArtistPanel
+              artist={selectedArtist}
+              heroInset
+              showBackButton
+              onClose={() => setSelectedArtist(null)}
+            />
+          ) : selectedShop ? (
+            <MapShopPanel
+              shop={selectedShop}
+              heroInset
+              showBackButton
+              onClose={() => setSelectedShop(null)}
+              onArtistClick={handleArtistClick}
+            />
+          ) : selectedCity ? (
             <MapDetailPanel
               title={selectedCity.cityName}
               subtitle={citySubtitle}
@@ -1056,7 +1015,7 @@ export default function MapPage() {
               loading={loadingArtists}
               onClose={handleCloseSearchResults}
               heroInset
-              hideClose
+              hideClose={searchResultsOpen}
               onArtistClick={handleArtistClick}
               onShopClick={handleShopClick}
               breadcrumb={breadcrumb}
@@ -1072,7 +1031,7 @@ export default function MapPage() {
               loading={loadingArtists}
               onClose={handleCloseSearchResults}
               heroInset
-              hideClose
+              hideClose={searchResultsOpen}
               onCityClick={handleRegionCityClick}
               onArtistClick={handleArtistClick}
               onShopClick={handleShopClick}

@@ -79,6 +79,7 @@ interface MapShopPanelProps {
   shop: MapShopData;
   onClose: () => void;
   showBackButton?: boolean;
+  heroInset?: boolean;
   onArtistClick?: (artist: Artist) => void;
 }
 
@@ -86,6 +87,7 @@ export default function MapShopPanel({
   shop,
   onClose,
   showBackButton,
+  heroInset,
   onArtistClick,
 }: MapShopPanelProps) {
   const locationString = shop.city_name
@@ -100,7 +102,13 @@ export default function MapShopPanel({
     <div className={styles.card}>
       <div className={styles.heroRegion}>
         <PanelHeroBackground />
-        <div className={styles.heroContent}>
+        <div
+          className={
+            heroInset
+              ? `${styles.heroContent} ${styles.heroContentInset}`
+              : styles.heroContent
+          }
+        >
       <div className={styles.header}>
         <div>
           <Link to={getShopUrl(shop)} className={styles.nameLink}>

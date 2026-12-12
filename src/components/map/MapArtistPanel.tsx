@@ -9,12 +9,14 @@ interface MapArtistPanelProps {
   artist: Artist;
   onClose: () => void;
   showBackButton?: boolean;
+  heroInset?: boolean;
 }
 
 export default function MapArtistPanel({
   artist,
   onClose,
   showBackButton,
+  heroInset,
 }: MapArtistPanelProps) {
   const primaryLocation = artist.locations?.find(l => l.is_primary) ||
     artist.locations?.[0] || {
@@ -39,7 +41,13 @@ export default function MapArtistPanel({
     <div className={styles.card}>
       <div className={styles.heroRegion}>
         <PanelHeroBackground />
-        <div className={styles.heroContent}>
+        <div
+          className={
+            heroInset
+              ? `${styles.heroContent} ${styles.heroContentInset}`
+              : styles.heroContent
+          }
+        >
       <div className={styles.header}>
         <div>
           <Link to={getArtistUrl(artist)} className={styles.nameLink}>
