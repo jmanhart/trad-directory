@@ -215,6 +215,11 @@
   transform: translateY(100%);
 }
 
+/* About / stats sheets aren't search-results panels — plain white, no tint. */
+.mobileSheetPlain {
+  background: var(--color-surface);
+}
+
 .dragHandleArea {
   /* Overlay the handle on top of the panel hero so the hero background (tint +
      flash illustrations) fills the full top of the sheet, behind the handle. */
