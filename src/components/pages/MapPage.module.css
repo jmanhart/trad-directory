@@ -46,6 +46,40 @@
   }
 }
 
+/* Right-docked account panel shell — mirrors .leftPanel (border-left, slides
+   in from the right). The tinted strip behind the account button matches the
+   left search-results look. */
+.rightPanel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: calc(var(--map-panel-width) + var(--map-panel-inset) * 2);
+  z-index: 12;
+  box-sizing: border-box;
+  border-left: 3px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    var(--color-background) 0 var(--map-panel-clear),
+    var(--color-surface) var(--map-panel-clear)
+  );
+  animation: slideInRight 0.25s ease-out;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .overlayLogo {
   display: flex;
   align-items: center;

@@ -25,6 +25,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { flags } from "../../lib/flags";
 import AccountButton from "../../components/map/AccountButton";
 import AuthModal from "../../components/auth/AuthModal";
+import AccountPanel from "../../components/map/AccountPanel";
 
 interface SelectedRegion {
   name: string;
@@ -945,6 +946,11 @@ export default function MapPage() {
               }}
             />
           </div>
+          {accountPanelOpen && user && !isMobile && (
+            <div className={styles.rightPanel}>
+              <AccountPanel onClose={() => setAccountPanelOpen(false)} />
+            </div>
+          )}
           <AuthModal
             isOpen={authModalOpen}
             onClose={() => setAuthModalOpen(false)}
