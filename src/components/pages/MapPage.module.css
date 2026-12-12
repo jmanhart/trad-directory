@@ -27,6 +27,25 @@
   width: var(--map-panel-width);
 }
 
+/* ── Floating overlay (right): the account pill, mirrors .mapOverlay ── */
+.accountOverlay {
+  position: absolute;
+  top: var(--map-panel-inset);
+  right: var(--map-panel-inset);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+/* Desktop-only for now; a mobile account entry point is a follow-up. */
+@media (max-width: 767px) {
+  .accountOverlay {
+    display: none;
+  }
+}
+
 .overlayLogo {
   display: flex;
   align-items: center;
