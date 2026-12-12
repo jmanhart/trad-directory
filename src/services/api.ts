@@ -85,6 +85,7 @@ function mapArtistLocations(rawLocations: any[] | null | undefined): ArtistLocat
         shop_name: loc?.shop?.shop_name || null,
         shop_slug: loc?.shop?.slug || null,
         shop_instagram_handle: loc?.shop?.instagram_handle || null,
+        shop_created_at: loc?.shop?.created_at || null,
         is_primary: loc?.is_primary ?? false,
       };
     });
@@ -139,7 +140,7 @@ export async function fetchTattooShopsWithArtists(): Promise<Artist[]> {
               state: states (state_name),
               country: countries (country_name)
             ),
-            shop: tattoo_shops (id, shop_name, slug, instagram_handle)
+            shop: tattoo_shops (id, shop_name, slug, instagram_handle, created_at)
           )
         `)
         .range(offset, offset + pageSize - 1);

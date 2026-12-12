@@ -289,7 +289,7 @@ export default function MapPage() {
 
     const shopMap = new Map<
       number,
-      { id: number; shop_name: string; slug?: string | null }
+      { id: number; shop_name: string; slug?: string | null; created_at?: string | null }
     >();
     allArtists.forEach(artist => {
       const locations = artist.locations?.length ? artist.locations : [];
@@ -303,6 +303,7 @@ export default function MapPage() {
             id: loc.shop_id,
             shop_name: loc.shop_name,
             slug: loc.shop_slug,
+            created_at: loc.shop_created_at,
           });
         }
       });
@@ -348,7 +349,7 @@ export default function MapPage() {
     const regionName = norm(selectedRegion.name);
     const shopMap = new Map<
       number,
-      { id: number; shop_name: string; slug?: string | null }
+      { id: number; shop_name: string; slug?: string | null; created_at?: string | null }
     >();
     allArtists.forEach(artist => {
       const locations = artist.locations?.length ? artist.locations : [];
@@ -363,6 +364,7 @@ export default function MapPage() {
             id: loc.shop_id,
             shop_name: loc.shop_name,
             slug: loc.shop_slug,
+            created_at: loc.shop_created_at,
           });
         }
       });

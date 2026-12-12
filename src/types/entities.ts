@@ -6,6 +6,7 @@ export interface ArtistLocation {
   shop_name?: string | null;
   shop_slug?: string | null;
   shop_instagram_handle?: string | null;
+  shop_created_at?: string | null;
   is_primary: boolean;
 }
 
