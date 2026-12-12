@@ -300,12 +300,12 @@
 
 /* Sidebar/panel variant: fill the parent height, scroll naturally, no row wrap. */
 .wrapperFill {
-  height: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .feedFill {
   max-height: none;
-  overflow: visible;
 }
 
 .contentNoWrap {
