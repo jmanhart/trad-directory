@@ -204,7 +204,7 @@ function AccountPageContent() {
               </div>
             </div>
 
-            {flags.accounts && (
+            {flags.claims && (
               <div className={styles.section}>
                 <h2>Your claims</h2>
                 {MOCK_ACCOUNT_CLAIMS.length === 0 ? (
