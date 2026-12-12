@@ -19,7 +19,7 @@ import RecentlyAdded from "../../components/recent/RecentlyAdded";
 import CloseIcon from "../../assets/icons/closeIcon";
 import IntroModal from "../../components/common/IntroModal";
 import { AboutContent } from "./AboutPage";
-import { formatArtistLocation } from "../../utils/formatArtistLocation";
+import { getCountryAbbreviation } from "../../utils/stateAbbreviations";
 import styles from "./MapPage.module.css";
 
 interface SelectedRegion {
@@ -640,8 +640,8 @@ export default function MapPage() {
     [ensureArtistsLoaded]
   );
 
-  // Open the country-wide panel without moving the map (map click already
-  // fit-bounds to the country); search/breadcrumb use selectCountry to also fly.
+  // Open the country-wide panel without moving the map (a map click already
+  // fit-bounds to the country).
   const openCountryPanel = useCallback(
     (countryName: string) => {
       setSelectedCity(null);
@@ -653,39 +653,6 @@ export default function MapPage() {
       ensureArtistsLoaded();
     },
     [ensureArtistsLoaded]
-  );
-
-  const flyToCountry = useCallback(
-    (countryName: string) => {
-      const dots = cityDots.filter(d => d.countryName === countryName);
-      if (dots.length === 0) return;
-      const lats = dots.map(d => d.lat);
-      const lngs = dots.map(d => d.lng);
-      const centerLat = (Math.min(...lats) + Math.max(...lats)) / 2;
-      const centerLng = (Math.min(...lngs) + Math.max(...lngs)) / 2;
-      const spread = Math.max(
-        Math.max(...lats) - Math.min(...lats),
-        Math.max(...lngs) - Math.min(...lngs),
-        1
-      );
-      let zoom: number;
-      if (spread > 30) zoom = 2;
-      else if (spread > 15) zoom = 3;
-      else if (spread > 8) zoom = 4;
-      else if (spread > 3) zoom = 5;
-      else zoom = 6;
-      setFlyTo({ coordinates: [centerLng, centerLat], zoom });
-      setFlyToKey(k => k + 1);
-    },
-    [cityDots]
-  );
-
-  const selectCountry = useCallback(
-    (countryName: string) => {
-      openCountryPanel(countryName);
-      flyToCountry(countryName);
-    },
-    [openCountryPanel, flyToCountry]
   );
 
   const handleCountrySelect = useCallback(
@@ -791,15 +758,14 @@ export default function MapPage() {
 
   // Build subtitle for the panel
   const citySubtitle = selectedCity
-    ? formatArtistLocation({
-        state_name: selectedCity.stateName,
-        country_name: selectedCity.countryName,
-      })
+    ? [selectedCity.stateName, getCountryAbbreviation(selectedCity.countryName)]
+        .filter(p => p && p !== "N/A")
+        .join(", ")
     : "";
 
   const regionSubtitle = selectedRegion
     ? selectedRegion.type === "state"
-      ? selectedCountry || ""
+      ? getCountryAbbreviation(selectedCountry)
       : ""
     : "";
 
@@ -807,28 +773,6 @@ export default function MapPage() {
     selectedRegion?.type === "country" && STATE_HAVING_COUNTRIES.has(selectedRegion.name)
       ? "state"
       : "city";
-
-  const breadcrumb = useMemo(() => {
-    const crumbs: { label: string; onClick?: () => void }[] = [];
-    if (selectedCity) {
-      const c = selectedCity.countryName;
-      const s = selectedCity.stateName;
-      if (c) crumbs.push({ label: c, onClick: () => selectCountry(c) });
-      if (s && c && STATE_HAVING_COUNTRIES.has(c))
-        crumbs.push({ label: s, onClick: () => handleStateClick(s) });
-      crumbs.push({ label: selectedCity.cityName });
-    } else if (selectedRegion?.type === "state") {
-      if (selectedCountry)
-        crumbs.push({
-          label: selectedCountry,
-          onClick: () => selectCountry(selectedCountry),
-        });
-      crumbs.push({ label: selectedRegion.name });
-    } else if (selectedRegion?.type === "country") {
-      crumbs.push({ label: selectedRegion.name });
-    }
-    return crumbs;
-  }, [selectedCity, selectedRegion, selectedCountry, selectCountry, handleStateClick]);
 
   // Results shown in the left sidebar. A selected city/region drives the list
   // (its artists + shops); otherwise fall back to name matches for the typed
@@ -1018,7 +962,6 @@ export default function MapPage() {
               hideClose={searchResultsOpen}
               onArtistClick={handleArtistClick}
               onShopClick={handleShopClick}
-              breadcrumb={breadcrumb}
             />
           ) : selectedRegion ? (
             <MapDetailPanel
@@ -1036,7 +979,6 @@ export default function MapPage() {
               onArtistClick={handleArtistClick}
               onShopClick={handleShopClick}
               groupBy={regionGroupBy}
-              breadcrumb={breadcrumb}
               onStateClick={handleStateClick}
             />
           ) : (
@@ -1126,7 +1068,6 @@ export default function MapPage() {
                   onClose={handleClosePanel}
                   onArtistClick={handleArtistClick}
                   onShopClick={handleShopClick}
-                  breadcrumb={breadcrumb}
                 />
               ) : selectedRegion ? (
                 <MapDetailPanel
@@ -1142,7 +1083,6 @@ export default function MapPage() {
                   onArtistClick={handleArtistClick}
                   onShopClick={handleShopClick}
                   groupBy={regionGroupBy}
-                  breadcrumb={breadcrumb}
                   onStateClick={handleStateClick}
                 />
               ) : null}
