@@ -22,7 +22,7 @@ import { AboutContent } from "./AboutPage";
 import { getCountryAbbreviation } from "../../utils/stateAbbreviations";
 import styles from "./MapPage.module.css";
 import { useAuth } from "../../contexts/AuthContext";
-import { flags } from "../../lib/flags";
+import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
 import AccountButton from "../../components/map/AccountButton";
 import AuthModal from "../../components/auth/AuthModal";
 import AccountPanel from "../../components/map/AccountPanel";
@@ -34,6 +34,7 @@ interface SelectedRegion {
 }
 
 export default function MapPage() {
+  const accountsEnabled = useFeatureFlag("accounts");
   const isMobile = useIsMobile();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -932,7 +933,7 @@ export default function MapPage() {
           </button>
         )}
       </div>
-      {flags.accounts && (
+      {accountsEnabled && (
         <Sentry.ErrorBoundary
           fallback={<></>}
           beforeCapture={scope => scope.setTag("area", "account")}

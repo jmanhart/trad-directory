@@ -10,7 +10,7 @@ import { Button } from "../common/FormComponents";
 import type { Artist } from "../../types";
 import { useAuth } from "../../contexts/AuthContext";
 import { useSavedArtists } from "../../contexts/SavedArtistsContext";
-import { flags } from "../../lib/flags";
+import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
 import SaveButton from "../common/SaveButton";
 
 interface ArtistCardProps {
@@ -26,6 +26,7 @@ export default function ArtistCard({
   const navigate = useNavigate();
   const { user } = useAuth();
   const { isSaved, toggleSave } = useSavedArtists();
+  const accountsEnabled = useFeatureFlag("accounts");
 
   const handleToggleSave = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -62,7 +63,7 @@ export default function ArtistCard({
       className={styles.cardLink}
     >
       <div className={styles.card}>
-        {flags.accounts && (
+        {accountsEnabled && (
           <SaveButton
             saved={isSaved(artist.id)}
             onToggle={handleToggleSave}

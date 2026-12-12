@@ -4,7 +4,7 @@ import SearchBar from "./SearchBar";
 import { useSearchSuggestions } from "../../hooks/useSearchSuggestions";
 import { createSearchHandler } from "../../utils/navigation";
 import { useAuth } from "../../contexts/AuthContext";
-import { flags } from "../../lib/flags";
+import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
 
 export default function TopAppBar() {
   const location = useLocation();
@@ -13,6 +13,7 @@ export default function TopAppBar() {
   const isStorePage = location.pathname === "/store";
   const { suggestions } = useSearchSuggestions();
   const { user } = useAuth();
+  const accountsEnabled = useFeatureFlag("accounts");
   const handleSearch = createSearchHandler(navigate);
 
   return (
@@ -37,7 +38,7 @@ export default function TopAppBar() {
         )}
       </div>
       <div className={styles.right}>
-        {flags.accounts && (
+        {accountsEnabled && (
           <nav className={styles.authNav}>
             {user ? (
               <>

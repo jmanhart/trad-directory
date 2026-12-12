@@ -7,7 +7,7 @@ import {
 } from "react";
 import { useAuth } from "./AuthContext";
 import { supabase } from "../lib/supabaseClient";
-import { flags } from "../lib/flags";
+import { useFeatureFlag } from "./FeatureFlagsContext";
 
 interface SavedArtistsValue {
   savedArtistIds: Set<number>;
@@ -28,11 +28,12 @@ const SavedArtistsContext = createContext<SavedArtistsValue | undefined>(
  */
 export function SavedArtistsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const accountsEnabled = useFeatureFlag("accounts");
   const [savedArtistIds, setSavedArtistIds] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!flags.accounts || !user) {
+    if (!accountsEnabled || !user) {
       setSavedArtistIds(new Set());
       setLoading(false);
       return;
@@ -57,7 +58,7 @@ export function SavedArtistsProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, accountsEnabled]);
 
   const toggleSave = async (artistId: number): Promise<boolean> => {
     if (!user) return false;
