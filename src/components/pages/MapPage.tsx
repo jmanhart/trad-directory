@@ -1123,7 +1123,12 @@ export default function MapPage() {
       {/* Mobile bottom sheet */}
       {(hasPanel || showRecent || showAbout) && isMobile && (
         <>
-          <div className={styles.mobileSheet} ref={sheetRef}>
+          <div
+            className={`${styles.mobileSheet} ${
+              showAbout || showRecent ? styles.mobileSheetPlain : ""
+            }`}
+            ref={sheetRef}
+          >
             <div className={styles.dragHandleArea} ref={handleRef}>
               <div className={styles.dragHandleBar} />
             </div>
