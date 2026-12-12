@@ -21,6 +21,10 @@ import IntroModal from "../../components/common/IntroModal";
 import { AboutContent } from "./AboutPage";
 import { getCountryAbbreviation } from "../../utils/stateAbbreviations";
 import styles from "./MapPage.module.css";
+import { useAuth } from "../../contexts/AuthContext";
+import { flags } from "../../lib/flags";
+import AccountButton from "../../components/map/AccountButton";
+import AuthModal from "../../components/auth/AuthModal";
 
 interface SelectedRegion {
   name: string;
@@ -29,6 +33,7 @@ interface SelectedRegion {
 
 export default function MapPage() {
   const isMobile = useIsMobile();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { suggestions } = useSearchSuggestions();
@@ -46,6 +51,8 @@ export default function MapPage() {
   const [showAbout, setShowAbout] = useState(false);
   const [searchActive, setSearchActive] = useState(false);
   const [searchResultsOpen, setSearchResultsOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [accountPanelOpen, setAccountPanelOpen] = useState(false);
   const [resultsQuery, setResultsQuery] = useState("");
   const typedRef = useRef("");
   const prevTypedRef = useRef("");
@@ -923,6 +930,27 @@ export default function MapPage() {
           </button>
         )}
       </div>
+      {flags.accounts && (
+        <>
+          <div className={styles.accountOverlay}>
+            <AccountButton
+              name={user ? user.user_metadata?.name || user.email || null : null}
+              isOpen={accountPanelOpen}
+              onClick={() => {
+                if (!user) {
+                  setAuthModalOpen(true);
+                } else {
+                  setAccountPanelOpen(open => !open);
+                }
+              }}
+            />
+          </div>
+          <AuthModal
+            isOpen={authModalOpen}
+            onClose={() => setAuthModalOpen(false)}
+          />
+        </>
+      )}
       <MapView
         cityData={cityDots}
         loading={loadingMap}
