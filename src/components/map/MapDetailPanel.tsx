@@ -13,15 +13,6 @@ type ShopEntry = {
   created_at?: string | null;
 };
 
-// Compact "Mon YYYY" for the date-added label; empty for missing/invalid dates.
-function monthYear(iso?: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? ""
-    : d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-}
-
 interface MapDetailPanelProps {
   title: string;
   subtitle?: string;
@@ -262,14 +253,7 @@ export default function MapDetailPanel({
       className={styles.listItem}
       onClick={() => onArtistClick?.(artist)}
     >
-      <span className={styles.itemText}>
-        <span className={styles.artistName}>{artist.name}</span>
-        {monthYear(artist.created_at) && (
-          <span className={styles.dateAdded}>
-            Added {monthYear(artist.created_at)}
-          </span>
-        )}
-      </span>
+      <span className={styles.artistName}>{artist.name}</span>
       {artist.instagram_handle && (
         <a
           href={`https://instagram.com/${artist.instagram_handle}`}
@@ -291,14 +275,7 @@ export default function MapDetailPanel({
       className={styles.listItem}
       onClick={() => onShopClick?.(shop)}
     >
-      <span className={styles.itemText}>
-        <span className={styles.shopName}>{shop.shop_name}</span>
-        {monthYear(shop.created_at) && (
-          <span className={styles.dateAdded}>
-            Added {monthYear(shop.created_at)}
-          </span>
-        )}
-      </span>
+      <span className={styles.shopName}>{shop.shop_name}</span>
     </button>
   );
 
