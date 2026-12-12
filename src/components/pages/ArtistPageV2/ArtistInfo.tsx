@@ -6,7 +6,7 @@ import type { ArtistPageV2Artist } from "./types";
 import styles from "./ArtistInfo.module.css";
 import ClaimListing from "../../claim/ClaimListing";
 import SaveButton from "../../common/SaveButton";
-import { flags } from "../../../lib/flags";
+import { useFeatureFlag } from "../../../contexts/FeatureFlagsContext";
 
 export interface ArtistInfoProps {
   artist: ArtistPageV2Artist;
@@ -24,6 +24,7 @@ export default function ArtistInfo({
   onSave,
   saving = false,
 }: ArtistInfoProps) {
+  const accountsEnabled = useFeatureFlag("accounts");
   const instagramUrl = artist.instagram_handle
     ? `https://www.instagram.com/${artist.instagram_handle}`
     : null;
@@ -58,7 +59,7 @@ export default function ArtistInfo({
         <div className={styles.header}>
           <div className={styles.nameRow}>
             <h1 className={styles.name}>{artist.name}</h1>
-            {flags.accounts && onSave && (
+            {accountsEnabled && onSave && (
               <SaveButton saved={isSaved} onToggle={onSave} busy={saving} />
             )}
           </div>

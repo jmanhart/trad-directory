@@ -6,12 +6,13 @@ import { useSearchSuggestions } from "../../hooks/useSearchSuggestions";
 import { type Suggestion } from "../../utils/suggestions";
 import { trackSearch } from "../../utils/analytics";
 import styles from "./Header.module.css";
-import { flags } from "../../lib/flags";
+import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
 
 export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const accountsEnabled = useFeatureFlag("accounts");
   const isHomePage = location.pathname === "/";
   const showSearchBar = !isHomePage;
 
@@ -139,7 +140,7 @@ export default function Header() {
           >
             Instagram
           </a>
-          {flags.accounts &&
+          {accountsEnabled &&
             (user ? (
               <>
                 <Link to="/saved" className={styles.navLink}>
