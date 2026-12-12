@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { getArtistUrl, getShopUrl } from "../../services/api";
 import { formatArtistLocation } from "../../utils/formatArtistLocation";
+import { monthYear } from "../../utils/monthYear";
 import type { Artist } from "../../types/entities";
 import styles from "./MapArtistPanel.module.css";
 import { PanelHeroBackground } from "./PanelHeroBackground";
@@ -121,6 +122,13 @@ export default function MapArtistPanel({
                 </a>
               )}
             </div>
+          </div>
+        )}
+
+        {monthYear(artist.created_at) && (
+          <div className={styles.section}>
+            <div className={styles.sectionLabel}>Date Added</div>
+            <div className={styles.location}>{monthYear(artist.created_at)}</div>
           </div>
         )}
 

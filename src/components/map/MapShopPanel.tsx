@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { getShopUrl } from "../../services/api";
 import { formatArtistLocation } from "../../utils/formatArtistLocation";
+import { monthYear } from "../../utils/monthYear";
 import type { Artist } from "../../types/entities";
 import styles from "./MapShopPanel.module.css";
 import { PanelHeroBackground } from "./PanelHeroBackground";
@@ -72,6 +73,7 @@ export interface MapShopData {
   phone_number?: string | null;
   website_url?: string | null;
   contact?: string | null;
+  created_at?: string | null;
   artists: Artist[];
 }
 
@@ -197,6 +199,14 @@ export default function MapShopPanel({
                   )}
                 </button>
               ))}
+            </div>
+          </div>
+        )}
+        {monthYear(shop.created_at) && (
+          <div className={styles.section}>
+            <div className={styles.sectionLabel}>Date Added</div>
+            <div className={styles.detailPrimary}>
+              {monthYear(shop.created_at)}
             </div>
           </div>
         )}

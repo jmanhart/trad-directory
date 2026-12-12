@@ -541,7 +541,12 @@ export default function MapPage() {
   }, []);
 
   const handleShopClick = useCallback(
-    (shop: { id: number; shop_name: string; slug?: string | null }) => {
+    (shop: {
+      id: number;
+      shop_name: string;
+      slug?: string | null;
+      created_at?: string | null;
+    }) => {
       if (!allArtists) return;
       // Find artists at this shop and shop metadata from location data
       let instagram: string | null = null;
@@ -576,6 +581,7 @@ export default function MapPage() {
         city_name: cityName,
         state_name: stateName,
         country_name: countryName,
+        created_at: shop.created_at,
         artists: shopArtists,
       };
       setSelectedShop(shopData);
