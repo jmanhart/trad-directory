@@ -6,6 +6,10 @@ import type { Artist } from "../../types/entities";
 import styles from "./MapShopPanel.module.css";
 import { PanelHeroBackground } from "./PanelHeroBackground";
 import { flags } from "../../lib/flags";
+import { useSavedItems } from "../../contexts/SavedItemsContext";
+import { useAuth } from "../../contexts/AuthContext";
+import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
+import SaveButton from "../common/SaveButton";
 
 function PinIcon({ className }: { className?: string }) {
   return (
@@ -83,6 +87,7 @@ interface MapShopPanelProps {
   showBackButton?: boolean;
   heroInset?: boolean;
   onArtistClick?: (artist: Artist) => void;
+  onRequireAuth?: () => void;
 }
 
 export default function MapShopPanel({
@@ -91,7 +96,11 @@ export default function MapShopPanel({
   showBackButton,
   heroInset,
   onArtistClick,
+  onRequireAuth,
 }: MapShopPanelProps) {
+  const { isSaved, toggleSave } = useSavedItems();
+  const { user } = useAuth();
+  const accountsEnabled = useFeatureFlag("accounts");
   const locationString = shop.city_name
     ? formatArtistLocation({
         city_name: shop.city_name,
@@ -128,6 +137,21 @@ export default function MapShopPanel({
           )}
         </div>
         <div className={styles.headerActions}>
+          {accountsEnabled && (
+            <SaveButton
+              saved={isSaved("shop", shop.id)}
+              label="shop"
+              size="small"
+              onToggle={e => {
+                e.stopPropagation();
+                if (!user) {
+                  onRequireAuth?.();
+                  return;
+                }
+                toggleSave("shop", shop.id);
+              }}
+            />
+          )}
           <button
             className={styles.closeButton}
             onClick={onClose}

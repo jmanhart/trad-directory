@@ -35,6 +35,13 @@
   flex-shrink: 0;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
 .nameLink {
   display: block;
   font-size: var(--font-size-lg);

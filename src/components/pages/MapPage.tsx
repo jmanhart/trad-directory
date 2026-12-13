@@ -987,6 +987,7 @@ export default function MapPage() {
               heroInset
               showBackButton
               onClose={() => setSelectedArtist(null)}
+              onRequireAuth={() => setAuthModalOpen(true)}
             />
           ) : selectedShop ? (
             <MapShopPanel
@@ -995,6 +996,7 @@ export default function MapPage() {
               showBackButton
               onClose={() => setSelectedShop(null)}
               onArtistClick={handleArtistClick}
+              onRequireAuth={() => setAuthModalOpen(true)}
             />
           ) : selectedCity ? (
             <MapDetailPanel
@@ -1009,6 +1011,7 @@ export default function MapPage() {
               hideClose={searchResultsOpen}
               onArtistClick={handleArtistClick}
               onShopClick={handleShopClick}
+              onRequireAuth={() => setAuthModalOpen(true)}
             />
           ) : selectedRegion ? (
             <MapDetailPanel
@@ -1027,6 +1030,7 @@ export default function MapPage() {
               onShopClick={handleShopClick}
               groupBy={regionGroupBy}
               onStateClick={handleStateClick}
+              onRequireAuth={() => setAuthModalOpen(true)}
             />
           ) : (
             <div className={styles.searchResultsBody}>
@@ -1096,6 +1100,7 @@ export default function MapPage() {
                   artist={selectedArtist}
                   onClose={() => setSelectedArtist(null)}
                   showBackButton
+                  onRequireAuth={() => setAuthModalOpen(true)}
                 />
               ) : selectedShop ? (
                 <MapShopPanel
@@ -1103,6 +1108,7 @@ export default function MapPage() {
                   onClose={() => setSelectedShop(null)}
                   showBackButton
                   onArtistClick={handleArtistClick}
+                  onRequireAuth={() => setAuthModalOpen(true)}
                 />
               ) : selectedCity ? (
                 <MapDetailPanel
@@ -1115,6 +1121,7 @@ export default function MapPage() {
                   onClose={handleClosePanel}
                   onArtistClick={handleArtistClick}
                   onShopClick={handleShopClick}
+                  onRequireAuth={() => setAuthModalOpen(true)}
                 />
               ) : selectedRegion ? (
                 <MapDetailPanel
@@ -1131,6 +1138,7 @@ export default function MapPage() {
                   onShopClick={handleShopClick}
                   groupBy={regionGroupBy}
                   onStateClick={handleStateClick}
+                  onRequireAuth={() => setAuthModalOpen(true)}
                 />
               ) : null}
             </div>

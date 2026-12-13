@@ -5,12 +5,17 @@ import { monthYear } from "../../utils/monthYear";
 import type { Artist } from "../../types/entities";
 import styles from "./MapArtistPanel.module.css";
 import { PanelHeroBackground } from "./PanelHeroBackground";
+import { useSavedItems } from "../../contexts/SavedItemsContext";
+import { useAuth } from "../../contexts/AuthContext";
+import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
+import SaveButton from "../common/SaveButton";
 
 interface MapArtistPanelProps {
   artist: Artist;
   onClose: () => void;
   showBackButton?: boolean;
   heroInset?: boolean;
+  onRequireAuth?: () => void;
 }
 
 export default function MapArtistPanel({
@@ -18,7 +23,11 @@ export default function MapArtistPanel({
   onClose,
   showBackButton,
   heroInset,
+  onRequireAuth,
 }: MapArtistPanelProps) {
+  const { isSaved, toggleSave } = useSavedItems();
+  const { user } = useAuth();
+  const accountsEnabled = useFeatureFlag("accounts");
   const primaryLocation = artist.locations?.find(l => l.is_primary) ||
     artist.locations?.[0] || {
       city_name: artist.city_name,
@@ -65,13 +74,30 @@ export default function MapArtistPanel({
             </a>
           )}
         </div>
-        <button
-          className={styles.closeButton}
-          onClick={onClose}
-          title={showBackButton ? "Back" : "Close"}
-        >
-          {"\u00d7"}
-        </button>
+        <div className={styles.headerActions}>
+          {accountsEnabled && (
+            <SaveButton
+              saved={isSaved("artist", artist.id)}
+              label="artist"
+              size="small"
+              onToggle={e => {
+                e.stopPropagation();
+                if (!user) {
+                  onRequireAuth?.();
+                  return;
+                }
+                toggleSave("artist", artist.id);
+              }}
+            />
+          )}
+          <button
+            className={styles.closeButton}
+            onClick={onClose}
+            title={showBackButton ? "Back" : "Close"}
+          >
+            {"\u00d7"}
+          </button>
+        </div>
       </div>
         </div>
       </div>
