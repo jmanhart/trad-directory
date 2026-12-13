@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
 import { fetchArtistById } from "../../services/api";
-import { useSavedArtists } from "../../contexts/SavedArtistsContext";
+import { useSavedItems } from "../../contexts/SavedItemsContext";
 import ArtistCard from "../artist/ArtistCard";
 import styles from "./SavedPage.module.css";
 
@@ -24,7 +24,7 @@ interface Artist {
 
 export default function SavedPage() {
   const { user } = useAuth();
-  const { toggleSave } = useSavedArtists();
+  const { toggleSave } = useSavedItems();
   const [savedArtists, setSavedArtists] = useState<SavedArtist[]>([]);
   const [artists, setArtists] = useState<Artist[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,7 +68,7 @@ export default function SavedPage() {
   };
 
   const handleRemove = async (artistId: number) => {
-    await toggleSave(artistId);
+    await toggleSave("artist", artistId);
     // Refresh the list
     fetchSavedArtists();
   };
