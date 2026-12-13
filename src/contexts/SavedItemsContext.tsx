@@ -85,29 +85,32 @@ export function SavedItemsProvider({ children }: { children: ReactNode }) {
 
     const table = TABLE[kind];
     const column = COLUMN[kind];
-    const current = kind === "artist" ? savedArtistIds : savedShopIds;
+    const wasSaved =
+      (kind === "artist" ? savedArtistIds : savedShopIds).has(id);
     const setIds = kind === "artist" ? setSavedArtistIds : setSavedShopIds;
 
-    if (current.has(id)) {
-      const { error } = await supabase
-        .from(table)
-        .delete()
-        .eq("user_id", user.id)
-        .eq(column, id);
-      if (error) return false;
+    // Optimistic: flip the star immediately, then persist in the background.
+    setIds(prev => {
+      const next = new Set(prev);
+      if (wasSaved) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+    const { error } = wasSaved
+      ? await supabase.from(table).delete().eq("user_id", user.id).eq(column, id)
+      : await supabase.from(table).insert({ user_id: user.id, [column]: id });
+
+    if (error) {
+      // Revert if the write is rejected (e.g. no real session — the dev mock).
       setIds(prev => {
         const next = new Set(prev);
-        next.delete(id);
+        if (wasSaved) next.add(id);
+        else next.delete(id);
         return next;
       });
-      return true;
+      return false;
     }
-
-    const { error } = await supabase
-      .from(table)
-      .insert({ user_id: user.id, [column]: id });
-    if (error) return false;
-    setIds(prev => new Set(prev).add(id));
     return true;
   };
 
