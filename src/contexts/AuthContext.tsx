@@ -8,16 +8,24 @@ import {
   captureException,
 } from "../utils/sentry";
 
-// --- Dev-only mock auth ----------------------------------------------------
-// A throwaway credential + fake session so the account UI (name pill, side
-// panel, signed-in states) can be styled without real password auth or DB
-// hardening. Guarded by import.meta.env.DEV, so every mock branch is
-// dead-code-eliminated from production builds; the whole accounts feature is
-// also behind flags.accounts. Swap for real Supabase password auth later by
-// deleting the mock branches.
+// --- Dev-only auth helpers -------------------------------------------------
+// The dev login (DEV_EMAIL / DEV_PASSWORD) maps to a REAL backing Supabase
+// account (signed in with DEV_BACKING_PASSWORD) so the signed-in experience
+// actually persists - saving and other RLS-gated writes work. The typed
+// password stays DEV_PASSWORD for convenience; the code swaps in the real one.
+//
+// Dev sign-UP still fakes an in-memory mock user so the signup -> signed-in
+// transition can be styled without creating real accounts. That mock has no
+// Supabase session, so it CANNOT write to the DB (saves won't persist on it).
+//
+// All guarded by import.meta.env.DEV (dead-code-eliminated in production) and
+// gated behind flags.accounts.
 const DEV_MOCK_KEY = "trad-dev-mock-user";
 const DEV_EMAIL = "tattoo@tattoo.com";
 const DEV_PASSWORD = "1234";
+// Real password of the backing tattoo@tattoo.com account (>= 6 chars, which
+// the typed "1234" is not). Users never type this; the dev branch supplies it.
+const DEV_BACKING_PASSWORD = "tattoodev1234";
 
 function makeMockUser(email: string, name: string): User {
   return {
@@ -105,6 +113,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUserContext(u.id, u.email);
   };
 
+  const clearMock = () => {
+    try {
+      localStorage.removeItem(DEV_MOCK_KEY);
+    } catch {
+      /* ignore */
+    }
+    setMockUser(null);
+  };
+
   const signInWithMagicLink = async (email: string) => {
     addBreadcrumb("auth: magic-link requested", "auth");
     const { error } = await supabase.auth.signInWithOtp({
@@ -129,8 +146,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email === DEV_EMAIL &&
       password === DEV_PASSWORD
     ) {
-      applyMock(makeMockUser(DEV_EMAIL, "Tattoo Dev"));
-      return { error: null };
+      // Sign in to the real backing account so dev saves persist; clear any
+      // stale fake-signup mock so the real session takes precedence.
+      const { error } = await supabase.auth.signInWithPassword({
+        email: DEV_EMAIL,
+        password: DEV_BACKING_PASSWORD,
+      });
+      if (error) {
+        captureException(error, {
+          component: "AuthModal",
+          action: "signInWithPassword(dev)",
+        });
+      } else {
+        clearMock();
+      }
+      return { error };
     }
     const { error } = await supabase.auth.signInWithPassword({
       email,
