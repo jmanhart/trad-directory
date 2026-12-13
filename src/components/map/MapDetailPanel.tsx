@@ -5,6 +5,10 @@ import type { Artist } from "../../types/entities";
 import type { CityDot } from "./MapView";
 import styles from "./MapDetailPanel.module.css";
 import { PanelHeroBackground } from "./PanelHeroBackground";
+import { useSavedItems } from "../../contexts/SavedItemsContext";
+import { useAuth } from "../../contexts/AuthContext";
+import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
+import SaveButton from "../common/SaveButton";
 
 type ShopEntry = {
   id: number;
@@ -33,6 +37,7 @@ interface MapDetailPanelProps {
   /** Hide the card's own close button (the docked sidebar closes via the
    *  search bar's X instead). */
   hideClose?: boolean;
+  onRequireAuth?: () => void;
 }
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -97,7 +102,11 @@ export default function MapDetailPanel({
   groupBy = "city",
   heroInset,
   hideClose,
+  onRequireAuth,
 }: MapDetailPanelProps) {
+  const { isSaved, toggleSave } = useSavedItems();
+  const { user } = useAuth();
+  const accountsEnabled = useFeatureFlag("accounts");
   const [activeTab, setActiveTab] = useState("artists");
   const [expandedCities, setExpandedCities] = useState<Set<string>>(
     new Set()
@@ -248,10 +257,18 @@ export default function MapDetailPanel({
   }, [variant, groupBy, artists]);
 
   const renderArtistRow = (artist: Artist) => (
-    <button
+    <div
       key={artist.id}
       className={styles.listItem}
+      role="button"
+      tabIndex={0}
       onClick={() => onArtistClick?.(artist)}
+      onKeyDown={e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onArtistClick?.(artist);
+        }
+      }}
     >
       <span className={styles.artistName}>{artist.name}</span>
       {artist.instagram_handle && (
@@ -266,17 +283,57 @@ export default function MapDetailPanel({
           <InstagramIcon className={styles.handleIcon} />
         </a>
       )}
-    </button>
+      {accountsEnabled && (
+        <SaveButton
+          className={styles.rowSave}
+          saved={isSaved("artist", artist.id)}
+          label="artist"
+          size="small"
+          onToggle={e => {
+            e.stopPropagation();
+            if (!user) {
+              onRequireAuth?.();
+              return;
+            }
+            toggleSave("artist", artist.id);
+          }}
+        />
+      )}
+    </div>
   );
 
   const renderShopRow = (shop: ShopEntry) => (
-    <button
+    <div
       key={shop.id}
       className={styles.listItem}
+      role="button"
+      tabIndex={0}
       onClick={() => onShopClick?.(shop)}
+      onKeyDown={e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onShopClick?.(shop);
+        }
+      }}
     >
       <span className={styles.shopName}>{shop.shop_name}</span>
-    </button>
+      {accountsEnabled && (
+        <SaveButton
+          className={styles.rowSave}
+          saved={isSaved("shop", shop.id)}
+          label="shop"
+          size="small"
+          onToggle={e => {
+            e.stopPropagation();
+            if (!user) {
+              onRequireAuth?.();
+              return;
+            }
+            toggleSave("shop", shop.id);
+          }}
+        />
+      )}
+    </div>
   );
 
   return (
