@@ -5,7 +5,7 @@ import { initSentry } from "./utils/sentry.ts";
 import { initTelemetryOptOut, isSelfTraffic } from "./utils/telemetryOptOut";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider } from "./contexts/AuthContext";
-import { SavedArtistsProvider } from "./contexts/SavedArtistsContext";
+import { SavedItemsProvider } from "./contexts/SavedItemsContext";
 import { FeatureFlagsProvider } from "./contexts/FeatureFlagsContext";
 import App from "./App";
 import "./styles/variables.css";
@@ -28,10 +28,10 @@ createRoot(document.getElementById("root")!).render(
     <HelmetProvider>
       <FeatureFlagsProvider>
         <AuthProvider>
-          <SavedArtistsProvider>
+          <SavedItemsProvider>
             <App />
             <Analytics beforeSend={event => (isSelfTraffic() ? null : event)} />
-          </SavedArtistsProvider>
+          </SavedItemsProvider>
         </AuthProvider>
       </FeatureFlagsProvider>
     </HelmetProvider>

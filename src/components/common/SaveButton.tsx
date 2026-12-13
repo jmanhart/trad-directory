@@ -1,37 +1,41 @@
 import type React from "react";
-import HeartIcon from "../../assets/icons/heartIcon";
+import StarIcon from "../../assets/icons/starIcon";
 import styles from "./SaveButton.module.css";
 
 interface SaveButtonProps {
-  /** Whether the artist is currently saved. */
+  /** Whether the item is currently saved. */
   saved: boolean;
-  /** Toggle handler. Receives the raw event so callers inside a Link can
+  /** Toggle handler. Receives the raw event so callers inside a link/row can
    *  stop propagation / prevent default. */
   onToggle: (e: React.MouseEvent) => void;
+  /** What's being saved, for the a11y label (e.g. "artist", "shop"). */
+  label?: string;
   busy?: boolean;
   size?: "small" | "medium";
   className?: string;
 }
 
 /**
- * Presentational heart toggle. Auth/redirect logic lives in the caller; this
- * just renders the state and fires onToggle.
+ * Presentational save-star toggle. Auth/redirect logic lives in the caller;
+ * this just renders the state and fires onToggle.
  */
 export default function SaveButton({
   saved,
   onToggle,
+  label = "item",
   busy = false,
   size = "medium",
   className,
 }: SaveButtonProps) {
+  const text = saved ? "Remove from saved" : `Save ${label}`;
   return (
     <button
       type="button"
       onClick={onToggle}
       disabled={busy}
       aria-pressed={saved}
-      aria-label={saved ? "Remove from saved" : "Save artist"}
-      title={saved ? "Remove from saved" : "Save artist"}
+      aria-label={text}
+      title={text}
       className={[
         styles.button,
         saved ? styles.saved : "",
@@ -41,7 +45,7 @@ export default function SaveButton({
         .filter(Boolean)
         .join(" ")}
     >
-      <HeartIcon filled={saved} className={styles.icon} />
+      <StarIcon filled={saved} className={styles.icon} />
     </button>
   );
 }

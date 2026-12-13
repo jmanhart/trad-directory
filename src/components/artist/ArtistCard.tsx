@@ -9,7 +9,7 @@ import GlobeIcon from "../../assets/icons/globeIcon";
 import { Button } from "../common/FormComponents";
 import type { Artist } from "../../types";
 import { useAuth } from "../../contexts/AuthContext";
-import { useSavedArtists } from "../../contexts/SavedArtistsContext";
+import { useSavedItems } from "../../contexts/SavedItemsContext";
 import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
 import SaveButton from "../common/SaveButton";
 
@@ -25,7 +25,7 @@ export default function ArtistCard({
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { isSaved, toggleSave } = useSavedArtists();
+  const { isSaved, toggleSave } = useSavedItems();
   const accountsEnabled = useFeatureFlag("accounts");
 
   const handleToggleSave = (e: React.MouseEvent) => {
@@ -35,7 +35,7 @@ export default function ArtistCard({
       navigate("/login", { state: { from: location } });
       return;
     }
-    toggleSave(artist.id);
+    toggleSave("artist", artist.id);
   };
   const artistInstagramUrl = artist.instagram_handle
     ? `https://www.instagram.com/${artist.instagram_handle}`
@@ -65,7 +65,8 @@ export default function ArtistCard({
       <div className={styles.card}>
         {accountsEnabled && (
           <SaveButton
-            saved={isSaved(artist.id)}
+            saved={isSaved("artist", artist.id)}
+            label="artist"
             onToggle={handleToggleSave}
             size="small"
             className={styles.saveButton}

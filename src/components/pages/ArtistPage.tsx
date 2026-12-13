@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { useSavedArtists } from "../../contexts/SavedArtistsContext";
+import { useSavedItems } from "../../contexts/SavedItemsContext";
 import { useAuth } from "../../contexts/AuthContext";
 import { ReportIssueModal } from "../../components/common/ReportIssueModal";
 import { isNumericId } from "../../utils/slug";
@@ -28,7 +28,7 @@ export default function ArtistPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { isSaved, toggleSave } = useSavedArtists();
+  const { isSaved, toggleSave } = useSavedItems();
   const [artist, setArtist] = useState<Artist | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -93,7 +93,7 @@ export default function ArtistPage() {
     if (!artist) return;
 
     setSaving(true);
-    await toggleSave(artist.id);
+    await toggleSave("artist", artist.id);
     setSaving(false);
   };
 
@@ -143,7 +143,7 @@ export default function ArtistPage() {
         isLoading={false}
         onBack={handleBack}
         showBackButton={fromSearch}
-        isSaved={isSaved(artist.id)}
+        isSaved={isSaved("artist", artist.id)}
         onSave={handleSave}
         saving={saving}
       />
@@ -186,12 +186,12 @@ export default function ArtistPage() {
               onClick={handleSave}
               disabled={saving}
               className={`${styles.saveButton} ${
-                isSaved(artist.id) ? styles.saved : ""
+                isSaved("artist", artist.id) ? styles.saved : ""
               }`}
             >
               {saving
                 ? "Saving..."
-                : isSaved(artist.id)
+                : isSaved("artist", artist.id)
                   ? "✓ Saved"
                   : "Save Artist"}
             </button>
