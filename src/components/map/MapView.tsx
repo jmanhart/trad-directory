@@ -42,15 +42,19 @@ const animMs = (ms: number): number =>
 // asynchronously (after these dots), so they can land on top; we re-raise this
 // overlay to the top on every map idle to keep dots above roads.
 const OVERLAY_LAYER_IDS = [
+  "clusters-shadow",
   "clusters",
   "cluster-count",
   "cluster-label",
+  "unclustered-shadow",
   "unclustered",
   "unclustered-count",
   "unclustered-label",
   "unclustered-hit",
+  "shop-clusters-shadow",
   "shop-clusters",
   "shop-cluster-count",
+  "shop-unclustered-shadow",
   "shop-unclustered",
   "shop-unclustered-count",
   "shop-unclustered-label",
@@ -162,6 +166,27 @@ const SHOP_FADE_CIRCLE = [
 const SHOP_FADE_TEXT = [
   "interpolate", ["linear"], ["zoom"], 9, 0, 9.5, 1,
 ] as unknown as number;
+
+// Subtle drop shadow beneath every dot: a dark, blurred, same-size circle
+// nudged a couple pixels down in viewport space so it reads as a soft shadow.
+const SHADOW_COLOR = "#1b1206";
+const SHADOW_BLUR = 0.5;
+const SHADOW_TRANSLATE: [number, number] = [0, 2];
+const SHADOW_OPACITY = 0.22;
+// Shop shadows fade in with their dots (same zoom band) up to a lower peak.
+const SHOP_FADE_SHADOW = [
+  "interpolate", ["linear"], ["zoom"], 9, 0, 9.5, SHADOW_OPACITY,
+] as unknown as number;
+// Shop dot radii, shared by each dot and its shadow layer so they line up.
+const shopClusterRadius = [
+  "interpolate", ["linear"], ["get", "point_count"], 2, 12, 10, 22, 30, 32,
+] as unknown as number;
+const shopPinRadius = flags.shopArtists
+  ? ([
+      "interpolate", ["linear"], ["sqrt", ["max", ["get", "artistCount"], 1]],
+      1, 8, 2, 10, 4, 14, 7, 18,
+    ] as unknown as number)
+  : (8 as unknown as number);
 
 // City aggregate dots carry the whole city's artist count when zoomed out (no
 // shop pins visible yet). As shop pins fade in (zoom CITY_Z_OUT -> CITY_Z_IN),
@@ -1087,6 +1112,19 @@ function MapInner({
             }
           >
             <Layer
+              id="clusters-shadow"
+              type="circle"
+              filter={["has", "point_count"]}
+              paint={{
+                "circle-radius": dotRadius("artists"),
+                "circle-color": SHADOW_COLOR,
+                "circle-opacity": SHADOW_OPACITY,
+                "circle-blur": SHADOW_BLUR,
+                "circle-translate": SHADOW_TRANSLATE,
+                "circle-translate-anchor": "viewport",
+              }}
+            />
+            <Layer
               id="clusters"
               type="circle"
               filter={["has", "point_count"]}
@@ -1094,7 +1132,7 @@ function MapInner({
                 "circle-radius": dotRadius("artists"),
                 "circle-color": CITY_DOT_COLOR,
                 "circle-opacity": 1,
-                "circle-stroke-width": 1.5,
+                "circle-stroke-width": 2.5,
                 "circle-stroke-color": "#ffffff",
                 "circle-stroke-opacity": 1,
               }}
@@ -1105,7 +1143,7 @@ function MapInner({
               filter={["has", "point_count"]}
               layout={{
                 "text-field": ["to-string", ["get", "artists"]] as unknown as string,
-                "text-font": ["Noto Sans Regular"],
+                "text-font": ["Noto Sans Bold"],
                 "text-size": 11,
                 "text-allow-overlap": true,
               }}
@@ -1121,7 +1159,7 @@ function MapInner({
                   ["get", "dominant"],
                   ["+", ["index-of", "|", ["get", "dominant"]], 1],
                 ] as unknown as string,
-                "text-font": ["Noto Sans Regular"],
+                "text-font": ["Noto Sans Bold"],
                 "text-size": 11,
                 "text-variable-anchor": ["top", "bottom", "left", "right"],
                 "text-radial-offset": 1.1,
@@ -1136,6 +1174,19 @@ function MapInner({
               }}
             />
             <Layer
+              id="unclustered-shadow"
+              type="circle"
+              filter={["!", ["has", "point_count"]]}
+              paint={{
+                "circle-radius": cityRadius,
+                "circle-color": SHADOW_COLOR,
+                "circle-opacity": SHADOW_OPACITY,
+                "circle-blur": SHADOW_BLUR,
+                "circle-translate": SHADOW_TRANSLATE,
+                "circle-translate-anchor": "viewport",
+              }}
+            />
+            <Layer
               id="unclustered"
               type="circle"
               filter={["!", ["has", "point_count"]]}
@@ -1143,7 +1194,7 @@ function MapInner({
                 "circle-radius": cityRadius,
                 "circle-color": CITY_DOT_COLOR,
                 "circle-opacity": 1,
-                "circle-stroke-width": ["case", ["get", "isSelected"], 3, 1.5] as unknown as number,
+                "circle-stroke-width": ["case", ["get", "isSelected"], 4, 2.5] as unknown as number,
                 "circle-stroke-color": "#ffffff",
                 "circle-stroke-opacity": 1,
               }}
@@ -1154,7 +1205,7 @@ function MapInner({
               filter={["!", ["has", "point_count"]]}
               layout={{
                 "text-field": cityCountField,
-                "text-font": ["Noto Sans Regular"],
+                "text-font": ["Noto Sans Bold"],
                 "text-size": 10,
                 "text-allow-overlap": true,
               }}
@@ -1169,7 +1220,7 @@ function MapInner({
               filter={["!", ["has", "point_count"]]}
               layout={{
                 "text-field": ["get", "cityName"] as unknown as string,
-                "text-font": ["Noto Sans Regular"],
+                "text-font": ["Noto Sans Bold"],
                 "text-size": 10,
                 "text-variable-anchor": ["top", "bottom", "left", "right"],
                 "text-radial-offset": 0.9,
@@ -1212,20 +1263,29 @@ function MapInner({
             clusterRadius={26}
           >
             <Layer
+              id="shop-clusters-shadow"
+              type="circle"
+              filter={["has", "point_count"]}
+              paint={{
+                "circle-radius": shopClusterRadius,
+                "circle-color": SHADOW_COLOR,
+                "circle-opacity": SHOP_FADE_SHADOW,
+                "circle-blur": SHADOW_BLUR,
+                "circle-translate": SHADOW_TRANSLATE,
+                "circle-translate-anchor": "viewport",
+              }}
+            />
+            <Layer
               id="shop-clusters"
               type="circle"
               filter={["has", "point_count"]}
               paint={{
-                "circle-radius": [
-                  "interpolate",
-                  ["linear"],
-                  ["get", "point_count"],
-                  2, 12,
-                  10, 22,
-                  30, 32,
-                ] as unknown as number,
+                "circle-radius": shopClusterRadius,
                 "circle-color": "#c0392b",
                 "circle-opacity": SHOP_FADE_CIRCLE,
+                "circle-stroke-width": 2,
+                "circle-stroke-color": "#ffffff",
+                "circle-stroke-opacity": SHOP_FADE_CIRCLE,
               }}
             />
             <Layer
@@ -1234,30 +1294,36 @@ function MapInner({
               filter={["has", "point_count"]}
               layout={{
                 "text-field": ["to-string", ["get", "point_count"]] as unknown as string,
-                "text-font": ["Noto Sans Regular"],
+                "text-font": ["Noto Sans Bold"],
                 "text-size": 11,
                 "text-allow-overlap": true,
               }}
               paint={{ "text-color": "#ffffff", "text-opacity": SHOP_FADE_TEXT }}
             />
             <Layer
+              id="shop-unclustered-shadow"
+              type="circle"
+              filter={["!", ["has", "point_count"]]}
+              paint={{
+                "circle-radius": shopPinRadius,
+                "circle-color": SHADOW_COLOR,
+                "circle-opacity": SHOP_FADE_SHADOW,
+                "circle-blur": SHADOW_BLUR,
+                "circle-translate": SHADOW_TRANSLATE,
+                "circle-translate-anchor": "viewport",
+              }}
+            />
+            <Layer
               id="shop-unclustered"
               type="circle"
               filter={["!", ["has", "point_count"]]}
               paint={{
-                "circle-radius": flags.shopArtists
-                  ? ([
-                      "interpolate",
-                      ["linear"],
-                      ["sqrt", ["max", ["get", "artistCount"], 1]],
-                      1, 8,
-                      2, 10,
-                      4, 14,
-                      7, 18,
-                    ] as unknown as number)
-                  : 8,
+                "circle-radius": shopPinRadius,
                 "circle-color": "#c0392b",
                 "circle-opacity": SHOP_FADE_CIRCLE,
+                "circle-stroke-width": 2,
+                "circle-stroke-color": "#ffffff",
+                "circle-stroke-opacity": SHOP_FADE_CIRCLE,
               }}
             />
             {flags.shopArtists && (
@@ -1271,7 +1337,7 @@ function MapInner({
                 ]}
                 layout={{
                   "text-field": ["to-string", ["get", "artistCount"]] as unknown as string,
-                  "text-font": ["Noto Sans Regular"],
+                  "text-font": ["Noto Sans Bold"],
                   "text-size": 10,
                   "text-allow-overlap": true,
                 }}
@@ -1285,7 +1351,7 @@ function MapInner({
               filter={["!", ["has", "point_count"]]}
               layout={{
                 "text-field": ["get", "shopName"] as unknown as string,
-                "text-font": ["Noto Sans Regular"],
+                "text-font": ["Noto Sans Bold"],
                 "text-size": 10,
                 "text-anchor": "top",
                 "text-offset": [0, 1.3],
