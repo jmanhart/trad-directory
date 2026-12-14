@@ -56,6 +56,7 @@ const OVERLAY_LAYER_IDS = [
   "shop-cluster-count",
   "shop-unclustered-shadow",
   "shop-unclustered",
+  "shop-unclustered-icon",
   "shop-unclustered-count",
   "shop-unclustered-label",
   "shop-unclustered-hit",
@@ -188,7 +189,20 @@ const shopPinRadius = flags.shopArtists
       "interpolate", ["linear"], ["sqrt", ["max", ["get", "artistCount"], 1]],
       1, 8, 2, 10, 4, 14, 7, 18,
     ] as unknown as number)
-  : (8 as unknown as number);
+  : ([
+      // Grow with zoom so a shop reads as a small overview dot far out and a
+      // tappable, glyph-sized marker at street level.
+      "interpolate", ["linear"], ["zoom"], 11, 7, 14, 11, 17, 16,
+    ] as unknown as number);
+
+// White house/shop glyph (reused from the filter's shopsIcon), stamped on each
+// shop pin at street zoom. Registered as a map image in onLoad and drawn by the
+// shop-unclustered-icon symbol layer.
+const SHOP_GLYPH_URI =
+  "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 40 40" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.97 12.7062C4.67762 12.889 4.5 13.2095 4.5 13.5542V35C4.5 35.5523 4.94772 36 5.5 36H14.5C15.0523 36 15.5 35.5523 15.5 35V22C15.5 21.4477 15.9477 21 16.5 21H25C25.5523 21 26 21.4477 26 22V35C26 35.5523 26.4477 36 27 36H35.5C36.0523 36 36.5 35.5523 36.5 35V13.5542C36.5 13.2095 36.3224 12.889 36.03 12.7062L21.03 3.33125C20.7057 3.12858 20.2943 3.12858 19.97 3.33125L4.97 12.7062Z" stroke="#ffffff" stroke-width="3" stroke-linejoin="bevel"/></svg>`
+  );
 
 // City aggregate dots carry the whole city's artist count when zoomed out (no
 // shop pins visible yet). As shop pins fade in (zoom CITY_Z_OUT -> CITY_Z_IN),
@@ -898,10 +912,20 @@ function MapInner({
         onLoad={() => {
           mapLoadedRef.current = true;
           applyGeoStart();
+          const map = mapRef.current?.getMap();
+          if (!map) return;
           // Two-finger pinch may zoom but must not rotate: there's no compass
           // or reset-bearing affordance, so an accidental twist would strand
           // the user on a crooked map. Keep north locked.
-          mapRef.current?.getMap().touchZoomRotate.disableRotation();
+          map.touchZoomRotate.disableRotation();
+          // Register the white shop glyph drawn on each shop pin at street zoom.
+          if (!map.hasImage("shop-glyph")) {
+            const img = new Image();
+            img.onload = () => {
+              if (!map.hasImage("shop-glyph")) map.addImage("shop-glyph", img);
+            };
+            img.src = SHOP_GLYPH_URI;
+          }
         }}
         onIdle={raiseOverlay}
         onZoom={handleZoom}
@@ -1345,6 +1369,21 @@ function MapInner({
                 "circle-stroke-width": 2,
                 "circle-stroke-color": "#ffffff",
                 "circle-stroke-opacity": SHOP_FADE_CIRCLE,
+              }}
+            />
+            <Layer
+              id="shop-unclustered-icon"
+              type="symbol"
+              minzoom={12}
+              filter={["!", ["has", "point_count"]]}
+              layout={{
+                "icon-image": "shop-glyph",
+                "icon-size": ["interpolate", ["linear"], ["zoom"], 12, 0.3, 17, 0.55] as unknown as number,
+                "icon-allow-overlap": true,
+                "icon-ignore-placement": true,
+              }}
+              paint={{
+                "icon-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0, 13, 1] as unknown as number,
               }}
             />
             {flags.shopArtists && (
