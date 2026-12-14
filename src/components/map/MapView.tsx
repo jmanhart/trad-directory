@@ -133,6 +133,8 @@ interface MapViewProps {
     shop_name: string;
     slug?: string | null;
   }) => void;
+  /** Which result types to show on the map. Both on = everything (default). */
+  markerFilter?: { artists: boolean; shops: boolean };
 }
 
 // Perceptual (~sqrt) radius ramp — area grows with count but with diminishing
@@ -266,9 +268,27 @@ function MapInner({
   onShopClick,
   selectedCity,
   loading,
+  markerFilter = { artists: true, shops: true },
 }: MapViewProps) {
   const isMobile = useIsMobile();
   const mapRef = useRef<MapRef>(null);
+
+  // Result filter: which marker types show, and whether city dots re-count by
+  // shops. "Only shops" sizes/labels each dot by shopCount and hides zero-shop
+  // cities; shop pins appear whenever shops are enabled. Layer filters stay
+  // inline (contextual typing); the sizing/count expressions live here.
+  const onlyShops = markerFilter.shops && !markerFilter.artists;
+  const showShopPins = markerFilter.shops;
+  const cityRadiusF = onlyShops ? dotRadius("shopCount") : cityRadius;
+  const clusterRadiusF = onlyShops ? dotRadius("shops") : dotRadius("artists");
+  const cityCountFieldF = onlyShops
+    ? (["to-string", ["get", "shopCount"]] as unknown as string)
+    : cityCountField;
+  const clusterCountF = onlyShops
+    ? (["to-string", ["get", "shops"]] as unknown as string)
+    : (["to-string", ["get", "artists"]] as unknown as string);
+  const cityCountOpacityF = onlyShops ? 1 : cityCountOpacity;
+  const cityLabelOpacityF = onlyShops ? 1 : cityLabelOpacity;
 
   // Approximate visitor location (Vercel edge geo, no permission prompt) used
   // to rotate the opening globe to the user's region at the same overview zoom.
@@ -1087,6 +1107,7 @@ function MapInner({
             clusterProperties={
               {
                 artists: ["+", ["get", "artistCount"]],
+                shops: ["+", ["get", "shopCount"]],
                 // Track the highest-count member so a cluster can label itself
                 // with its dominant metro. Packed "0042|City" (zero-padded count
                 // so string-max picks the biggest city); the label layer unpacks it.
@@ -1114,9 +1135,9 @@ function MapInner({
             <Layer
               id="clusters-shadow"
               type="circle"
-              filter={["has", "point_count"]}
+              filter={onlyShops ? ["all", ["has", "point_count"], [">", ["get", "shops"], 0]] : ["has", "point_count"]}
               paint={{
-                "circle-radius": dotRadius("artists"),
+                "circle-radius": clusterRadiusF,
                 "circle-color": SHADOW_COLOR,
                 "circle-opacity": SHADOW_OPACITY,
                 "circle-blur": SHADOW_BLUR,
@@ -1127,9 +1148,9 @@ function MapInner({
             <Layer
               id="clusters"
               type="circle"
-              filter={["has", "point_count"]}
+              filter={onlyShops ? ["all", ["has", "point_count"], [">", ["get", "shops"], 0]] : ["has", "point_count"]}
               paint={{
-                "circle-radius": dotRadius("artists"),
+                "circle-radius": clusterRadiusF,
                 "circle-color": CITY_DOT_COLOR,
                 "circle-opacity": 1,
                 "circle-stroke-width": 2.5,
@@ -1140,9 +1161,9 @@ function MapInner({
             <Layer
               id="cluster-count"
               type="symbol"
-              filter={["has", "point_count"]}
+              filter={onlyShops ? ["all", ["has", "point_count"], [">", ["get", "shops"], 0]] : ["has", "point_count"]}
               layout={{
-                "text-field": ["to-string", ["get", "artists"]] as unknown as string,
+                "text-field": clusterCountF,
                 "text-font": ["Noto Sans Bold"],
                 "text-size": 11,
                 "text-allow-overlap": true,
@@ -1152,7 +1173,7 @@ function MapInner({
             <Layer
               id="cluster-label"
               type="symbol"
-              filter={["has", "point_count"]}
+              filter={onlyShops ? ["all", ["has", "point_count"], [">", ["get", "shops"], 0]] : ["has", "point_count"]}
               layout={{
                 "text-field": [
                   "slice",
@@ -1176,9 +1197,9 @@ function MapInner({
             <Layer
               id="unclustered-shadow"
               type="circle"
-              filter={["!", ["has", "point_count"]]}
+              filter={onlyShops ? ["all", ["!", ["has", "point_count"]], [">", ["get", "shopCount"], 0]] : ["!", ["has", "point_count"]]}
               paint={{
-                "circle-radius": cityRadius,
+                "circle-radius": cityRadiusF,
                 "circle-color": SHADOW_COLOR,
                 "circle-opacity": SHADOW_OPACITY,
                 "circle-blur": SHADOW_BLUR,
@@ -1189,9 +1210,9 @@ function MapInner({
             <Layer
               id="unclustered"
               type="circle"
-              filter={["!", ["has", "point_count"]]}
+              filter={onlyShops ? ["all", ["!", ["has", "point_count"]], [">", ["get", "shopCount"], 0]] : ["!", ["has", "point_count"]]}
               paint={{
-                "circle-radius": cityRadius,
+                "circle-radius": cityRadiusF,
                 "circle-color": CITY_DOT_COLOR,
                 "circle-opacity": 1,
                 "circle-stroke-width": ["case", ["get", "isSelected"], 4, 2.5] as unknown as number,
@@ -1202,22 +1223,22 @@ function MapInner({
             <Layer
               id="unclustered-count"
               type="symbol"
-              filter={["!", ["has", "point_count"]]}
+              filter={onlyShops ? ["all", ["!", ["has", "point_count"]], [">", ["get", "shopCount"], 0]] : ["!", ["has", "point_count"]]}
               layout={{
-                "text-field": cityCountField,
+                "text-field": cityCountFieldF,
                 "text-font": ["Noto Sans Bold"],
                 "text-size": 10,
                 "text-allow-overlap": true,
               }}
               paint={{
                 "text-color": "#ffffff",
-                "text-opacity": cityCountOpacity,
+                "text-opacity": cityCountOpacityF,
               }}
             />
             <Layer
               id="unclustered-label"
               type="symbol"
-              filter={["!", ["has", "point_count"]]}
+              filter={onlyShops ? ["all", ["!", ["has", "point_count"]], [">", ["get", "shopCount"], 0]] : ["!", ["has", "point_count"]]}
               layout={{
                 "text-field": ["get", "cityName"] as unknown as string,
                 "text-font": ["Noto Sans Bold"],
@@ -1232,13 +1253,13 @@ function MapInner({
                 "text-color": "#5c4a3a",
                 "text-halo-color": "#f3efe9",
                 "text-halo-width": 1.4,
-                "text-opacity": cityLabelOpacity,
+                "text-opacity": cityLabelOpacityF,
               }}
             />
             <Layer
               id="unclustered-hit"
               type="circle"
-              filter={["!", ["has", "point_count"]]}
+              filter={onlyShops ? ["all", ["!", ["has", "point_count"]], [">", ["get", "shopCount"], 0]] : ["!", ["has", "point_count"]]}
               paint={{
                 // Invisible finger-friendly tap target (~44px on mobile) so
                 // small city dots are easy to hit; visuals unchanged. Sits on
@@ -1253,7 +1274,7 @@ function MapInner({
 
         {/* SPIKE: shops as a second clustered source — fade in as you zoom into
             a metro (red circles) so a shop-dense city reads as many circles. */}
-        {shops.length > 0 && (
+        {showShopPins && shops.length > 0 && (
           <Source
             id="shop-points"
             type="geojson"

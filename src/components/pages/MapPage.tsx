@@ -26,6 +26,9 @@ import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
 import AccountButton from "../../components/map/AccountButton";
 import AuthModal from "../../components/auth/AuthModal";
 import AccountPanel from "../../components/map/AccountPanel";
+import FilterButton, {
+  type ResultFilter,
+} from "../../components/map/FilterButton";
 import { Sentry } from "../../utils/sentry";
 
 interface SelectedRegion {
@@ -41,6 +44,10 @@ export default function MapPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { suggestions } = useSearchSuggestions();
   const { cityDots, shopDots, loading: loadingMap } = useMapCityDots();
+  const [resultFilter, setResultFilter] = useState<ResultFilter>({
+    artists: true,
+    shops: true,
+  });
   const [selectedCountry, setSelectedCountry] = useState<string | null>(
     null
   );
@@ -897,7 +904,6 @@ export default function MapPage() {
             onLogoClick={handleLogoClick}
             placeholder="Search the directory…"
           />
-        </div>
         {!searchActive && (
           <button
             type="button"
@@ -932,6 +938,8 @@ export default function MapPage() {
             )}
           </button>
         )}
+        </div>
+        <FilterButton value={resultFilter} onChange={setResultFilter} />
       </div>
       {accountsEnabled && (
         <Sentry.ErrorBoundary
@@ -976,6 +984,7 @@ export default function MapPage() {
         panelOpen={hasPanel}
         shops={shopDots}
         onShopClick={handleShopClick}
+        markerFilter={resultFilter}
       />
 
       {/* Docked detail panel — search results, map-dot selections, artist/shop */}
