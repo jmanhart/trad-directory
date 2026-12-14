@@ -7,6 +7,8 @@ import useIsMobile from "../../hooks/useIsMobile";
 import useBottomSheet from "../../hooks/useBottomSheet";
 import { useSearchSuggestions } from "../../hooks/useSearchSuggestions";
 import { useMapCityDots } from "../../hooks/useMapCityDots";
+import { useSavedMapData } from "../../hooks/useSavedMapData";
+import { useSavedItems } from "../../contexts/SavedItemsContext";
 import type { Suggestion } from "../../utils/suggestions";
 import MapView, { CityDot, STATE_HAVING_COUNTRIES } from "../../components/map/MapView";
 import MapDetailPanel from "../../components/map/MapDetailPanel";
@@ -47,7 +49,28 @@ export default function MapPage() {
   const [resultFilter, setResultFilter] = useState<ResultFilter>({
     artists: true,
     shops: true,
+    saved: false,
   });
+  const { savedArtistIds, savedShopIds } = useSavedItems();
+  const showSaved =
+    accountsEnabled && savedArtistIds.size + savedShopIds.size > 0;
+  const savedActive = resultFilter.saved && showSaved;
+  const { savedCityDots, savedShopDots } = useSavedMapData(
+    savedActive,
+    savedArtistIds,
+    savedShopIds,
+    cityDots,
+    shopDots
+  );
+  const mapCityDots = savedActive ? savedCityDots : cityDots;
+  const mapShopDots = savedActive ? savedShopDots : shopDots;
+
+  // Drop the saved scope if it becomes unavailable (flag off / nothing saved).
+  useEffect(() => {
+    if (resultFilter.saved && !showSaved) {
+      setResultFilter(f => ({ ...f, saved: false }));
+    }
+  }, [resultFilter.saved, showSaved]);
   const [selectedCountry, setSelectedCountry] = useState<string | null>(
     null
   );
@@ -939,7 +962,11 @@ export default function MapPage() {
           </button>
         )}
         </div>
-        <FilterButton value={resultFilter} onChange={setResultFilter} />
+        <FilterButton
+          value={resultFilter}
+          onChange={setResultFilter}
+          showSaved={showSaved}
+        />
       </div>
       {accountsEnabled && (
         <Sentry.ErrorBoundary
@@ -971,7 +998,7 @@ export default function MapPage() {
         </Sentry.ErrorBoundary>
       )}
       <MapView
-        cityData={cityDots}
+        cityData={mapCityDots}
         loading={loadingMap}
         onCountrySelect={handleCountrySelect}
         onCityClick={handleCityClick}
@@ -982,9 +1009,9 @@ export default function MapPage() {
         flyToKey={flyToKey}
         onBackgroundClick={handleBackgroundClick}
         panelOpen={hasPanel}
-        shops={shopDots}
+        shops={mapShopDots}
         onShopClick={handleShopClick}
-        markerFilter={resultFilter}
+        markerFilter={{ artists: resultFilter.artists, shops: resultFilter.shops }}
       />
 
       {/* Docked detail panel — search results, map-dot selections, artist/shop */}
