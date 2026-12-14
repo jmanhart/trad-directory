@@ -918,14 +918,21 @@ function MapInner({
           // or reset-bearing affordance, so an accidental twist would strand
           // the user on a crooked map. Keep north locked.
           map.touchZoomRotate.disableRotation();
-          // Register the white shop glyph drawn on each shop pin at street zoom.
-          if (!map.hasImage("shop-glyph")) {
+          // Register the white shop glyph stamped on each shop pin. Load it now
+          // and again on demand, so the symbol layer never renders without it
+          // (survives style reloads and layer-before-image timing).
+          const addShopGlyph = () => {
+            if (map.hasImage("shop-glyph")) return;
             const img = new Image();
             img.onload = () => {
               if (!map.hasImage("shop-glyph")) map.addImage("shop-glyph", img);
             };
             img.src = SHOP_GLYPH_URI;
-          }
+          };
+          addShopGlyph();
+          map.on("styleimagemissing", e => {
+            if (e.id === "shop-glyph") addShopGlyph();
+          });
         }}
         onIdle={raiseOverlay}
         onZoom={handleZoom}
