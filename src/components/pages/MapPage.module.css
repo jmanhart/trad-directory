@@ -99,6 +99,7 @@
 }
 
 .overlaySearch {
+  position: relative;
   flex: 1;
   min-width: 0;
 }
@@ -302,7 +303,7 @@
 /* ── Mobile overrides ── */
 @media (max-width: 767px) {
   .mapOverlay {
-    gap: 0;
+    gap: 0.4rem;
     width: auto;
     right: 1rem;
   }
