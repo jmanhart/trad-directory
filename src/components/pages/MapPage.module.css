@@ -22,7 +22,7 @@
   z-index: 15;
   display: flex;
   align-items: center;
-  gap: var(--map-panel-inset);
+  gap: calc(var(--map-panel-inset) * 2);
   pointer-events: auto;
   width: max-content;
 }
