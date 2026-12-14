@@ -24,7 +24,7 @@
   align-items: center;
   gap: 0.5rem;
   pointer-events: auto;
-  width: var(--map-panel-width);
+  width: max-content;
 }
 
 /* ── Floating overlay (right): the account pill, mirrors .mapOverlay ── */
@@ -100,7 +100,7 @@
 
 .overlaySearch {
   position: relative;
-  flex: 1;
+  flex: 0 0 var(--map-panel-width);
   min-width: 0;
 }
 
@@ -309,6 +309,7 @@
   }
 
   .overlaySearch {
+    flex: 1 1 auto;
     max-width: none;
   }
 
