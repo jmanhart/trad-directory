@@ -36,6 +36,7 @@
   width: 22px;
   height: 22px;
   display: block;
+  color: var(--red-400);
 }
 
 .menu {
@@ -102,6 +103,13 @@
   width: 18px;
   height: 18px;
   flex-shrink: 0;
+  color: var(--red-400);
+}
+
+.divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--color-border);
 }
 
 .itemLabel {

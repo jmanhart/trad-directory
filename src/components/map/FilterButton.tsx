@@ -3,24 +3,34 @@ import styles from "./FilterButton.module.css";
 import SliderIcon from "../../assets/icons/sliderIcon";
 import ArtistsIcon from "../../assets/icons/artistsIcon";
 import ShopsIcon from "../../assets/icons/shopsIcon";
+import StarIcon from "../../assets/icons/starIcon";
 
 export interface ResultFilter {
   artists: boolean;
   shops: boolean;
+  /** Scope to the signed-in user's saved items. */
+  saved: boolean;
 }
 
 interface FilterButtonProps {
   value: ResultFilter;
   onChange: (next: ResultFilter) => void;
+  /** Show the "Saved" option (accounts on + the user has saved something). */
+  showSaved?: boolean;
 }
 
 /**
  * Circular map filter control, styled to match the search pill (same border,
  * surface, and height). The glyph reflects the current state — a filter icon
- * when everything shows, otherwise the single visible type — and the menu
- * carries two checkboxes (Artists, Shops). At least one stays on.
+ * when everything shows, the single visible type when narrowed, or a star when
+ * scoped to saved. The menu carries Artists + Shops checkboxes (at least one
+ * stays on) and, when available, a Saved scope toggle.
  */
-export default function FilterButton({ value, onChange }: FilterButtonProps) {
+export default function FilterButton({
+  value,
+  onChange,
+  showSaved = false,
+}: FilterButtonProps) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -44,10 +54,12 @@ export default function FilterButton({ value, onChange }: FilterButtonProps) {
 
   const both = value.artists && value.shops;
   const onlyShops = value.shops && !value.artists;
-  const StateIcon = both ? SliderIcon : onlyShops ? ShopsIcon : ArtistsIcon;
-  const stateLabel = both ? "All" : onlyShops ? "Only shops" : "Only artists";
+  const savedActive = value.saved && showSaved;
+  const TypeIcon = both ? SliderIcon : onlyShops ? ShopsIcon : ArtistsIcon;
+  const typeLabel = both ? "All" : onlyShops ? "Only shops" : "Only artists";
+  const stateLabel = savedActive ? `Saved · ${typeLabel}` : typeLabel;
 
-  // Toggle one facet, but never let both switch off — keep at least one on.
+  // Toggle one facet. Artists/Shops keep at least one on; Saved is independent.
   const toggle = (key: keyof ResultFilter) => {
     const next = { ...value, [key]: !value[key] };
     if (!next.artists && !next.shops) return;
@@ -64,7 +76,11 @@ export default function FilterButton({ value, onChange }: FilterButtonProps) {
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
       >
-        <StateIcon className={styles.icon} />
+        {savedActive ? (
+          <StarIcon filled className={styles.icon} />
+        ) : (
+          <TypeIcon className={styles.icon} />
+        )}
       </button>
       {open && (
         <div className={styles.menu} role="menu">
@@ -96,6 +112,25 @@ export default function FilterButton({ value, onChange }: FilterButtonProps) {
             <ShopsIcon className={styles.itemIcon} />
             <span className={styles.itemLabel}>Shops</span>
           </button>
+          {showSaved && (
+            <>
+              <div className={styles.divider} role="separator" />
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={value.saved}
+                className={styles.item}
+                onClick={() => toggle("saved")}
+              >
+                <span
+                  className={`${styles.check} ${value.saved ? styles.checked : ""}`}
+                  aria-hidden="true"
+                />
+                <StarIcon filled className={styles.itemIcon} />
+                <span className={styles.itemLabel}>Saved</span>
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>
