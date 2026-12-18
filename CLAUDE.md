@@ -140,6 +140,7 @@ one that breaks the extension (missing handler or rejected method).
 - `CRON_SECRET` - Cron job auth
 - `SENTRY_AUTH_TOKEN` - Sentry source maps
 - `IG_SESSIONID` - burner Instagram `sessionid` cookie for the local link checker (`.env.local` only)
+- `IG_PROXY_URL` - rotating residential proxy (`http://user:pass@host:port`) for the server-side IG probe (admin Check Link + cron); Vercel IPs get IG's login wall without it
 
 ## Cron Jobs
 
