@@ -17,7 +17,7 @@ import {
 import { useAdminData } from "./useAdminData";
 import SearchBar from "../../common/SearchBar";
 import styles from "./AdminAllData.module.css";
-import { StatusPill } from "./StatusPill";
+import { StatusPill, healthDetail } from "./StatusPill";
 import RecordEditor, { type EditorTarget } from "./RecordEditor";
 import AdminClaims from "./AdminClaims";
 
@@ -419,7 +419,10 @@ export default function AdminAllData({ embeddedTab }: AdminAllDataProps = {}) {
           : { ...prev, shops: { ...prev.shops, [id]: rec } }
       );
     } catch (e) {
-      console.error("link check failed", e);
+      setError({
+        type: "error",
+        text: `Link check failed: ${e instanceof Error ? e.message : String(e)}`,
+      });
     } finally {
       setCheckingLink(c => ({ ...c, [key]: false }));
     }
@@ -1174,6 +1177,9 @@ export default function AdminAllData({ embeddedTab }: AdminAllDataProps = {}) {
                             <td className={styles.statusCell}>
                               <StatusPill
                                 status={linkStatuses.artists[artist.id]?.status}
+                                detail={healthDetail(
+                                  linkStatuses.artists[artist.id]
+                                )}
                                 busy={checkingLink[`artist:${artist.id}`]}
                                 onClick={() =>
                                   runLinkCheck("artist", artist.id)
@@ -1293,6 +1299,9 @@ export default function AdminAllData({ embeddedTab }: AdminAllDataProps = {}) {
                             <td className={styles.statusCell}>
                               <StatusPill
                                 status={linkStatuses.shops[shop.id]?.status}
+                                detail={healthDetail(
+                                  linkStatuses.shops[shop.id]
+                                )}
                                 busy={checkingLink[`shop:${shop.id}`]}
                                 onClick={() => runLinkCheck("shop", shop.id)}
                               />
