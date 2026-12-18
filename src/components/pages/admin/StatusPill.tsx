@@ -12,10 +12,13 @@ export function StatusPill({
   status,
   onClick,
   busy,
+  detail,
 }: {
   status?: string;
   onClick?: () => void;
   busy?: boolean;
+  /** Last-check context shown in the tooltip (date, why it was unknown). */
+  detail?: string;
 }) {
   const tone = status
     ? styles[`statusPill_${status}`]
@@ -23,7 +26,7 @@ export function StatusPill({
   const label = busy
     ? "Checking…"
     : status
-      ? STATUS_PILL_LABEL[status] ?? status
+      ? (STATUS_PILL_LABEL[status] ?? status)
       : "—";
   if (onClick) {
     return (
@@ -31,7 +34,7 @@ export function StatusPill({
         type="button"
         className={`${styles.statusPill} ${tone} ${styles.statusPillButton}`}
         disabled={busy}
-        title="Run a live check"
+        title={detail ? `${detail} — click to re-check` : "Run a live check"}
         onClick={e => {
           e.stopPropagation();
           onClick();
@@ -53,4 +56,12 @@ export function fmtHealthDate(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "Never" : d.toLocaleDateString();
+}
+
+export function healthDetail(
+  rec: { checked_at: string | null; error_message: string | null } | undefined
+): string | undefined {
+  if (!rec?.checked_at) return undefined;
+  const checked = `Checked ${fmtHealthDate(rec.checked_at)}`;
+  return rec.error_message ? `${checked} · ${rec.error_message}` : checked;
 }
