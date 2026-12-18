@@ -1,28 +1,27 @@
 // Unauthenticated Instagram existence probe.
 //
-// IG's public profile HTML (instagram.com/<handle>/) is a client-rendered
-// shell that returns 200 for BOTH real and nonexistent handles, so it carries
-// no live/dead signal. The one unauthenticated endpoint that does is the
-// internal web_profile_info JSON API — called with browser-like Fetch-Metadata
-// headers (x-ig-app-id + Sec-Fetch-* + a same-origin Referer); without them IG
-// replies 400 "SecFetch Policy violation".
+// IG has locked down every anonymous JSON route: web_profile_info now answers
+// 404 for profiles that EXIST (and 429 from datacenter IPs), and the profile
+// HTML served to a browser User-Agent is the same "httpErrorPage" shell for
+// real and fake handles. What IG still keeps open is the link-preview path: a
+// GET of the profile page with a crawler User-Agent (facebookexternalhit, the
+// agent Meta's own unfurler uses) returns server-rendered HTML — always HTTP
+// 200 — whose markers carry the verdict (empirically verified, 2026-12):
 //
-// Response mapping (empirically verified, 2026):
-//   200 + data.user                     -> alive
-//   404                                  -> dead  (freed/renamed username)
-//   400 JSON {status:"fail"}             -> alive: IG *found* the profile but
-//                                          couldn't serialize it (a server-side
-//                                          bug for some business-category
-//                                          accounts). A nonexistent handle
-//                                          returns 404, never this — so a JSON
-//                                          fail envelope means the profile
-//                                          exists.
-//   400 non-JSON (SecFetch) / 429 / 5xx  -> unknown (request rejected /
-//   / timeout / anything else              throttled): NEVER flags a link.
+//   og:title "… (@handle) • Instagram photos and videos" -> alive (~9KB in)
+//   "pageID":"profilePage"                                -> alive
+//   "pageID":"httpErrorPage" and no og:title              -> dead candidate
+//   429 / login redirect / no marker / timeout / other    -> unknown
 //
-// IG rate-limits per IP, so callers probe in small jittered waves. `retries`
-// gives transient `unknown` results (throttle/timeout) another attempt — used
-// by the on-demand Check Link, not the bulk cron.
+// A block served as an error page would look exactly like a dead handle, so a
+// dead candidate is only reported "dead" once a control probe of a handle that
+// certainly exists comes back alive. If the control fails, IG is blocking us
+// and the result is "unknown" — which NEVER changes a stored verdict.
+//
+// `retries` re-probes transient "unknown"s. `confirmDead` re-probes a dead
+// result once more before trusting it and marks the outcome `confirmed`, so the
+// on-demand Check Link can return a final "dead" from one click; the bulk cron
+// leaves that to the fail streak.
 
 import { Sentry } from "./sentry";
 
@@ -32,12 +31,32 @@ export interface ProbeOutcome {
   result: ProbeResult;
   statusCode: number | null;
   detail: string;
+  /** A "dead" that was re-probed and control-checked within this call. */
+  confirmed?: boolean;
 }
 
-const IG_APP_ID = "936619743392459";
-const USER_AGENT =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " +
-  "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+export interface ProbeOptions {
+  timeoutMs?: number;
+  retries?: number;
+  confirmDead?: boolean;
+}
+
+const CRAWLER_UA =
+  "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
+// Markers are matched against lowercased text.
+const ALIVE_PAGE = '"pageid":"profilepage"';
+const ERROR_PAGE = '"pageid":"httperrorpage"';
+// The page id sits ~230-260KB into a 600-900KB document; never read past this.
+const MAX_SCAN_CHARS = 640_000;
+// Longer than any marker (og:title for a 30-char handle is ~60 chars), so a
+// marker split across two chunks is still found.
+const SCAN_OVERLAP = 128;
+// A handle that certainly exists: tells "this handle is gone" apart from "IG
+// is serving us error pages". A passing control is reused for a while so a
+// cron wave with several dead handles doesn't re-probe it each time.
+const CONTROL_HANDLE = "instagram";
+const CONTROL_TTL_MS = 10 * 60_000;
+let controlOkUntil = 0;
 
 function delay(ms: number): Promise<void> {
   // Plain Promise, not Promise.withResolvers() — the latter is ES2024 (Node 22+)
@@ -45,109 +64,89 @@ function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-/** True only when the JSON body clearly contains a populated user object. */
-function hasUser(body: unknown): boolean {
-  if (!body || typeof body !== "object" || !("data" in body)) return false;
-  const data = body.data;
-  if (!data || typeof data !== "object" || !("user" in data)) return false;
-  return data.user != null;
+function discard(res: Response): void {
+  res.body?.cancel().catch(() => {});
 }
 
-/** IG's structured error envelope ({status:"fail", ...}) — the request reached
- *  profile serialization, which only happens for a profile that exists. */
-function isFailEnvelope(body: unknown): boolean {
-  if (!body || typeof body !== "object" || !("status" in body)) return false;
-  return body.status === "fail";
+/** Streams the page until a verdict marker appears; stops reading there. */
+async function readVerdict(
+  res: Response,
+  handle: string
+): Promise<"alive" | "dead" | "none"> {
+  const reader = res.body?.getReader();
+  if (!reader) return "none";
+  const ogTitle = `(&#064;${handle.toLowerCase()}) &#x2022; instagram`;
+  const decoder = new TextDecoder();
+  let text = "";
+  try {
+    while (text.length < MAX_SCAN_CHARS) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const from = Math.max(0, text.length - SCAN_OVERLAP);
+      text += decoder.decode(value, { stream: true }).toLowerCase();
+      if (
+        text.indexOf(ogTitle, from) !== -1 ||
+        text.indexOf(ALIVE_PAGE, from) !== -1
+      )
+        return "alive";
+      // og:title precedes the page id, so reaching the error marker means the
+      // page had no profile title.
+      if (text.indexOf(ERROR_PAGE, from) !== -1) return "dead";
+    }
+    return "none";
+  } finally {
+    reader.cancel().catch(() => {});
+  }
 }
 
 async function doProbe(
   handle: string,
   timeoutMs: number
 ): Promise<ProbeOutcome> {
-  const url =
-    "https://www.instagram.com/api/v1/users/web_profile_info/?username=" +
-    encodeURIComponent(handle);
-
   const controller = new AbortController();
+  // Covers the body read too, not just the headers.
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, {
-      method: "GET",
-      signal: controller.signal,
-      headers: {
-        "User-Agent": USER_AGENT,
-        "x-ig-app-id": IG_APP_ID,
-        "X-Requested-With": "XMLHttpRequest",
-        Accept: "*/*",
-        "Accept-Language": "en-US,en;q=0.9",
-        Referer: `https://www.instagram.com/${handle}/`,
-        Origin: "https://www.instagram.com",
-        "Sec-Fetch-Site": "same-origin",
-        "Sec-Fetch-Mode": "cors",
-        "Sec-Fetch-Dest": "empty",
-      },
-    });
-    clearTimeout(timer);
-
+    const res = await fetch(
+      `https://www.instagram.com/${encodeURIComponent(handle)}/`,
+      {
+        method: "GET",
+        signal: controller.signal,
+        redirect: "follow",
+        headers: {
+          "User-Agent": CRAWLER_UA,
+          Accept: "text/html,application/xhtml+xml",
+          "Accept-Language": "en-US,en;q=0.9",
+        },
+      }
+    );
     const status = res.status;
-    if (status === 404) {
-      return { result: "dead", statusCode: 404, detail: "no such profile" };
-    }
     if (status === 429) {
+      discard(res);
       return { result: "unknown", statusCode: 429, detail: "rate limited" };
     }
-
-    const contentType = res.headers.get("content-type") || "";
-    const isJson = contentType.includes("json");
-
-    if (status === 200) {
-      if (!isJson) {
-        return {
-          result: "unknown",
-          statusCode: 200,
-          detail: "non-json (login wall)",
-        };
-      }
-      const body: unknown = await res.json().catch(() => null);
-      if (hasUser(body)) {
-        return { result: "alive", statusCode: 200, detail: "profile ok" };
-      }
+    if (res.url.includes("/accounts/login")) {
+      discard(res);
+      return { result: "unknown", statusCode: status, detail: "login wall" };
+    }
+    if (status !== 200 && status !== 404) {
+      discard(res);
       return {
         result: "unknown",
-        statusCode: 200,
-        detail: "json without user",
+        statusCode: status,
+        detail: `unexpected ${status}`,
       };
     }
 
-    if (status === 400) {
-      // A JSON fail envelope means IG found the profile but its serializer
-      // errored (business-category bug) -> the profile exists -> alive. A
-      // non-JSON 400 is the SecFetch request rejection -> unknown.
-      if (isJson) {
-        const body: unknown = await res.json().catch(() => null);
-        if (isFailEnvelope(body)) {
-          return {
-            result: "alive",
-            statusCode: 400,
-            detail: "profile exists (IG serializer error)",
-          };
-        }
-        return { result: "unknown", statusCode: 400, detail: "json 400" };
-      }
-      return {
-        result: "unknown",
-        statusCode: 400,
-        detail: "request rejected (400)",
-      };
+    const verdict = await readVerdict(res, handle);
+    if (verdict === "alive") {
+      return { result: "alive", statusCode: status, detail: "profile page" };
     }
-
-    return {
-      result: "unknown",
-      statusCode: status,
-      detail: `unexpected ${status}`,
-    };
+    if (verdict === "dead") {
+      return { result: "dead", statusCode: status, detail: "no such profile" };
+    }
+    return { result: "unknown", statusCode: status, detail: "no page marker" };
   } catch (e: unknown) {
-    clearTimeout(timer);
     const name = e instanceof Error ? e.name : "";
     const detail =
       name === "AbortError"
@@ -156,6 +155,8 @@ async function doProbe(
           ? e.message
           : "network error";
     return { result: "unknown", statusCode: null, detail };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -173,14 +174,9 @@ function recordProbe(
   Sentry.metrics.count("ig.probe", 1, {
     attributes: { result: outcome.result, status },
   });
-  // Throttle / rejection signals (429, SecFetch 400, network/timeout) — the
-  // thing that silently degrades the whole pulse. Alertable on its own.
-  const throttled =
-    outcome.result === "unknown" &&
-    (outcome.statusCode === 429 ||
-      outcome.statusCode === 400 ||
-      outcome.statusCode === null);
-  if (throttled) {
+  // Every "unknown" is a throttle / block / network signal — the thing that
+  // silently degrades the whole pulse. Alertable on its own.
+  if (outcome.result === "unknown") {
     Sentry.metrics.count("ig.throttle", 1, { attributes: { status } });
   }
 
@@ -237,12 +233,20 @@ function probeOnce(handle: string, timeoutMs: number): Promise<ProbeOutcome> {
   );
 }
 
+/** True when the control handle reads alive, i.e. IG is serving real pages. */
+async function controlAlive(timeoutMs: number): Promise<boolean> {
+  if (Date.now() < controlOkUntil) return true;
+  const control = await probeOnce(CONTROL_HANDLE, timeoutMs);
+  if (control.result !== "alive") return false;
+  controlOkUntil = Date.now() + CONTROL_TTL_MS;
+  return true;
+}
+
 export async function probeInstagram(
   handle: string,
-  timeoutMs = 10000,
-  retries = 0
+  { timeoutMs = 10000, retries = 0, confirmDead = false }: ProbeOptions = {}
 ): Promise<ProbeOutcome> {
-  const h = handle.replace(/^@/, "").trim();
+  const h = handle.replace(/^@/, "").replace(/\/+$/, "").trim();
   if (!h)
     return { result: "unknown", statusCode: null, detail: "empty handle" };
 
@@ -256,5 +260,20 @@ export async function probeInstagram(
     await delay(1500 + Math.random() * 1500);
     outcome = await probeOnce(h, timeoutMs);
   }
-  return outcome;
+  if (outcome.result !== "dead") return outcome;
+
+  if (confirmDead) {
+    await delay(1000 + Math.random() * 1000);
+    const again = await probeOnce(h, timeoutMs);
+    // A flap to alive wins; a flap to unknown proves nothing either way.
+    if (again.result !== "dead") return again;
+  }
+  if (!(await controlAlive(timeoutMs))) {
+    return {
+      result: "unknown",
+      statusCode: outcome.statusCode,
+      detail: "control check failed (IG serving error pages)",
+    };
+  }
+  return { ...outcome, confirmed: confirmDead };
 }

@@ -133,10 +133,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         attributes: { entity_type, entity_id, "ig.handle": handle },
       },
       async () => {
-        const probe = await probeInstagram(handle, 10000, 2);
+        const probe = await probeInstagram(handle, {
+          retries: 2,
+          confirmDead: true,
+        });
         const now = Date.now();
         const nowIso = new Date(now).toISOString();
-        const state = nextState(prev, probe.result, nowIso, now);
+        const state = nextState(prev, probe.result, nowIso, now, {
+          confirmed: probe.confirmed,
+        });
 
         const { error: upsertError } = await supabase
           .from("link_check_results")

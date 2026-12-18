@@ -162,10 +162,9 @@ export default async function handler(req: CronRequest, res: CronResponse) {
             MIN_DELAY_MS + Math.random() * (MAX_DELAY_MS - MIN_DELAY_MS)
           );
 
-          const probe = await probeInstagram(
-            h.instagram_handle,
-            PROBE_TIMEOUT_MS
-          );
+          const probe = await probeInstagram(h.instagram_handle, {
+            timeoutMs: PROBE_TIMEOUT_MS,
+          });
           const prev = healthByKey[`${h.entity_type}:${h.entity_id}`];
           const state = nextState(prev, probe.result, nowIso, now);
           if (state.status !== (prev?.status ?? "unchecked")) {
@@ -223,13 +222,10 @@ export default async function handler(req: CronRequest, res: CronResponse) {
             );
           }
 
-          // Circuit breaker: consecutive rate-limit / timeout signals -> back off.
-          const rateLimited =
-            probe.result === "unknown" &&
-            (probe.statusCode === 429 ||
-              probe.statusCode === 400 ||
-              probe.statusCode === null);
-          rateLimitStreak = rateLimited ? rateLimitStreak + 1 : 0;
+          // Circuit breaker: every "unknown" is a rate-limit / block / timeout
+          // signal; consecutive ones -> back off.
+          rateLimitStreak =
+            probe.result === "unknown" ? rateLimitStreak + 1 : 0;
           if (rateLimitStreak >= RATE_LIMIT_ABORT) {
             aborted = true;
             break;
