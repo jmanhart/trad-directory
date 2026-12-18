@@ -6,6 +6,8 @@
 // thin evidence. One dead probe -> "suspect"; only CONFIRM_DEAD_AFTER
 // consecutive dead probes -> "dead". Any "alive" resets. "unknown" (throttled /
 // ambiguous) never changes the verdict. "unchecked" = never reliably probed.
+// A `confirmed` dead (re-probed + control-checked inside one on-demand check)
+// counts as the full streak, so an admin's click can land on "dead" directly.
 
 export type LinkStatus = "unchecked" | "alive" | "suspect" | "dead" | "unknown";
 
@@ -44,7 +46,8 @@ export function nextState(
   prev: PrevHealth | undefined,
   probe: ProbeVerdict,
   nowIso: string,
-  now: number
+  now: number,
+  { confirmed = false }: { confirmed?: boolean } = {}
 ): NextState {
   const prevStreak = prev?.fail_streak ?? 0;
   const prevAlive = prev?.last_alive_at ?? null;
@@ -58,8 +61,11 @@ export function nextState(
     };
   }
   if (probe === "dead") {
-    const streak = prevStreak + 1;
-    const status: LinkStatus = streak >= CONFIRM_DEAD_AFTER ? "dead" : "suspect";
+    const streak = confirmed
+      ? Math.max(prevStreak + 1, CONFIRM_DEAD_AFTER)
+      : prevStreak + 1;
+    const status: LinkStatus =
+      streak >= CONFIRM_DEAD_AFTER ? "dead" : "suspect";
     return {
       status,
       fail_streak: streak,
