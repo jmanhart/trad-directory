@@ -22,7 +22,14 @@
 // result once more before trusting it and marks the outcome `confirmed`, so the
 // on-demand Check Link can return a final "dead" from one click; the bulk cron
 // leaves that to the fail streak.
+//
+// Egress: IG login-walls this path from datacenter IPs (every Vercel request)
+// and walls a home IP after ~15 probes in a couple of minutes. With
+// IG_PROXY_URL set (http://user:pass@host:port of a ROTATING residential
+// proxy) each probe opens its own tunnel and so leaves from a fresh home IP.
+// Only IG probes use it; unset (local dev on a home IP) -> direct.
 
+import { fetch, ProxyAgent, type Response } from "undici";
 import { Sentry } from "./sentry";
 
 export type ProbeResult = "alive" | "dead" | "unknown";
@@ -57,6 +64,7 @@ const SCAN_OVERLAP = 128;
 const CONTROL_HANDLE = "instagram";
 const CONTROL_TTL_MS = 10 * 60_000;
 let controlOkUntil = 0;
+const PROXY_URL = process.env.IG_PROXY_URL;
 
 function delay(ms: number): Promise<void> {
   // Plain Promise, not Promise.withResolvers() — the latter is ES2024 (Node 22+)
@@ -106,12 +114,16 @@ async function doProbe(
   const controller = new AbortController();
   // Covers the body read too, not just the headers.
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  // A fresh agent per probe: a pooled keep-alive tunnel would pin every probe
+  // to one exit IP and defeat the rotation.
+  const dispatcher = PROXY_URL ? new ProxyAgent(PROXY_URL) : undefined;
   try {
     const res = await fetch(
       `https://www.instagram.com/${encodeURIComponent(handle)}/`,
       {
         method: "GET",
         signal: controller.signal,
+        dispatcher,
         redirect: "follow",
         headers: {
           "User-Agent": CRAWLER_UA,
@@ -157,6 +169,7 @@ async function doProbe(
     return { result: "unknown", statusCode: null, detail };
   } finally {
     clearTimeout(timer);
+    dispatcher?.destroy().catch(() => {});
   }
 }
 
