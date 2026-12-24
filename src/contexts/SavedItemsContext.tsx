@@ -7,6 +7,7 @@ import {
 } from "react";
 import { useAuth } from "./AuthContext";
 import { supabase } from "../lib/supabaseClient";
+import { trackSaveListing } from "../utils/analytics";
 import { useFeatureFlag } from "./FeatureFlagsContext";
 
 export type SavedKind = "artist" | "shop";
@@ -111,6 +112,7 @@ export function SavedItemsProvider({ children }: { children: ReactNode }) {
       });
       return false;
     }
+    trackSaveListing({ item_type: kind, item_id: id }, !wasSaved);
     return true;
   };
 

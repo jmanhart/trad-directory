@@ -4,6 +4,7 @@ import { useSavedItems } from "../../contexts/SavedItemsContext";
 import { useAuth } from "../../contexts/AuthContext";
 import { ReportIssueModal } from "../../components/common/ReportIssueModal";
 import { isNumericId } from "../../utils/slug";
+import { trackListingView } from "../../utils/analytics";
 import ArtistPageV2 from "./ArtistPageV2/index";
 import styles from "./ArtistPage.module.css";
 
@@ -62,9 +63,17 @@ export default function ArtistPage() {
         };
         setArtist(artistData);
 
-        // Redirect to slug URL if user accessed via ID and slug exists
+        // Redirect to slug URL if user accessed via ID and slug exists; the
+        // slug load that follows records the view, so it's counted once.
         if (isNumericId(slugOrId) && artistData.slug) {
           navigate(`/artist/${artistData.slug}`, { replace: true });
+        } else {
+          trackListingView({
+            item_type: "artist",
+            item_id: artistData.id,
+            item_name: artistData.name,
+            source: "page",
+          });
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
