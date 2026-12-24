@@ -743,7 +743,17 @@ export default function MapPage() {
   const handleMapSearch = useCallback(
     (query: string) => {
       if (query.trim()) {
-        trackSearch({ search_term: query.trim(), search_location: "map" });
+        // Same match the results panel uses, uncapped: 0 = a listing gap.
+        const q = query.trim().toLowerCase();
+        const resultsCount = suggestions.filter(s =>
+          s.label.toLowerCase().includes(q)
+        ).length;
+        trackSearch({
+          search_term: query.trim(),
+          search_location: "map",
+          results_count: resultsCount,
+          has_results: resultsCount > 0,
+        });
         setResultsQuery(query.trim());
         setSearchResultsOpen(true);
         setShowAbout(false);
@@ -752,7 +762,7 @@ export default function MapPage() {
         });
       }
     },
-    [navigate]
+    [navigate, suggestions]
   );
 
   // Process an artist/shop suggestion against loaded artist data
@@ -811,6 +821,7 @@ export default function MapPage() {
       trackSearch({
         search_term: suggestion.label,
         search_location: "map_suggestion",
+        has_results: true,
       });
       setResultsQuery(prevTypedRef.current || suggestion.label);
       setSearchResultsOpen(true);

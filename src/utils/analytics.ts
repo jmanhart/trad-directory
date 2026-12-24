@@ -8,7 +8,10 @@ export type AnalyticsEvent =
   | { name: "click_hero_message"; params: HeroMessageClickParams }
   | { name: "click_instagram"; params: InstagramClickParams }
   | { name: "view_artist" | "view_shop"; params: ViewListingParams }
-  | { name: "save_listing" | "unsave_listing"; params: SaveListingParams };
+  | { name: "save_listing" | "unsave_listing"; params: SaveListingParams }
+  | { name: "click_shop_contact"; params: ShopContactParams }
+  | { name: "suggest_artist"; params: SuggestArtistParams }
+  | { name: "sign_up" | "login"; params: AuthParams };
 
 export interface PageViewParams {
   page_title?: string;
@@ -61,6 +64,20 @@ export interface ViewListingParams {
 export interface SaveListingParams {
   item_type: ListingType;
   item_id: number;
+}
+
+export interface ShopContactParams {
+  item_id: number;
+  item_name: string;
+  contact_method: "phone" | "website";
+}
+
+export interface SuggestArtistParams {
+  artist_country: string;
+}
+
+export interface AuthParams {
+  method: "magic_link";
 }
 
 type GtagParams = Record<string, unknown>;
@@ -219,4 +236,25 @@ export function trackSaveListing(
   saved: boolean
 ): void {
   send(saved ? "save_listing" : "unsave_listing", { ...params });
+}
+
+/**
+ * Track a phone / website click on a shop
+ */
+export function trackShopContact(params: ShopContactParams): void {
+  send("click_shop_contact", { ...params });
+}
+
+/**
+ * Track a successful "suggest an artist" submission
+ */
+export function trackSuggestArtist(params: SuggestArtistParams): void {
+  send("suggest_artist", { ...params });
+}
+
+/**
+ * Track a completed sign-in (GA recommended sign_up / login events)
+ */
+export function trackAuth(kind: "sign_up" | "login"): void {
+  send(kind, { method: "magic_link" } satisfies AuthParams);
 }
