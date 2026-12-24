@@ -1,6 +1,14 @@
 import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import { trackAuth } from "../../utils/analytics";
+
+// A magic link confirms a new user's email at the moment of their first
+// sign-in; a returning user's confirmation is from an earlier visit.
+function isFirstSignIn(confirmedAt?: string, lastSignInAt?: string): boolean {
+  if (!confirmedAt || !lastSignInAt) return false;
+  return Math.abs(Date.parse(lastSignInAt) - Date.parse(confirmedAt)) < 60_000;
+}
 
 export default function AuthCallback() {
   const navigate = useNavigate();
@@ -9,6 +17,11 @@ export default function AuthCallback() {
 
   useEffect(() => {
     if (user) {
+      trackAuth(
+        isFirstSignIn(user.email_confirmed_at, user.last_sign_in_at)
+          ? "sign_up"
+          : "login"
+      );
       // Get the original destination from session storage (set in LoginPage)
       const from = sessionStorage.getItem("auth_redirect") || "/";
       sessionStorage.removeItem("auth_redirect");

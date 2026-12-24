@@ -10,6 +10,7 @@ import { useSavedItems } from "../../contexts/SavedItemsContext";
 import { useAuth } from "../../contexts/AuthContext";
 import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
 import SaveButton from "../common/SaveButton";
+import { trackShopContact } from "../../utils/analytics";
 
 function PinIcon({ className }: { className?: string }) {
   return (
@@ -179,7 +180,17 @@ export default function MapShopPanel({
           </div>
         )}
         {shop.phone_number && (
-          <a href={`tel:${shop.phone_number}`} className={styles.detailAction}>
+          <a
+            href={`tel:${shop.phone_number}`}
+            className={styles.detailAction}
+            onClick={() =>
+              trackShopContact({
+                item_id: shop.id,
+                item_name: shop.shop_name,
+                contact_method: "phone",
+              })
+            }
+          >
             <PhoneIcon className={styles.detailIcon} />
             <span>{shop.phone_number}</span>
           </a>
@@ -190,6 +201,13 @@ export default function MapShopPanel({
             target="_blank"
             rel="noopener noreferrer"
             className={styles.detailAction}
+            onClick={() =>
+              trackShopContact({
+                item_id: shop.id,
+                item_name: shop.shop_name,
+                contact_method: "website",
+              })
+            }
           >
             <WebIcon className={styles.detailIcon} />
             <span>
