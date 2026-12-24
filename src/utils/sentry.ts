@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/react";
 import { isSelfTraffic } from "./telemetryOptOut";
+import { trackFeedback } from "./analytics";
 
 // Declare global variables injected by Vite
 declare global {
@@ -97,6 +98,7 @@ export function initSentry() {
               messagePlaceholder:
                 "What's working, what's broken, what's weird? All of it helps.",
               successMessageText: "Got it. Thanks for helping shape this.",
+              onSubmitSuccess: () => trackFeedback(),
             }),
           ]
         : []),
@@ -149,6 +151,21 @@ export function initSentry() {
       return event;
     },
   });
+}
+
+/**
+ * Record how long the map took to be usable as its own Sentry transaction
+ * (Performance → "map.ready"), so load time trends by release and device.
+ * @param startMs performance.now() at the start of the timed span
+ */
+export function recordMapReady(startMs: number, landing: boolean): void {
+  Sentry.startInactiveSpan({
+    name: "map.ready",
+    op: "ui.load",
+    startTime: (performance.timeOrigin + startMs) / 1000,
+    forceTransaction: true,
+    attributes: { landing },
+  }).end();
 }
 
 // Helper function to set user context
