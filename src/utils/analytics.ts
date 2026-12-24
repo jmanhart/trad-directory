@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react";
 import { isSelfTraffic } from "./telemetryOptOut";
 
 // Type definitions for analytics events
@@ -11,7 +12,12 @@ export type AnalyticsEvent =
   | { name: "save_listing" | "unsave_listing"; params: SaveListingParams }
   | { name: "click_shop_contact"; params: ShopContactParams }
   | { name: "suggest_artist"; params: SuggestArtistParams }
-  | { name: "sign_up" | "login"; params: AuthParams };
+  | { name: "sign_up" | "login"; params: AuthParams }
+  | { name: "view_region"; params: RegionViewParams }
+  | { name: "map_engaged"; params: MapEngagedParams }
+  | { name: "map_ui"; params: MapUiParams }
+  | { name: "map_ready"; params: MapReadyParams }
+  | { name: "submit_feedback"; params: Record<string, never> };
 
 export interface PageViewParams {
   page_title?: string;
@@ -53,12 +59,22 @@ export interface InstagramClickParams {
 
 export type ListingType = "artist" | "shop";
 
+/** How a listing was reached on the map. */
+export type ListingEntry =
+  | "map_dot"
+  | "city_list"
+  | "region_list"
+  | "shop_panel"
+  | "search";
+
 export interface ViewListingParams {
   item_type: ListingType;
   item_id: number;
   item_name: string;
   /** Where the listing was opened: a map panel or its standalone page. */
   source: "map" | "page";
+  /** Map only: what the visitor clicked to get there. */
+  entry?: ListingEntry;
 }
 
 export interface SaveListingParams {
@@ -80,15 +96,54 @@ export interface AuthParams {
   method: "magic_link";
 }
 
+export interface RegionViewParams {
+  region_type: "country" | "state";
+  region_name: string;
+}
+
+export interface MapEngagedParams {
+  how: "drag" | "zoom" | "click";
+}
+
+export type MapControl =
+  | "projection"
+  | "zoom_in"
+  | "zoom_out"
+  | "reset_view"
+  | "filter"
+  | "stats_panel"
+  | "about"
+  | "panel_tab";
+
+export interface MapUiParams {
+  control: MapControl;
+  control_value?: string;
+}
+
+export interface MapReadyParams {
+  /** ms until the map was drawn with its dots */
+  load_ms: number;
+  /** true: timed from page load (map was the landing page); false: from mount */
+  landing: boolean;
+}
+
 type GtagParams = Record<string, unknown>;
 
 declare global {
   interface Window {
-    gtag?: (
-      command: "config" | "event" | "js" | "set",
-      targetId: string | Date,
-      params?: GtagParams
-    ) => void;
+    gtag?: {
+      (
+        command: "config" | "event" | "js" | "set",
+        targetId: string | Date,
+        params?: GtagParams
+      ): void;
+      (
+        command: "get",
+        targetId: string,
+        field: "client_id",
+        callback: (clientId: string) => void
+      ): void;
+    };
     dataLayer?: unknown[];
   }
 }
@@ -122,6 +177,11 @@ export function initAnalytics(): void {
   };
   window.gtag("js", new Date());
   window.gtag("config", GA_ID, { send_page_view: false });
+  // Tag Sentry events with the GA visitor id so a replay or error can be tied
+  // back to the same visitor in GA.
+  window.gtag("get", GA_ID, "client_id", clientId =>
+    Sentry.setTag("ga_client_id", clientId)
+  );
 
   const script = document.createElement("script");
   script.async = true;
@@ -158,6 +218,9 @@ function onInstagramClick(e: MouseEvent): void {
 
 /** Single send path. Without GA (dev, previews, opted out) it only logs in dev. */
 function send(name: AnalyticsEvent["name"], params: GtagParams): void {
+  // Mirror product events into Sentry so replays and error reports show what
+  // the visitor did (also on dev, where GA is off).
+  Sentry.addBreadcrumb({ category: "analytics", message: name, data: params });
   if (window.gtag) {
     window.gtag("event", name, params);
   } else if (import.meta.env.DEV) {
@@ -257,4 +320,45 @@ export function trackSuggestArtist(params: SuggestArtistParams): void {
  */
 export function trackAuth(kind: "sign_up" | "login"): void {
   send(kind, { method: "magic_link" } satisfies AuthParams);
+}
+
+/**
+ * Track a country / state panel opening on the map (these don't change the
+ * URL, so they never show up as page views)
+ */
+export function trackRegionView(params: RegionViewParams): void {
+  send("view_region", { ...params });
+}
+
+let mapEngaged = false;
+
+/**
+ * Track the first real map gesture of the page visit (drag, zoom or click):
+ * tells "landed and left" apart from "used the map". Sent once per page load.
+ */
+export function trackMapEngaged(how: MapEngagedParams["how"]): void {
+  if (mapEngaged) return;
+  mapEngaged = true;
+  send("map_engaged", { how });
+}
+
+/**
+ * Track a map control use (projection toggle, zoom buttons, filter, panels)
+ */
+export function trackMapUi(control: MapControl, controlValue?: string): void {
+  send("map_ui", { control, control_value: controlValue });
+}
+
+/**
+ * Track how long the map took to be usable
+ */
+export function trackMapReady(params: MapReadyParams): void {
+  send("map_ready", { ...params });
+}
+
+/**
+ * Track a sent beta feedback form (Sentry User Feedback)
+ */
+export function trackFeedback(): void {
+  send("submit_feedback", {});
 }
