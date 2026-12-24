@@ -14,6 +14,7 @@ import {
   submitNewArtistSuggestion,
 } from "../../../utils/reportIssue";
 import shellStyles from "../ModalShell/ModalShell.module.css";
+import { trackSuggestArtist } from "../../../utils/analytics";
 
 export interface SuggestArtistModalProps {
   isOpen: boolean;
@@ -59,6 +60,7 @@ export default function SuggestArtistModal(props: SuggestArtistModalProps) {
         reporter_email: null,
         page_url: window.location.href,
       });
+      trackSuggestArtist({ artist_country: newArtistCountry });
 
       setNewArtistName("");
       setNewArtistInstagram("");
