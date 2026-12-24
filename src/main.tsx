@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Analytics } from "@vercel/analytics/react";
 import { initSentry } from "./utils/sentry.ts";
 import { initTelemetryOptOut, isSelfTraffic } from "./utils/telemetryOptOut";
+import { initAnalytics } from "./utils/analytics";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider } from "./contexts/AuthContext";
 import { SavedItemsProvider } from "./contexts/SavedItemsContext";
@@ -16,6 +17,9 @@ initTelemetryOptOut();
 
 // Initialize Sentry (session replay is skipped for your own / local traffic)
 initSentry();
+
+// Google Analytics: production domain, real visitors only.
+initAnalytics();
 
 console.info(
   "%cSo you like traditional tattoos and code? 🤝\n%cCome say hi → https://github.com/jmanhart/trad-directory",
