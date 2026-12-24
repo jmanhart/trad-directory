@@ -21,6 +21,12 @@ import type { MapLayerMouseEvent, ViewStateChangeEvent } from "react-map-gl";
 import useIsMobile from "../../hooks/useIsMobile";
 import styles from "./MapView.module.css";
 import { flags } from "../../lib/flags";
+import {
+  trackMapEngaged,
+  trackMapReady,
+  trackMapUi,
+} from "../../utils/analytics";
+import { recordMapReady } from "../../utils/sentry";
 
 // City-tier zoom threshold (MapLibre zoom level)
 const ZOOM_CITY = 6.5;
@@ -505,22 +511,26 @@ function MapInner({
     "globe"
   );
   const handleToggleProjection = useCallback(() => {
+    trackMapUi("projection", projection === "globe" ? "2d" : "3d");
     setProjection(prev => {
       const next = prev === "globe" ? "mercator" : "globe";
       mapRef.current?.getMap().setProjection({ type: next });
       return next;
     });
-  }, []);
+  }, [projection]);
 
   const handleZoomIn = useCallback(() => {
+    trackMapUi("zoom_in");
     mapRef.current?.zoomIn({ duration: animMs(300) });
   }, []);
 
   const handleZoomOut = useCallback(() => {
+    trackMapUi("zoom_out");
     mapRef.current?.zoomOut({ duration: animMs(300) });
   }, []);
 
   const handleReset = useCallback(() => {
+    trackMapUi("reset_view");
     mapRef.current?.flyTo({
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
@@ -532,9 +542,37 @@ function MapInner({
     onCountrySelect?.(null);
   }, [onCountrySelect, syncTier]);
 
+  // Only real gestures carry an originalEvent; flyTo/fitBounds animations and
+  // the zoom buttons don't, so this counts the visitor touching the map.
+  const handleMoveStart = useCallback((e: ViewStateChangeEvent) => {
+    const oe = e.originalEvent;
+    if (!oe) return;
+    const pinch = "touches" in oe && oe.touches.length > 1;
+    trackMapEngaged(oe.type === "wheel" || pinch ? "zoom" : "drag");
+  }, []);
+
+  // First idle with city data = the map is drawn with its dots: report load
+  // time once. React Router keeps the history index in history.state; 0 means
+  // the map is where this visit started, so time it from page load.
+  const mountedAtRef = useRef(performance.now());
+  const readyReportedRef = useRef(false);
+  const handleIdle = useCallback(() => {
+    raiseOverlay();
+    if (readyReportedRef.current || cityData.length === 0) return;
+    readyReportedRef.current = true;
+    const landing = (window.history.state?.idx ?? 0) === 0;
+    const startMs = landing ? 0 : mountedAtRef.current;
+    trackMapReady({
+      load_ms: Math.round(performance.now() - startMs),
+      landing,
+    });
+    recordMapReady(startMs, landing);
+  }, [raiseOverlay, cityData.length]);
+
   // Handle clicks on the map layers (countries, states)
   const handleMapClick = useCallback(
     (e: MapLayerMouseEvent) => {
+      trackMapEngaged("click");
       const feat = e.features?.[0];
       // Normalize the invisible "-hit" tap-target layers to their visual
       // counterpart so the switch below treats a ring tap like a dot tap.
@@ -934,7 +972,8 @@ function MapInner({
             if (e.id === "shop-glyph") addShopGlyph();
           });
         }}
-        onIdle={raiseOverlay}
+        onIdle={handleIdle}
+        onMoveStart={handleMoveStart}
         onZoom={handleZoom}
         onClick={handleMapClick}
         onMouseMove={handleMapMouseMove}

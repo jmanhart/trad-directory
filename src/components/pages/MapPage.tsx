@@ -32,7 +32,13 @@ import FilterButton, {
   type ResultFilter,
 } from "../../components/map/FilterButton";
 import { Sentry } from "../../utils/sentry";
-import { trackListingView, trackSearch } from "../../utils/analytics";
+import {
+  trackListingView,
+  trackMapUi,
+  trackRegionView,
+  trackSearch,
+  type ListingEntry,
+} from "../../utils/analytics";
 
 interface SelectedRegion {
   name: string;
@@ -570,25 +576,43 @@ export default function MapPage() {
 
   // Brand logo toggles the About panel, closing the other left panels.
   const handleLogoClick = useCallback(() => {
+    trackMapUi("about", showAbout ? "close" : "open");
     setSearchResultsOpen(false);
     setShowRecent(false);
     handleClosePanel();
     setShowAbout(prev => !prev);
-  }, [handleClosePanel]);
+  }, [handleClosePanel, showAbout]);
 
-  const handleArtistClick = useCallback((artist: Artist) => {
-    setSelectedArtist(artist);
-    setSelectedShop(null);
-  }, []);
+  // How the open artist/shop was reached, read by the view effects below.
+  const listingEntryRef = useRef<ListingEntry>("city_list");
+
+  // Artist rows live in the shop panel and the city/region lists.
+  const handleArtistClick = useCallback(
+    (artist: Artist) => {
+      listingEntryRef.current = selectedShop
+        ? "shop_panel"
+        : selectedCity
+          ? "city_list"
+          : "region_list";
+      setSelectedArtist(artist);
+      setSelectedShop(null);
+    },
+    [selectedShop, selectedCity]
+  );
 
   const handleShopClick = useCallback(
-    (shop: {
-      id: number;
-      shop_name: string;
-      slug?: string | null;
-      created_at?: string | null;
-    }) => {
+    (
+      shop: {
+        id: number;
+        shop_name: string;
+        slug?: string | null;
+        created_at?: string | null;
+      },
+      entry?: ListingEntry
+    ) => {
       if (!allArtists) return;
+      listingEntryRef.current =
+        entry ?? (selectedCity ? "city_list" : "region_list");
       // Find artists at this shop and shop metadata from location data
       let instagram: string | null = null;
       let cityName: string | null = null;
@@ -650,7 +674,13 @@ export default function MapPage() {
           }
         });
     },
-    [allArtists]
+    [allArtists, selectedCity]
+  );
+
+  const handleShopDotClick = useCallback(
+    (shop: { id: number; shop_name: string }) =>
+      handleShopClick(shop, "map_dot"),
+    [handleShopClick]
   );
 
   // Helper: find a city dot for an artist by matching their city/state
@@ -725,6 +755,7 @@ export default function MapPage() {
       item_id: selectedArtist.id,
       item_name: selectedArtist.name,
       source: "map",
+      entry: listingEntryRef.current,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedArtist?.id]);
@@ -736,9 +767,20 @@ export default function MapPage() {
       item_id: selectedShop.id,
       item_name: selectedShop.shop_name,
       source: "map",
+      entry: listingEntryRef.current,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedShop?.id]);
+
+  // Country/state panels don't change the URL, so record them explicitly.
+  useEffect(() => {
+    if (!selectedRegion) return;
+    trackRegionView({
+      region_type: selectedRegion.type,
+      region_name: selectedRegion.name,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedRegion?.type, selectedRegion?.name]);
 
   const handleMapSearch = useCallback(
     (query: string) => {
@@ -777,6 +819,7 @@ export default function MapPage() {
             setSelectedCity(null);
             setSelectedRegion(null);
             setSelectedShop(null);
+            listingEntryRef.current = "search";
             setSelectedArtist(artist);
             setFlyTo({ coordinates: [dot.lng, dot.lat], zoom: 6, fitCityId: dot.id });
             setFlyToKey(k => k + 1);
@@ -981,6 +1024,7 @@ export default function MapPage() {
               }
               handleClosePanel();
               setSearchResultsOpen(false);
+              trackMapUi("stats_panel", showRecent ? "close" : "open");
               setShowRecent(prev => !prev);
             }}
             aria-expanded={showRecent || showAbout}
@@ -1005,7 +1049,19 @@ export default function MapPage() {
         </div>
         <FilterButton
           value={resultFilter}
-          onChange={setResultFilter}
+          onChange={next => {
+            trackMapUi(
+              "filter",
+              [
+                next.artists && "artists",
+                next.shops && "shops",
+                next.saved && showSaved && "saved",
+              ]
+                .filter(Boolean)
+                .join("+")
+            );
+            setResultFilter(next);
+          }}
           showSaved={showSaved}
         />
       </div>
@@ -1051,7 +1107,7 @@ export default function MapPage() {
         onBackgroundClick={handleBackgroundClick}
         panelOpen={hasPanel}
         shops={mapShopDots}
-        onShopClick={handleShopClick}
+        onShopClick={handleShopDotClick}
         markerFilter={{ artists: resultFilter.artists, shops: resultFilter.shops }}
       />
 
