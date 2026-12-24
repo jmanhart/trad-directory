@@ -32,6 +32,7 @@ import FilterButton, {
   type ResultFilter,
 } from "../../components/map/FilterButton";
 import { Sentry } from "../../utils/sentry";
+import { trackListingView, trackSearch } from "../../utils/analytics";
 
 interface SelectedRegion {
   name: string;
@@ -715,9 +716,34 @@ export default function MapPage() {
     [openCountryPanel]
   );
 
+  // One view event per artist/shop opened, however it was opened (dot, list,
+  // search). Keyed on id: the shop panel re-sets the same shop with details.
+  useEffect(() => {
+    if (!selectedArtist) return;
+    trackListingView({
+      item_type: "artist",
+      item_id: selectedArtist.id,
+      item_name: selectedArtist.name,
+      source: "map",
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedArtist?.id]);
+
+  useEffect(() => {
+    if (!selectedShop) return;
+    trackListingView({
+      item_type: "shop",
+      item_id: selectedShop.id,
+      item_name: selectedShop.shop_name,
+      source: "map",
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedShop?.id]);
+
   const handleMapSearch = useCallback(
     (query: string) => {
       if (query.trim()) {
+        trackSearch({ search_term: query.trim(), search_location: "map" });
         setResultsQuery(query.trim());
         setSearchResultsOpen(true);
         setShowAbout(false);
@@ -782,6 +808,10 @@ export default function MapPage() {
 
   const handleMapSelectSuggestion = useCallback(
     (suggestion: Suggestion) => {
+      trackSearch({
+        search_term: suggestion.label,
+        search_location: "map_suggestion",
+      });
       setResultsQuery(prevTypedRef.current || suggestion.label);
       setSearchResultsOpen(true);
       setShowAbout(false);

@@ -11,6 +11,7 @@ const USE_NEW_SHOP_PAGE = false;
 import InstagramLogoUrl from "/logo-instagram.svg";
 import ClaimListing from "../claim/ClaimListing";
 import { flags } from "../../lib/flags";
+import { trackListingView } from "../../utils/analytics";
 
 interface Artist {
   id: number;
@@ -70,9 +71,17 @@ export default function ShopPage() {
         const shopData = data as unknown as Shop & { slug?: string | null };
         setShop(shopData);
 
-        // Redirect to slug URL if user accessed via ID and slug exists
+        // Redirect to slug URL if user accessed via ID and slug exists; the
+        // slug load that follows records the view, so it's counted once.
         if (isNumericId(slugOrId) && shopData.slug) {
           navigate(`/shop/${shopData.slug}`, { replace: true });
+        } else {
+          trackListingView({
+            item_type: "shop",
+            item_id: shopData.id,
+            item_name: shopData.shop_name,
+            source: "page",
+          });
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
