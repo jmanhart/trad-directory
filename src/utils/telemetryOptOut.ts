@@ -1,6 +1,7 @@
 // Keeps your own traffic out of telemetry (Sentry session replays, Vercel
 // Analytics). Two triggers:
-//   1. Local/dev hosts (localhost, 127.0.0.1, *.local) are always treated as self.
+//   1. Local/dev hosts (localhost, *.localhost, 127.0.0.1, *.local) are always
+//      treated as self.
 //   2. A persisted opt-out flag for your own machines on prod. Client code can't
 //      know its public IP, so this flag is the practical stand-in — set it once
 //      per browser via ?notrack=1 (clear with ?notrack=0).
@@ -32,6 +33,7 @@ export function isSelfTraffic(): boolean {
     const host = window.location.hostname;
     if (
       host === "localhost" ||
+      host.endsWith(".localhost") ||
       host === "127.0.0.1" ||
       host === "[::1]" ||
       host.endsWith(".local")
