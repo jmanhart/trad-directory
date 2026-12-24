@@ -6,8 +6,9 @@ export type AnalyticsEvent =
   | { name: "search"; params: SearchParams }
   | { name: "click_recently_added"; params: RecentlyAddedClickParams }
   | { name: "click_hero_message"; params: HeroMessageClickParams }
-  | { name: "click_artist_card"; params: ArtistCardClickParams }
-  | { name: "click_shop_card"; params: ShopCardClickParams };
+  | { name: "click_instagram"; params: InstagramClickParams }
+  | { name: "view_artist" | "view_shop"; params: ViewListingParams }
+  | { name: "save_listing" | "unsave_listing"; params: SaveListingParams };
 
 export interface PageViewParams {
   page_title?: string;
@@ -22,7 +23,9 @@ export interface SearchParams {
     | "header"
     | "search_results"
     | "all_artists"
-    | "all_shops";
+    | "all_shops"
+    | "map"
+    | "map_suggestion";
   results_count?: number;
   has_results?: boolean;
 }
@@ -39,18 +42,25 @@ export interface HeroMessageClickParams {
   metric_value?: number;
 }
 
-export interface ArtistCardClickParams {
-  artist_id: number;
-  artist_name: string;
-  artist_instagram_handle?: string;
-  source?: string;
+export interface InstagramClickParams {
+  instagram_handle: string;
+  page_type: string;
+  link_url: string;
 }
 
-export interface ShopCardClickParams {
-  shop_id: number;
-  shop_name: string;
-  shop_instagram_handle?: string;
-  source?: string;
+export type ListingType = "artist" | "shop";
+
+export interface ViewListingParams {
+  item_type: ListingType;
+  item_id: number;
+  item_name: string;
+  /** Where the listing was opened: a map panel or its standalone page. */
+  source: "map" | "page";
+}
+
+export interface SaveListingParams {
+  item_type: ListingType;
+  item_id: number;
 }
 
 type GtagParams = Record<string, unknown>;
@@ -76,6 +86,10 @@ const PROD_HOSTS = ["www.trad-directory.com", "trad-directory.com"];
  * Call once, after initTelemetryOptOut().
  */
 export function initAnalytics(): void {
+  // Before the gate so dev logs these clicks too (send() handles the no-GA case).
+  document.addEventListener("click", onInstagramClick, true);
+  document.addEventListener("auxclick", onInstagramClick, true);
+
   if (
     !import.meta.env.PROD ||
     !PROD_HOSTS.includes(window.location.hostname) ||
@@ -96,6 +110,33 @@ export function initAnalytics(): void {
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
   document.head.appendChild(script);
+}
+
+// Path segments on instagram.com that are not profile handles.
+const IG_NON_PROFILE = ["p", "reel", "reels", "explore", "accounts", "stories"];
+
+/**
+ * Every Instagram link on the site, current and future, in one listener: the
+ * handle comes from the URL, the page type from the route ("map", "artist", …).
+ */
+function onInstagramClick(e: MouseEvent): void {
+  const anchor =
+    e.target instanceof Element ? e.target.closest("a[href]") : null;
+  if (!(anchor instanceof HTMLAnchorElement)) return;
+  let url: URL;
+  try {
+    url = new URL(anchor.href);
+  } catch {
+    return;
+  }
+  if (!url.hostname.endsWith("instagram.com")) return;
+  const handle = url.pathname.split("/").filter(Boolean)[0];
+  if (!handle || IG_NON_PROFILE.includes(handle)) return;
+  send("click_instagram", {
+    instagram_handle: handle.toLowerCase(),
+    page_type: window.location.pathname.split("/")[1] || "home",
+    link_url: url.href,
+  } satisfies InstagramClickParams);
 }
 
 /** Single send path. Without GA (dev, previews, opted out) it only logs in dev. */
@@ -162,29 +203,20 @@ export function trackHeroMessageClick(params: HeroMessageClickParams): void {
 }
 
 /**
- * Track artist card clicks
+ * Track an artist or shop being opened (map panel or standalone page)
  */
-export function trackArtistCardClick(params: ArtistCardClickParams): void {
-  send("click_artist_card", {
-    artist_id: params.artist_id,
-    artist_name: params.artist_name,
-    artist_instagram_handle: params.artist_instagram_handle,
-    source: params.source,
-    event_category: "Artist Card",
-    event_label: params.artist_name,
+export function trackListingView(params: ViewListingParams): void {
+  send(params.item_type === "artist" ? "view_artist" : "view_shop", {
+    ...params,
   });
 }
 
 /**
- * Track shop card clicks
+ * Track a successful save / unsave of an artist or shop
  */
-export function trackShopCardClick(params: ShopCardClickParams): void {
-  send("click_shop_card", {
-    shop_id: params.shop_id,
-    shop_name: params.shop_name,
-    shop_instagram_handle: params.shop_instagram_handle,
-    source: params.source,
-    event_category: "Shop Card",
-    event_label: params.shop_name,
-  });
+export function trackSaveListing(
+  params: SaveListingParams,
+  saved: boolean
+): void {
+  send(saved ? "save_listing" : "unsave_listing", { ...params });
 }
