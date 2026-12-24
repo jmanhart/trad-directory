@@ -9,6 +9,7 @@ import { useSavedItems } from "../../contexts/SavedItemsContext";
 import { useAuth } from "../../contexts/AuthContext";
 import { useFeatureFlag } from "../../contexts/FeatureFlagsContext";
 import SaveButton from "../common/SaveButton";
+import { trackMapUi } from "../../utils/analytics";
 
 type ShopEntry = {
   id: number;
@@ -376,7 +377,10 @@ export default function MapDetailPanel({
             { id: "shops", label: "Shops", count: shops.length },
           ]}
           activeTab={activeTab}
-          onTabChange={setActiveTab}
+          onTabChange={tab => {
+            trackMapUi("panel_tab", tab);
+            setActiveTab(tab);
+          }}
           className={styles.tabs}
         />
       ) : (
