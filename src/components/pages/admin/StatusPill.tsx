@@ -1,4 +1,5 @@
-import styles from "./AdminAllData.module.css";
+import type { CSSProperties } from "react";
+import { Pill, type PillProps } from "manhart-ui";
 
 export const STATUS_PILL_LABEL: Record<string, string> = {
   unchecked: "Unchecked",
@@ -8,6 +9,16 @@ export const STATUS_PILL_LABEL: Record<string, string> = {
   unknown: "Unknown",
 };
 
+// The site's status chips are fully rounded; the kit's Pill uses --radius-sm.
+const ROUND = { "--radius-sm": "var(--radius-pill)" } as CSSProperties;
+
+const STATUS_TONE: Record<string, PillProps["tone"]> = {
+  alive: "success",
+  suspect: "warning",
+  dead: "error",
+};
+
+/** Link-health chip. Clickable (re-check) when `onClick` is set. */
 export function StatusPill({
   status,
   onClick,
@@ -20,9 +31,7 @@ export function StatusPill({
   /** Last-check context shown in the tooltip (date, why it was unknown). */
   detail?: string;
 }) {
-  const tone = status
-    ? styles[`statusPill_${status}`]
-    : styles.statusPill_unchecked;
+  const tone = (status && STATUS_TONE[status]) || "neutral";
   const label = busy
     ? "Checking…"
     : status
@@ -30,26 +39,23 @@ export function StatusPill({
       : "—";
   if (onClick) {
     return (
-      <button
-        type="button"
-        className={`${styles.statusPill} ${tone} ${styles.statusPillButton}`}
-        disabled={busy}
+      <Pill
+        as="button"
+        tone={tone}
+        text={label}
+        style={ROUND}
+        // Pill has no `disabled` prop; ignore clicks while a check runs.
+        aria-busy={busy}
         title={detail ? `${detail} — click to re-check` : "Run a live check"}
         onClick={e => {
           e.stopPropagation();
-          onClick();
+          if (!busy) onClick();
         }}
-      >
-        {label}
-      </button>
+      />
     );
   }
-  if (!status) return <span className={styles.statusMuted}>—</span>;
-  return (
-    <span className={`${styles.statusPill} ${tone}`}>
-      {STATUS_PILL_LABEL[status] ?? status}
-    </span>
-  );
+  if (!status) return <span style={{ color: "var(--text-tertiary)" }}>—</span>;
+  return <Pill tone={tone} interactive={false} text={label} style={ROUND} />;
 }
 
 export function fmtHealthDate(iso: string | null | undefined): string {

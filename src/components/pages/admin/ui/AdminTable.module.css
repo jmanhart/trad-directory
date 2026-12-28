@@ -1,0 +1,14 @@
+/* Token overrides that turn the kit's neutral DataTable into the admin table:
+   - --text-tertiary: header labels (and `tone: "muted"` cells) → trad red
+   - --text-primary: hover/selected tints are mixed from it → blush/maroon,
+     and `tone: "strong"` cells read in trad red like before
+   - --text-secondary: body text → near-black ink
+   - --surface100: header background → white */
+.frame {
+  --text-tertiary: var(--color-primary);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --surface100: var(--color-surface);
+  width: 100%;
+  min-width: 0;
+}
