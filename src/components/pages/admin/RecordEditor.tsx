@@ -1,12 +1,7 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, type CSSProperties } from "react";
+import { Button, FormGroup, Input, Select } from "manhart-ui";
 import { CONTINENT_OPTIONS } from "../../../types/entities";
-import {
-  Message,
-  Input,
-  FormGroup,
-  Label,
-  Select,
-} from "./AdminFormComponents";
+import { CheckboxField, FormAlert, Label } from "./AdminFormComponents";
 import {
   updateArtist,
   fetchArtistById,
@@ -30,10 +25,30 @@ import {
 import { useAdminData } from "./useAdminData";
 import type { City } from "./adminTypes";
 import { getCityDisplayName } from "./adminUtils";
-import styles from "./AdminAllData.module.css";
+import styles from "./RecordEditor.module.css";
 import AdminDetailPanel from "./AdminDetailPanel";
 import AddressGeocodeField from "./AddressGeocodeField";
 import { StatusPill, fmtHealthDate } from "./StatusPill";
+
+/*
+  The kit has no destructive Button variant, so the delete actions are built on
+  top of it by re-pointing the tokens each variant reads:
+  - DANGER_OUTLINE (secondary): red label + red-tinted border, blush hover.
+  - DANGER_FILL (accent): the confirmed "Yes, delete" in the error red.
+  - DANGER_ICON (tertiary): the red "×" remove buttons on list rows.
+*/
+const DANGER_OUTLINE = {
+  "--text-primary": "var(--color-error)",
+  "--surface300": "color-mix(in srgb, var(--color-error) 40%, white)",
+  "--divider": "var(--color-error)",
+  "--surface100": "var(--color-primary-soft)",
+} as CSSProperties;
+const DANGER_FILL = { "--accent": "var(--color-error)" } as CSSProperties;
+const DANGER_ICON = {
+  "--text-secondary": "var(--color-error)",
+  "--text-primary": "var(--color-error)",
+  "--surface100": "var(--color-primary-soft)",
+} as CSSProperties;
 
 interface ArtistFormData {
   name: string;
@@ -61,6 +76,22 @@ interface ShopFormData {
 interface CityFormData {
   city_name: string;
   state_id: string;
+}
+
+// Rows of /api/artists/:id `locations` and `styles` that the editor reads.
+interface ArtistLocationRow {
+  id: number;
+  is_primary: boolean;
+  city_name: string | null;
+  state_name: string | null;
+  country_name: string | null;
+  shop_name: string | null;
+}
+
+interface ArtistStyleRow {
+  style_id: number;
+  name: string;
+  is_primary: boolean;
 }
 
 interface CountryFormData {
@@ -119,7 +150,9 @@ export default function RecordEditor({
     useState<CountryFormData | null>(null);
 
   // Secondary locations state
-  const [artistLocations, setArtistLocations] = useState<any[]>([]);
+  const [artistLocations, setArtistLocations] = useState<ArtistLocationRow[]>(
+    []
+  );
   const [addingLocation, setAddingLocation] = useState(false);
   const [deletingLocationId, setDeletingLocationId] = useState<number | null>(
     null
@@ -130,7 +163,7 @@ export default function RecordEditor({
 
   // Styles state
   const [styleOptions, setStyleOptions] = useState<StyleOption[]>([]);
-  const [artistStyles, setArtistStyles] = useState<any[]>([]);
+  const [artistStyles, setArtistStyles] = useState<ArtistStyleRow[]>([]);
   const [newStyleId, setNewStyleId] = useState("");
   const [addingStyle, setAddingStyle] = useState(false);
   const [deletingStyleId, setDeletingStyleId] = useState<number | null>(null);
@@ -149,11 +182,15 @@ export default function RecordEditor({
   });
 
   useEffect(() => {
-    fetchLinkStatuses().then(setLinkStatuses).catch(() => {});
+    fetchLinkStatuses()
+      .then(setLinkStatuses)
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
-    listStyles().then(setStyleOptions).catch(() => {});
+    listStyles()
+      .then(setStyleOptions)
+      .catch(() => {});
   }, []);
 
   const clearPanelSelection = () => {
@@ -280,9 +317,7 @@ export default function RecordEditor({
       setNewStyleId("");
       await refreshArtistStyles(editingArtistId);
     } catch (err) {
-      setStyleError(
-        err instanceof Error ? err.message : "Failed to add style"
-      );
+      setStyleError(err instanceof Error ? err.message : "Failed to add style");
     } finally {
       setAddingStyle(false);
     }
@@ -506,7 +541,9 @@ export default function RecordEditor({
           id: editingArtistId,
           name: formData.name,
           instagram_handle: formData.instagram_handle || undefined,
-          gender_id: formData.gender ? parseInt(formData.gender, 10) : undefined,
+          gender_id: formData.gender
+            ? parseInt(formData.gender, 10)
+            : undefined,
           url: formData.url || undefined,
           contact: formData.contact || undefined,
           city_id: formData.city_id ? parseInt(formData.city_id) : undefined,
@@ -656,7 +693,10 @@ export default function RecordEditor({
         <div className={styles.viewList}>
           {viewRow("Name", formData.name)}
           {viewRow("Instagram", formData.instagram_handle)}
-          {viewRow("Gender", genders.find(g => String(g.id) === formData.gender)?.label || "")}
+          {viewRow(
+            "Gender",
+            genders.find(g => String(g.id) === formData.gender)?.label || ""
+          )}
           {viewRow("URL", formData.url)}
           {viewRow("Contact", formData.contact)}
           {viewRow("City", cityLabel(formData.city_id))}
@@ -708,500 +748,423 @@ export default function RecordEditor({
       return <div className={styles.loading}>Loading shop data...</div>;
     }
     if (panelMode === "view") return renderPanelView();
+
+    const cityOptions = cities.map(city => ({
+      value: String(city.id),
+      label: getCityDisplayName(city),
+    }));
+    const shopOptions = shops.map(shop => ({
+      value: String(shop.id),
+      label: shop.shop_name,
+    }));
+
     return (
-      <div className={styles.editForms}>
-                {editingArtistId && loadingArtist ? (
-                  <div className={styles.loading}>Loading artist data...</div>
-                ) : editingShopId && loadingShop ? (
-                  <div className={styles.loading}>Loading shop data...</div>
-                ) : editingCityId && cityFormData ? (
-                  <>
-                    {saveError && <Message type="error" text={saveError} />}
-                    <form className={styles.modalForm}>
-                      <FormGroup>
-                        <Label htmlFor="city_name" required>
-                          City Name
-                        </Label>
-                        <Input
-                          type="text"
-                          id="city_name"
-                          value={cityFormData.city_name}
-                          onChange={e =>
-                            handleCityFormChange("city_name", e.target.value)
-                          }
-                          required
-                        />
-                      </FormGroup>
-                      <FormGroup>
-                        <Label htmlFor="city_state_id">State</Label>
-                        <Select
-                          id="city_state_id"
-                          value={cityFormData.state_id}
-                          onChange={e =>
-                            handleCityFormChange("state_id", e.target.value)
-                          }
-                        >
-                          <option value="">No state</option>
-                          {states.map(state => (
-                            <option key={state.id} value={state.id}>
-                              {state.state_name}
-                              {state.country_name
-                                ? ` (${state.country_name})`
-                                : ""}
-                            </option>
-                          ))}
-                        </Select>
-                      </FormGroup>
-                    </form>
-                  </>
-                ) : editingCountryId && countryFormData ? (
-                  <>
-                    {saveError && <Message type="error" text={saveError} />}
-                    <form className={styles.modalForm}>
-                      <FormGroup>
-                        <Label htmlFor="country_name" required>
-                          Country Name
-                        </Label>
-                        <Input
-                          type="text"
-                          id="country_name"
-                          value={countryFormData.country_name}
-                          onChange={e =>
-                            handleCountryFormChange(
-                              "country_name",
-                              e.target.value
-                            )
-                          }
-                          required
-                        />
-                      </FormGroup>
-                      <FormGroup>
-                        <Label htmlFor="continent">Continent</Label>
-                        <Select
-                          id="continent"
-                          value={countryFormData.continent}
-                          onChange={e =>
-                            handleCountryFormChange(
-                              "continent",
-                              e.target.value
-                            )
-                          }
-                        >
-                          <option value="">Select continent</option>
-                          {CONTINENT_OPTIONS.map(c => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </Select>
-                      </FormGroup>
-                    </form>
-                  </>
-                ) : editingArtistId && formData ? (
-                  <>
-                    {saveError && <Message type="error" text={saveError} />}
+      <>
+        {saveError && <FormAlert tone="error">{saveError}</FormAlert>}
+        {editingCityId && cityFormData ? (
+          <form className={styles.form} noValidate>
+            <FormGroup>
+              <Label htmlFor="city_name" required>
+                City Name
+              </Label>
+              <Input
+                size="small"
+                type="text"
+                id="city_name"
+                value={cityFormData.city_name}
+                onChange={e =>
+                  handleCityFormChange("city_name", e.target.value)
+                }
+              />
+            </FormGroup>
+            <FormGroup>
+              <Label htmlFor="city_state_id">State</Label>
+              <Select
+                size="small"
+                id="city_state_id"
+                value={cityFormData.state_id}
+                onChange={value => handleCityFormChange("state_id", value)}
+                options={[
+                  { value: "", label: "No state" },
+                  ...states.map(state => ({
+                    value: String(state.id),
+                    label: state.country_name
+                      ? `${state.state_name} (${state.country_name})`
+                      : state.state_name,
+                  })),
+                ]}
+              />
+            </FormGroup>
+          </form>
+        ) : editingCountryId && countryFormData ? (
+          <form className={styles.form} noValidate>
+            <FormGroup>
+              <Label htmlFor="country_name" required>
+                Country Name
+              </Label>
+              <Input
+                size="small"
+                type="text"
+                id="country_name"
+                value={countryFormData.country_name}
+                onChange={e =>
+                  handleCountryFormChange("country_name", e.target.value)
+                }
+              />
+            </FormGroup>
+            <FormGroup>
+              <Label htmlFor="continent">Continent</Label>
+              <Select
+                size="small"
+                id="continent"
+                value={countryFormData.continent}
+                onChange={value => handleCountryFormChange("continent", value)}
+                placeholder="Select continent"
+                options={CONTINENT_OPTIONS.map(c => ({ value: c, label: c }))}
+              />
+            </FormGroup>
+          </form>
+        ) : editingArtistId && formData ? (
+          <>
+            <form className={styles.form} noValidate>
+              <FormGroup>
+                <Label htmlFor="name" required>
+                  Name
+                </Label>
+                <Input
+                  size="small"
+                  type="text"
+                  id="name"
+                  value={formData.name}
+                  onChange={e => handleFormChange("name", e.target.value)}
+                />
+              </FormGroup>
 
-                    <form className={styles.modalForm}>
-                      <FormGroup>
-                        <Label htmlFor="name" required>
-                          Name
-                        </Label>
-                        <Input
-                          type="text"
-                          id="name"
-                          value={formData.name}
-                          onChange={e =>
-                            handleFormChange("name", e.target.value)
-                          }
-                          required
-                        />
-                      </FormGroup>
+              <FormGroup>
+                <Label htmlFor="instagram_handle">Instagram Handle</Label>
+                <Input
+                  size="small"
+                  type="text"
+                  id="instagram_handle"
+                  value={formData.instagram_handle}
+                  onChange={e =>
+                    handleFormChange("instagram_handle", e.target.value)
+                  }
+                  placeholder="@username or username"
+                />
+              </FormGroup>
 
-                      <FormGroup>
-                        <Label htmlFor="instagram_handle">
-                          Instagram Handle
-                        </Label>
-                        <Input
-                          type="text"
-                          id="instagram_handle"
-                          value={formData.instagram_handle}
-                          onChange={e =>
-                            handleFormChange("instagram_handle", e.target.value)
-                          }
-                          placeholder="@username or username"
-                        />
-                      </FormGroup>
+              <FormGroup>
+                <Label htmlFor="gender">Gender</Label>
+                <Select
+                  size="small"
+                  id="gender"
+                  value={formData.gender}
+                  onChange={value => handleFormChange("gender", value)}
+                  options={[
+                    { value: "", label: "Not specified" },
+                    ...genders.map(g => ({
+                      value: String(g.id),
+                      label: g.label,
+                    })),
+                  ]}
+                />
+              </FormGroup>
 
-                      <FormGroup>
-                        <Label htmlFor="gender">Gender</Label>
-                        <Select
-                          id="gender"
-                          value={formData.gender}
-                          onChange={e =>
-                            handleFormChange("gender", e.target.value)
-                          }
-                        >
-                          <option value="">Not specified</option>
-                          {genders.map(g => (
-                            <option key={g.id} value={g.id}>
-                              {g.label}
-                            </option>
-                          ))}
-                        </Select>
-                      </FormGroup>
+              <FormGroup>
+                <Label htmlFor="url">URL</Label>
+                <Input
+                  size="small"
+                  type="url"
+                  id="url"
+                  value={formData.url}
+                  onChange={e => handleFormChange("url", e.target.value)}
+                  placeholder="https://example.com"
+                />
+              </FormGroup>
 
-                      <FormGroup>
-                        <Label htmlFor="url">URL</Label>
-                        <Input
-                          type="url"
-                          id="url"
-                          value={formData.url}
-                          onChange={e =>
-                            handleFormChange("url", e.target.value)
-                          }
-                          placeholder="https://example.com"
-                        />
-                      </FormGroup>
+              <FormGroup>
+                <Label htmlFor="contact">Contact</Label>
+                <Input
+                  size="small"
+                  type="text"
+                  id="contact"
+                  value={formData.contact}
+                  onChange={e => handleFormChange("contact", e.target.value)}
+                  placeholder="Email or phone number"
+                />
+              </FormGroup>
 
-                      <FormGroup>
-                        <Label htmlFor="contact">Contact</Label>
-                        <Input
-                          type="text"
-                          id="contact"
-                          value={formData.contact}
-                          onChange={e =>
-                            handleFormChange("contact", e.target.value)
-                          }
-                          placeholder="Email or phone number"
-                        />
-                      </FormGroup>
+              <FormGroup>
+                <Label htmlFor="city_id" required>
+                  City
+                </Label>
+                <Select
+                  size="small"
+                  id="city_id"
+                  value={formData.city_id}
+                  onChange={value => handleFormChange("city_id", value)}
+                  placeholder="Select a city"
+                  options={cityOptions}
+                />
+              </FormGroup>
 
-                      <FormGroup>
-                        <Label htmlFor="city_id" required>
-                          City
-                        </Label>
-                        <Select
-                          id="city_id"
-                          value={formData.city_id}
-                          onChange={e =>
-                            handleFormChange("city_id", e.target.value)
-                          }
-                          required
-                        >
-                          <option value="">Select a city</option>
-                          {cities.map(city => (
-                            <option key={city.id} value={city.id}>
-                              {getCityDisplayName(city)}
-                            </option>
-                          ))}
-                        </Select>
-                      </FormGroup>
+              <FormGroup>
+                <Label htmlFor="shop_id">Shop (optional)</Label>
+                <Select
+                  size="small"
+                  id="shop_id"
+                  value={formData.shop_id}
+                  onChange={value => handleFormChange("shop_id", value)}
+                  options={[{ value: "", label: "No shop" }, ...shopOptions]}
+                />
+              </FormGroup>
 
-                      <FormGroup>
-                        <Label htmlFor="shop_id">Shop (optional)</Label>
-                        <Select
-                          id="shop_id"
-                          value={formData.shop_id}
-                          onChange={e =>
-                            handleFormChange("shop_id", e.target.value)
-                          }
-                        >
-                          <option value="">No shop</option>
-                          {shops.map(shop => (
-                            <option key={shop.id} value={shop.id}>
-                              {shop.shop_name}
-                            </option>
-                          ))}
-                        </Select>
-                      </FormGroup>
+              <CheckboxField
+                size="small"
+                id="is_traveling"
+                label="Traveling Artist"
+                checked={formData.is_traveling}
+                onChange={e =>
+                  handleFormChange("is_traveling", e.target.checked)
+                }
+              />
+            </form>
 
-                      <FormGroup>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "0.5rem",
-                          }}
-                        >
-                          <Input
-                            type="checkbox"
-                            id="is_traveling"
-                            checked={formData.is_traveling}
-                            onChange={e =>
-                              handleFormChange("is_traveling", e.target.checked)
-                            }
-                          />
-                          <Label
-                            htmlFor="is_traveling"
-                            style={{ margin: 0, cursor: "pointer" }}
-                          >
-                            Traveling Artist
-                          </Label>
-                        </div>
-                      </FormGroup>
-                    </form>
+            {/* Secondary Locations */}
+            <div className={styles.subsection}>
+              <h3 className={styles.subsectionTitle}>Secondary Locations</h3>
 
-                    {/* Secondary Locations */}
-                    <div className={styles.secondaryLocations}>
-                      <h3 className={styles.secondaryLocationsTitle}>
-                        Secondary Locations
-                      </h3>
+              {locationError && (
+                <FormAlert tone="error">{locationError}</FormAlert>
+              )}
 
-                      {locationError && (
-                        <Message type="error" text={locationError} />
-                      )}
+              {artistLocations
+                .filter(loc => !loc.is_primary)
+                .map(loc => (
+                  <div key={loc.id} className={styles.itemRow}>
+                    <span className={styles.itemText}>
+                      {[loc.city_name, loc.state_name, loc.country_name]
+                        .filter(Boolean)
+                        .join(", ")}
+                      {loc.shop_name ? ` — ${loc.shop_name}` : ""}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="tertiary"
+                      size="small"
+                      style={DANGER_ICON}
+                      onClick={() => handleDeleteSecondaryLocation(loc.id)}
+                      loading={deletingLocationId === loc.id}
+                      aria-label="Remove secondary location"
+                      title="Remove secondary location"
+                    >
+                      ×
+                    </Button>
+                  </div>
+                ))}
 
-                      {artistLocations
-                        .filter(loc => !loc.is_primary)
-                        .map(loc => (
-                          <div key={loc.id} className={styles.locationRow}>
-                            <span className={styles.locationText}>
-                              {[loc.city_name, loc.state_name, loc.country_name]
-                                .filter(Boolean)
-                                .join(", ")}
-                              {loc.shop_name ? ` — ${loc.shop_name}` : ""}
-                            </span>
-                            <button
-                              type="button"
-                              className={styles.locationDeleteButton}
-                              onClick={() =>
-                                handleDeleteSecondaryLocation(loc.id)
-                              }
-                              disabled={deletingLocationId === loc.id}
-                              title="Remove secondary location"
-                            >
-                              {deletingLocationId === loc.id ? "..." : "×"}
-                            </button>
-                          </div>
-                        ))}
+              {artistLocations.filter(loc => !loc.is_primary).length === 0 && (
+                <div className={styles.itemEmpty}>No secondary locations</div>
+              )}
 
-                      {artistLocations.filter(loc => !loc.is_primary).length ===
-                        0 && (
-                        <div className={styles.locationEmpty}>
-                          No secondary locations
-                        </div>
-                      )}
+              <div className={styles.addRow}>
+                <Select
+                  size="small"
+                  aria-label="Secondary location city"
+                  value={newLocationCityId}
+                  onChange={setNewLocationCityId}
+                  placeholder="City..."
+                  options={cityOptions}
+                />
+                <Select
+                  size="small"
+                  aria-label="Secondary location shop"
+                  value={newLocationShopId}
+                  onChange={setNewLocationShopId}
+                  options={[
+                    { value: "", label: "Shop (optional)" },
+                    ...shopOptions,
+                  ]}
+                />
+                <Button
+                  type="button"
+                  variant="accent"
+                  size="small"
+                  onClick={handleAddSecondaryLocation}
+                  disabled={!newLocationCityId}
+                  loading={addingLocation}
+                >
+                  Add
+                </Button>
+              </div>
+            </div>
 
-                      <div className={styles.addLocationRow}>
-                        <Select
-                          value={newLocationCityId}
-                          onChange={e => setNewLocationCityId(e.target.value)}
-                        >
-                          <option value="">City...</option>
-                          {cities.map(city => (
-                            <option key={city.id} value={city.id}>
-                              {getCityDisplayName(city)}
-                            </option>
-                          ))}
-                        </Select>
-                        <Select
-                          value={newLocationShopId}
-                          onChange={e => setNewLocationShopId(e.target.value)}
-                        >
-                          <option value="">Shop (optional)</option>
-                          {shops.map(shop => (
-                            <option key={shop.id} value={shop.id}>
-                              {shop.shop_name}
-                            </option>
-                          ))}
-                        </Select>
-                        <button
-                          type="button"
-                          className={styles.addLocationButton}
-                          onClick={handleAddSecondaryLocation}
-                          disabled={!newLocationCityId || addingLocation}
-                        >
-                          {addingLocation ? "..." : "Add"}
-                        </button>
-                      </div>
-                    </div>
+            {/* Styles */}
+            <div className={styles.subsection}>
+              <h3 className={styles.subsectionTitle}>Styles</h3>
 
-                    {/* Styles */}
-                    <div className={styles.secondaryLocations}>
-                      <h3 className={styles.secondaryLocationsTitle}>
-                        Styles
-                      </h3>
+              {styleError && <FormAlert tone="error">{styleError}</FormAlert>}
 
-                      {styleError && (
-                        <Message type="error" text={styleError} />
-                      )}
+              {artistStyles.map(row => (
+                <div key={row.style_id} className={styles.itemRow}>
+                  <span className={styles.itemText}>
+                    {row.name}
+                    {row.is_primary ? " (primary)" : ""}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="tertiary"
+                    size="small"
+                    style={DANGER_ICON}
+                    onClick={() => handleDeleteStyle(row.style_id)}
+                    loading={deletingStyleId === row.style_id}
+                    aria-label="Remove style"
+                    title="Remove style"
+                  >
+                    ×
+                  </Button>
+                </div>
+              ))}
 
-                      {artistStyles.map(row => (
-                        <div
-                          key={row.style_id}
-                          className={styles.locationRow}
-                        >
-                          <span className={styles.locationText}>
-                            {row.name}
-                            {row.is_primary ? " (primary)" : ""}
-                          </span>
-                          <button
-                            type="button"
-                            className={styles.locationDeleteButton}
-                            onClick={() => handleDeleteStyle(row.style_id)}
-                            disabled={deletingStyleId === row.style_id}
-                            title="Remove style"
-                          >
-                            {deletingStyleId === row.style_id ? "..." : "×"}
-                          </button>
-                        </div>
-                      ))}
+              {artistStyles.length === 0 && (
+                <div className={styles.itemEmpty}>No styles yet</div>
+              )}
 
-                      {artistStyles.length === 0 && (
-                        <div className={styles.locationEmpty}>
-                          No styles yet
-                        </div>
-                      )}
+              <div className={styles.addRow}>
+                <Select
+                  size="small"
+                  aria-label="Style"
+                  value={newStyleId}
+                  onChange={setNewStyleId}
+                  placeholder="Style..."
+                  options={styleOptions
+                    .filter(
+                      style =>
+                        !artistStyles.some(row => row.style_id === style.id)
+                    )
+                    .map(style => ({
+                      value: String(style.id),
+                      label: style.name,
+                    }))}
+                />
+                <Button
+                  type="button"
+                  variant="accent"
+                  size="small"
+                  onClick={handleAddStyle}
+                  disabled={!newStyleId}
+                  loading={addingStyle}
+                >
+                  Add
+                </Button>
+              </div>
+            </div>
+          </>
+        ) : editingShopId && shopFormData ? (
+          <form className={styles.form} noValidate>
+            <FormGroup>
+              <Label htmlFor="shop_name" required>
+                Shop Name
+              </Label>
+              <Input
+                size="small"
+                type="text"
+                id="shop_name"
+                value={shopFormData.shop_name}
+                onChange={e =>
+                  handleShopFormChange("shop_name", e.target.value)
+                }
+              />
+            </FormGroup>
 
-                      <div className={styles.addLocationRow}>
-                        <Select
-                          value={newStyleId}
-                          onChange={e => setNewStyleId(e.target.value)}
-                        >
-                          <option value="">Style...</option>
-                          {styleOptions
-                            .filter(
-                              style =>
-                                !artistStyles.some(
-                                  row => row.style_id === style.id
-                                )
-                            )
-                            .map(style => (
-                              <option key={style.id} value={style.id}>
-                                {style.name}
-                              </option>
-                            ))}
-                        </Select>
-                        <button
-                          type="button"
-                          className={styles.addLocationButton}
-                          onClick={handleAddStyle}
-                          disabled={!newStyleId || addingStyle}
-                        >
-                          {addingStyle ? "..." : "Add"}
-                        </button>
-                      </div>
-                    </div>
-                  </>
-                ) : editingShopId && shopFormData ? (
-                  <>
-                    {saveError && <Message type="error" text={saveError} />}
+            <FormGroup>
+              <Label htmlFor="shop_instagram_handle">Instagram Handle</Label>
+              <Input
+                size="small"
+                type="text"
+                id="shop_instagram_handle"
+                value={shopFormData.instagram_handle}
+                onChange={e =>
+                  handleShopFormChange("instagram_handle", e.target.value)
+                }
+                placeholder="@username or username"
+              />
+            </FormGroup>
 
-                    <form className={styles.modalForm}>
-                      <FormGroup>
-                        <Label htmlFor="shop_name" required>
-                          Shop Name
-                        </Label>
-                        <Input
-                          type="text"
-                          id="shop_name"
-                          value={shopFormData.shop_name}
-                          onChange={e =>
-                            handleShopFormChange("shop_name", e.target.value)
-                          }
-                          required
-                        />
-                      </FormGroup>
+            <AddressGeocodeField
+              id="shop_address"
+              size="small"
+              value={shopFormData.address}
+              onChange={v => handleShopFormChange("address", v)}
+              latitude={shopFormData.latitude}
+              longitude={shopFormData.longitude}
+              onCoordsChange={(lat, lng) =>
+                setShopFormData(prev =>
+                  prev ? { ...prev, latitude: lat, longitude: lng } : prev
+                )
+              }
+              cityName={shopCity?.city_name ?? null}
+              stateName={shopCity?.state_name ?? null}
+              countryName={shopCity?.country_name ?? null}
+            />
 
-                      <FormGroup>
-                        <Label htmlFor="shop_instagram_handle">
-                          Instagram Handle
-                        </Label>
-                        <Input
-                          type="text"
-                          id="shop_instagram_handle"
-                          value={shopFormData.instagram_handle}
-                          onChange={e =>
-                            handleShopFormChange(
-                              "instagram_handle",
-                              e.target.value
-                            )
-                          }
-                          placeholder="@username or username"
-                        />
-                      </FormGroup>
+            <FormGroup>
+              <Label htmlFor="shop_contact">Contact</Label>
+              <Input
+                size="small"
+                type="text"
+                id="shop_contact"
+                value={shopFormData.contact}
+                onChange={e => handleShopFormChange("contact", e.target.value)}
+                placeholder="Email or other contact"
+              />
+            </FormGroup>
 
-                      <AddressGeocodeField
-                        id="shop_address"
-                        value={shopFormData.address}
-                        onChange={v => handleShopFormChange("address", v)}
-                        latitude={shopFormData.latitude}
-                        longitude={shopFormData.longitude}
-                        onCoordsChange={(lat, lng) =>
-                          setShopFormData(prev =>
-                            prev
-                              ? { ...prev, latitude: lat, longitude: lng }
-                              : prev
-                          )
-                        }
-                        cityName={shopCity?.city_name ?? null}
-                        stateName={shopCity?.state_name ?? null}
-                        countryName={shopCity?.country_name ?? null}
-                      />
+            <FormGroup>
+              <Label htmlFor="shop_phone_number">Phone Number</Label>
+              <Input
+                size="small"
+                type="tel"
+                id="shop_phone_number"
+                value={shopFormData.phone_number}
+                onChange={e =>
+                  handleShopFormChange("phone_number", e.target.value)
+                }
+                placeholder="Phone number"
+              />
+            </FormGroup>
 
-                      <FormGroup>
-                        <Label htmlFor="shop_contact">Contact</Label>
-                        <Input
-                          type="text"
-                          id="shop_contact"
-                          value={shopFormData.contact}
-                          onChange={e =>
-                            handleShopFormChange("contact", e.target.value)
-                          }
-                          placeholder="Email or other contact"
-                        />
-                      </FormGroup>
+            <FormGroup>
+              <Label htmlFor="shop_website_url">Website URL</Label>
+              <Input
+                size="small"
+                type="url"
+                id="shop_website_url"
+                value={shopFormData.website_url}
+                onChange={e =>
+                  handleShopFormChange("website_url", e.target.value)
+                }
+                placeholder="https://example.com"
+              />
+            </FormGroup>
 
-                      <FormGroup>
-                        <Label htmlFor="shop_phone_number">Phone Number</Label>
-                        <Input
-                          type="tel"
-                          id="shop_phone_number"
-                          value={shopFormData.phone_number}
-                          onChange={e =>
-                            handleShopFormChange("phone_number", e.target.value)
-                          }
-                          placeholder="Phone number"
-                        />
-                      </FormGroup>
-
-                      <FormGroup>
-                        <Label htmlFor="shop_website_url">Website URL</Label>
-                        <Input
-                          type="url"
-                          id="shop_website_url"
-                          value={shopFormData.website_url}
-                          onChange={e =>
-                            handleShopFormChange("website_url", e.target.value)
-                          }
-                          placeholder="https://example.com"
-                        />
-                      </FormGroup>
-
-                      <FormGroup>
-                        <Label htmlFor="shop_city_id" required>
-                          City
-                        </Label>
-                        <Select
-                          id="shop_city_id"
-                          value={shopFormData.city_id}
-                          onChange={e =>
-                            handleShopFormChange("city_id", e.target.value)
-                          }
-                          required
-                        >
-                          <option value="">Select a city</option>
-                          {cities.map(city => (
-                            <option key={city.id} value={city.id}>
-                              {getCityDisplayName(city)}
-                            </option>
-                          ))}
-                        </Select>
-                      </FormGroup>
-                    </form>
-                  </>
-                ) : null}
-      </div>
+            <FormGroup>
+              <Label htmlFor="shop_city_id" required>
+                City
+              </Label>
+              <Select
+                size="small"
+                id="shop_city_id"
+                value={shopFormData.city_id}
+                onChange={value => handleShopFormChange("city_id", value)}
+                placeholder="Select a city"
+                options={cityOptions}
+              />
+            </FormGroup>
+          </form>
+        ) : null}
+      </>
     );
   };
 
@@ -1211,78 +1174,86 @@ export default function RecordEditor({
     }
     if (panelMode === "view") {
       return (
-        <button
+        <Button
           type="button"
-          className={styles.saveButton}
+          variant="accent"
+          size="small"
           onClick={() => setPanelMode("edit")}
         >
           Edit
-        </button>
+        </Button>
       );
     }
     return (
-      <div className={styles.panelFooterInner}>
-                <div className={styles.modalFooterLeft}>
-                  {!confirmingDelete ? (
-                    <button
-                      type="button"
-                      className={styles.deleteButton}
-                      onClick={() => setConfirmingDelete(true)}
-                      disabled={saving || deleting}
-                    >
-                      Delete
-                    </button>
-                  ) : (
-                    <div className={styles.confirmDelete}>
-                      <span className={styles.confirmText}>
-                        {deleteImpact} Delete permanently?
-                      </span>
-                      <button
-                        type="button"
-                        className={styles.confirmDeleteYes}
-                        onClick={handleDelete}
-                        disabled={deleting}
-                      >
-                        {deleting ? "Deleting…" : "Yes, delete"}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.confirmDeleteNo}
-                        onClick={() => setConfirmingDelete(false)}
-                        disabled={deleting}
-                      >
-                        Keep
-                      </button>
-                    </div>
-                  )}
-                </div>
-                <div className={styles.modalFooterRight}>
-                  <button
-                    className={styles.cancelButton}
-                    onClick={handleCloseModal}
-                    disabled={saving || deleting}
-                  >
-                    Cancel
-                  </button>
-                  {hasChanges && (
-                    <button
-                      className={styles.saveButton}
-                      onClick={handleSave}
-                      disabled={
-                        saving ||
-                        (editingArtistId && !formData?.name) ||
-                        (editingShopId &&
-                          (!shopFormData?.shop_name ||
-                            !shopFormData?.city_id)) ||
-                        (editingCityId && !cityFormData?.city_name?.trim()) ||
-                        (editingCountryId &&
-                          !countryFormData?.country_name?.trim())
-                      }
-                    >
-                      {saving ? "Saving..." : "Save"}
-                    </button>
-                  )}
-                </div>
+      <div className={styles.footer}>
+        {!confirmingDelete ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="small"
+            style={DANGER_OUTLINE}
+            onClick={() => setConfirmingDelete(true)}
+            disabled={saving || deleting}
+          >
+            Delete
+          </Button>
+        ) : (
+          <div className={styles.confirmDelete}>
+            <span className={styles.confirmText}>
+              {deleteImpact} Delete permanently?
+            </span>
+            <Button
+              type="button"
+              variant="accent"
+              size="small"
+              style={DANGER_FILL}
+              onClick={handleDelete}
+              loading={deleting}
+            >
+              Yes, delete
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="small"
+              onClick={() => setConfirmingDelete(false)}
+              disabled={deleting}
+            >
+              Keep
+            </Button>
+          </div>
+        )}
+        <div className={styles.footerEnd}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="small"
+            onClick={handleCloseModal}
+            disabled={saving || deleting}
+          >
+            Cancel
+          </Button>
+          {hasChanges && (
+            <Button
+              type="button"
+              variant="accent"
+              size="small"
+              onClick={handleSave}
+              loading={saving}
+              disabled={
+                !!(editingArtistId && !formData?.name) ||
+                !!(
+                  editingShopId &&
+                  (!shopFormData?.shop_name || !shopFormData?.city_id)
+                ) ||
+                !!(editingCityId && !cityFormData?.city_name?.trim()) ||
+                !!(editingCountryId && !countryFormData?.country_name?.trim())
+              }
+            >
+              Save
+            </Button>
+          )}
+        </div>
       </div>
     );
   };
