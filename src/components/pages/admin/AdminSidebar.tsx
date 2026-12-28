@@ -1,8 +1,8 @@
-import { NavLink, Link } from "react-router-dom";
+import { Link, matchPath, useLocation } from "react-router-dom";
+import { Pill, Sidebar, SidebarGroup, SidebarItem, Tooltip } from "manhart-ui";
 import SideNav from "../../common/SideNav/SideNav";
 import { useAdminDataContext } from "./AdminDataProvider";
 import styles from "./AdminSidebar.module.css";
-import navStyles from "../../common/SideNav/SideNav.module.css";
 import { useAdminUi } from "./AdminUiContext";
 import AdminAddMenu from "./AdminAddMenu";
 import { flags } from "../../../lib/flags";
@@ -136,6 +136,9 @@ function buildEntries(badges: {
   ];
 }
 
+// The active item reads in trad red rather than the kit's ink.
+const ACTIVE_STYLE = { "--text-primary": "var(--accent)" } as const;
+
 function NavItems({
   entries,
   showLabels,
@@ -145,35 +148,49 @@ function NavItems({
   showLabels: boolean;
   onNavigate?: () => void;
 }) {
+  const { pathname } = useLocation();
+
   return (
-    <ul className={navStyles.navList}>
-      {entries.map(entry => (
-        <li key={entry.to}>
-          <NavLink
+    <SidebarGroup className={styles.group}>
+      {entries.map(entry => {
+        const active = matchPath({ path: entry.to, end: true }, pathname);
+        const item = (
+          <SidebarItem
+            key={entry.to}
+            as={Link}
             to={entry.to}
-            end
+            active={!!active}
+            icon={entry.icon}
             onClick={onNavigate}
-            title={showLabels ? undefined : entry.label}
-            className={({ isActive }) =>
-              `${navStyles.navItem} ${showLabels ? "" : styles.railItem} ${
-                isActive ? styles.navItemActive : ""
-              }`
-            }
+            aria-label={showLabels ? undefined : entry.label}
+            className={`${styles.item} ${showLabels ? "" : styles.railItem}`}
+            style={active ? ACTIVE_STYLE : undefined}
           >
-            <span className={navStyles.navIcon}>{entry.icon}</span>
-            {showLabels && (
-              <span className={styles.navLabel}>{entry.label}</span>
-            )}
-            {showLabels && entry.badge ? (
-              <span className={styles.badge}>{entry.badge}</span>
-            ) : null}
-            {!showLabels && entry.badge ? (
+            {showLabels ? (
+              <>
+                <span className={styles.navLabel}>{entry.label}</span>
+                {entry.badge ? (
+                  <span className={styles.badge}>
+                    <Pill tone="error" interactive={false}>
+                      {String(entry.badge)}
+                    </Pill>
+                  </span>
+                ) : null}
+              </>
+            ) : entry.badge ? (
               <span className={styles.railDot} />
             ) : null}
-          </NavLink>
-        </li>
-      ))}
-    </ul>
+          </SidebarItem>
+        );
+        return showLabels ? (
+          item
+        ) : (
+          <Tooltip key={entry.to} content={entry.label} placement="right">
+            {item}
+          </Tooltip>
+        );
+      })}
+    </SidebarGroup>
   );
 }
 
@@ -197,61 +214,64 @@ export default function AdminSidebar({
 
   // Desktop: in-flow push panel — expanded (labels) or collapsed icon rail.
   return (
-    <aside
+    <Sidebar
+      navLabel="Admin"
       className={`${styles.aside} ${open ? styles.expanded : styles.rail}`}
+      header={
+        <div className={styles.sideHeader}>
+          {open && (
+            <Link
+              to="/admin/analytics"
+              className={styles.logoLink}
+              aria-label="Trad Directory admin"
+            >
+              <img
+                src="/TRAD-NEW-SMALL.svg"
+                alt="Trad Directory"
+                className={styles.logoImg}
+              />
+            </Link>
+          )}
+          <button
+            type="button"
+            className={styles.collapseBtn}
+            onClick={toggleSidebar}
+            aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
+            title={open ? "Collapse" : "Expand"}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {open ? (
+                <>
+                  <polyline points="14 6 8 12 14 18" />
+                  <line x1="8" y1="12" x2="20" y2="12" />
+                </>
+              ) : (
+                <>
+                  <line x1="4" y1="7" x2="20" y2="7" />
+                  <line x1="4" y1="12" x2="20" y2="12" />
+                  <line x1="4" y1="17" x2="20" y2="17" />
+                </>
+              )}
+            </svg>
+          </button>
+        </div>
+      }
+      footer={
+        <div className={styles.sideFooter}>
+          <AdminAddMenu collapsed={!open} />
+        </div>
+      }
     >
-      <div className={styles.sideHeader}>
-        {open && (
-          <Link
-            to="/admin/analytics"
-            className={styles.logoLink}
-            aria-label="Trad Directory admin"
-          >
-            <img
-              src="/TRAD-NEW-SMALL.svg"
-              alt="Trad Directory"
-              className={styles.logoImg}
-            />
-          </Link>
-        )}
-        <button
-          type="button"
-          className={styles.collapseBtn}
-          onClick={toggleSidebar}
-          aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
-          title={open ? "Collapse" : "Expand"}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {open ? (
-              <>
-                <polyline points="14 6 8 12 14 18" />
-                <line x1="8" y1="12" x2="20" y2="12" />
-              </>
-            ) : (
-              <>
-                <line x1="4" y1="7" x2="20" y2="7" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <line x1="4" y1="17" x2="20" y2="17" />
-              </>
-            )}
-          </svg>
-        </button>
-      </div>
-      <div className={styles.navScroll}>
-        <NavItems entries={entries} showLabels={open} />
-      </div>
-      <div className={styles.sideFooter}>
-        <AdminAddMenu collapsed={!open} />
-      </div>
-    </aside>
+      <NavItems entries={entries} showLabels={open} />
+    </Sidebar>
   );
 }

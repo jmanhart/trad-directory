@@ -1,14 +1,14 @@
-/* Desktop in-flow push panel. Pinned full-height inside the bounded shell;
-   pushes the content via the flex row in AdminLayout. */
+/* Desktop in-flow push panel on the kit Sidebar. Pinned full-height inside the
+   bounded shell; pushes the content via the flex row in AdminLayout.
+   The kit shell pads its header / nav / footer with --space-4 / --space-5;
+   zeroing those here lets the header, group and footer below set the admin
+   rhythm (a 56px header that lines up with the page toolbars). */
 .aside {
+  --space-4: 0;
+  --space-5: 0;
   flex-shrink: 0;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: visible;
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
-  transition: width 0.2s ease;
+  transition: width var(--duration-fast) var(--ease-standard);
 }
 
 .expanded {
@@ -19,63 +19,16 @@
   width: 64px;
 }
 
-.navLabel {
-  flex: 1;
-  white-space: nowrap;
-}
-
-.railItem {
-  justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
-  position: relative;
-}
-
-.railDot {
-  position: absolute;
-  top: 10px;
-  right: 14px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-primary, #e5484d);
-}
-
-.navItemActive {
-  background: var(--list-item-hover-bg);
-  color: var(--color-text-primary);
-  font-weight: 600;
-}
-
-.navItemActive :global(svg) {
-  color: var(--color-text-primary);
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background: var(--color-primary, #e5484d);
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
 .sideHeader {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-2);
   box-sizing: border-box;
-  height: 56px;
-  padding: 0 0.75rem;
-  border-bottom: 1px solid var(--color-border);
-  flex-shrink: 0;
+  /* The kit header draws its 1px rule below this, for 56px in total. */
+  height: calc(56px - var(--border-width));
+  padding: 0 var(--space-3);
 }
 
 .rail .sideHeader {
@@ -103,39 +56,77 @@
   width: 36px;
   height: 36px;
   flex-shrink: 0;
+  padding: 0;
   border: none;
-  background: none;
-  color: var(--color-text-secondary);
-  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .collapseBtn:hover {
-  background: var(--color-surface-muted);
-  color: var(--color-text-primary);
+  background: var(--surface100);
+  color: var(--text-primary);
 }
 
-.collapseBtn svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
+/* globals.css rings every focused button; ring keyboard focus only. */
+.collapseBtn:focus {
+  outline: none;
 }
 
-.navScroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 0.5rem 0;
+.collapseBtn:focus-visible {
+  outline: var(--focus-width) solid var(--link);
+  outline-offset: var(--focus-offset);
+}
+
+.group {
+  padding: var(--space-2);
+}
+
+/* Roomier rows than the kit default: 12px padding and icon gap. */
+.item {
+  --space-1: var(--space-3);
+  --space-2: var(--space-3);
+  position: relative;
+}
+
+/* Icon-only rail row: no horizontal padding or gap, icon centred. */
+.railItem {
+  --space-2: 0;
+  justify-content: center;
+}
+
+.navLabel {
+  white-space: nowrap;
+}
+
+.badge {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  transform: translateY(-50%);
+  display: flex;
+}
+
+/* Literal offsets: the row's --space-* are overridden above. */
+.railDot {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
 }
 
 .sideFooter {
-  padding: 0.75rem;
-  border-top: 1px solid var(--color-border);
-  flex-shrink: 0;
+  display: grid;
+  padding: var(--space-3);
 }
 
 .rail .sideFooter {
-  padding: 0.75rem 0.5rem;
+  padding: var(--space-3) var(--space-1);
 }
