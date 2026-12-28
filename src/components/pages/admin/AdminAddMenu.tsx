@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { Button, Popover, SidebarItem } from "manhart-ui";
 import styles from "./AdminAddMenu.module.css";
 
 const ITEMS: { label: string; path: string }[] = [
@@ -9,68 +9,65 @@ const ITEMS: { label: string; path: string }[] = [
   { label: "Tattoo Shop", path: "/admin/add-shop" },
 ];
 
+const plusIcon = (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 14 14"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <line x1="7" y1="2" x2="7" y2="12" />
+    <line x1="2" y1="7" x2="12" y2="7" />
+  </svg>
+);
+
 interface AdminAddMenuProps {
   /** Icon-only button for the collapsed sidebar rail. */
   collapsed?: boolean;
-  /** Where the menu opens relative to the button. */
-  direction?: "up" | "down";
 }
 
-export default function AdminAddMenu({
-  collapsed = false,
-  direction = "up",
-}: AdminAddMenuProps) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!open) return;
-    const onDocClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
-  }, [open]);
-
-  const go = (path: string) => {
-    navigate(path);
-    setOpen(false);
-  };
-
+/**
+ * "+ Add Item" menu at the foot of the admin sidebar. A Popover, not a
+ * Dropdown: it opens upward from the bottom of the viewport (portalled, so
+ * the shell's overflow can't clip it) and its trigger is a real accent Button.
+ */
+export default function AdminAddMenu({ collapsed = false }: AdminAddMenuProps) {
   return (
-    <div className={styles.wrap} ref={ref}>
-      <button
-        type="button"
-        className={`${styles.addButton} ${collapsed ? styles.collapsed : ""}`}
-        onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-        aria-haspopup="true"
-        title="Add item"
-      >
-        <span className={styles.plus}>+</span>
-        {!collapsed && <span>Add Item</span>}
-      </button>
-      {open && (
-        <div
-          className={`${styles.menu} ${
-            direction === "down" ? styles.menuDown : styles.menuUp
-          }`}
-        >
+    <Popover
+      aria-label="Add item"
+      placement="top"
+      width={190}
+      className={styles.menu}
+      content={({ close }) => (
+        <div className={styles.items}>
           {ITEMS.map(item => (
-            <button
+            <SidebarItem
               key={item.path}
-              type="button"
-              className={styles.menuItem}
-              onClick={() => go(item.path)}
+              as={Link}
+              to={item.path}
+              onClick={close}
+              className={styles.item}
             >
               {item.label}
-            </button>
+            </SidebarItem>
           ))}
         </div>
       )}
-    </div>
+    >
+      <Button
+        type="button"
+        variant="accent"
+        size="small"
+        iconLeft={plusIcon}
+        aria-label={collapsed ? "Add item" : undefined}
+        title="Add item"
+      >
+        {collapsed ? null : "Add Item"}
+      </Button>
+    </Popover>
   );
 }

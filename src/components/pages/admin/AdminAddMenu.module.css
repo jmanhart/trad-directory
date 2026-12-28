@@ -1,69 +1,16 @@
-.wrap {
-  position: relative;
-}
-
-.addButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: var(--border-radius);
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-  transition: background-color 0.15s ease;
-}
-
-.addButton:hover {
-  background: var(--color-primary-hover);
-}
-
-.addButton.collapsed {
-  padding: 0.6rem 0;
-}
-
-.plus {
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
+/* Menu-tight panel: the kit Popover body pads with --space-4. */
 .menu {
-  position: absolute;
-  left: 0;
-  min-width: 170px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-  overflow: hidden;
-  z-index: 30;
+  --space-4: var(--space-1);
 }
 
-.menuUp {
-  bottom: calc(100% + 6px);
+.items {
+  display: flex;
+  flex-direction: column;
 }
 
-.menuDown {
-  top: calc(100% + 6px);
-}
-
-.menuItem {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 0.6rem 0.85rem;
-  background: none;
-  border: none;
-  color: var(--color-text-primary);
-  cursor: pointer;
-  font-size: 0.875rem;
-}
-
-.menuItem:hover {
-  background: var(--color-surface-muted);
+/* Menu rows: 8px × 12px, like the kit Dropdown's items. Literal --space-2
+   value: var(--space-2) here would read this element's own override. */
+.item {
+  --space-1: 0.5rem;
+  --space-2: var(--space-3);
 }
