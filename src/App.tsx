@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useState } from "react";
 import { Toaster } from "manhart-ui";
 import {
   BrowserRouter as Router,
@@ -108,18 +108,6 @@ function AppContent() {
   const showFooter =
     !isAdminRoute && !PAGES_WITHOUT_FOOTER.includes(location.pathname);
   const [isAddArtistModalOpen, setIsAddArtistModalOpen] = useState(false);
-
-  // Admin is built on manhart-ui; its "trad" theme lives on <html> so the
-  // kit's portals (Modal, Drawer, Toast) pick it up too. Layout effect: set
-  // before first paint so admin never flashes the kit's default theme.
-  useLayoutEffect(() => {
-    if (!isAdminRoute) return;
-    const root = document.documentElement;
-    root.dataset.theme = "trad";
-    return () => {
-      delete root.dataset.theme;
-    };
-  }, [isAdminRoute]);
 
   // Track page views on route changes
   usePageTracking();

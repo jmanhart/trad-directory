@@ -20,7 +20,7 @@ const EFFECT_LABEL: Record<FeatureAudience, string> = {
   everyone: "everyone",
 };
 
-// Card's default fill (--surface200) is the blush tint in the trad theme;
+// Card's default fill (--surface200) is the site's blush tint;
 // admin cards sit on white like the rest of the admin surfaces.
 const CARD_STYLE = { "--card-bg": "var(--surface000)" } as CSSProperties;
 
