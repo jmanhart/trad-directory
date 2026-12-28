@@ -24,13 +24,17 @@ body {
   min-height: 100vh;
 }
 
-a {
+/* Element defaults skip manhart-ui components (`mui-*` classes): their own
+   styles cover them, and these would leak padding/radius/hover borders into
+   any property a component leaves unset. :where() keeps the specificity of a
+   bare element selector, so component classes still win as before. */
+a:where(:not([class*="mui-"])) {
   font-weight: 500;
   color: var(--color-primary);
   text-decoration: inherit;
 }
 
-a:hover {
+a:where(:not([class*="mui-"])):hover {
   color: var(--color-primary-hover);
 }
 
@@ -59,7 +63,13 @@ p {
   margin: 0 auto;
 }
 
-button {
+/* manhart-ui/tokens.css caps p/li/blockquote at a 60ch reading measure in a
+   low layer; the site's layouts weren't built for it. */
+:where(p, dd, blockquote, li) {
+  max-inline-size: none;
+}
+
+button:where(:not([class*="mui-"])) {
   border-radius: 8px;
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
@@ -72,12 +82,12 @@ button {
   transition: border-color 0.25s;
 }
 
-button:hover {
+button:where(:not([class*="mui-"])):hover {
   border-color: var(--color-primary);
 }
 
-button:focus,
-button:focus-visible {
+button:where(:not([class*="mui-"])):focus,
+button:where(:not([class*="mui-"])):focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 

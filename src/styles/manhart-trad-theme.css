@@ -1,0 +1,59 @@
+/*
+  manhart-ui "trad" theme.
+
+  Maps manhart-ui's tokens onto the trad-directory palette in variables.css, so
+  kit components (Button, DataTable, Pill, Input…) render in the site's own
+  look. App.tsx sets data-theme="trad" on <html> while an /admin route is
+  mounted; the public site doesn't use manhart-ui yet. Setting it on <html>
+  (not a wrapper) also themes the kit's portals: Modal, Drawer, Toast.
+
+  Only colour, font, radius and border tokens are remapped. Spacing, motion,
+  z-index and sizing stay on the kit's defaults.
+*/
+[data-theme="trad"] {
+  /* Type: Inter everywhere, like the rest of the site. */
+  --font-sans: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-display: var(--font-sans);
+
+  /* Surfaces: white panels, the blush page tint, red-tinted steps above. */
+  --surface000: var(--color-surface);
+  --surface100: var(--color-background);
+  --surface200: var(--color-primary-soft);
+  --surface300: color-mix(in srgb, var(--red-400) 18%, white);
+  --surface400: var(--color-border);
+  --surface500: color-mix(in srgb, var(--red-400) 55%, white);
+
+  /* Text: near-black ink for content; red is reserved for headings, labels
+     and table headers (scoped where those render, not here). */
+  --text-primary: var(--color-text-secondary);
+  --text-secondary: var(--gray-700);
+  --text-tertiary: var(--color-text-tertiary);
+  --inverse: var(--black-300);
+  --divider: var(--color-border);
+  --link: var(--color-primary);
+  --link-hover: var(--color-primary-hover);
+  --card-text: var(--color-text-secondary);
+
+  /* Accent = the maroon CTA (Button variant="accent"). */
+  --accent: var(--color-primary);
+  --accent-text: #ffffff;
+
+  /* Status tones (Pill tone, Alert). */
+  --red100: var(--red-400);
+  --red200: var(--red-300);
+  --red300: var(--red-200);
+  --success: var(--color-success);
+  --warning: var(--yellow-400);
+
+  /* Shape: the site's 4px corners and hairline borders. */
+  --radius-sm: var(--border-radius);
+  --radius-md: var(--border-radius);
+  --radius-lg: 8px;
+  --border-width: 1px;
+  --border-width-thick: 1px;
+
+  --sb-track: var(--color-background);
+  --sb-thumb: var(--color-border);
+  --sb-hover: var(--color-primary);
+}
