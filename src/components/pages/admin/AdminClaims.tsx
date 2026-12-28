@@ -1,6 +1,14 @@
 import { useState, useEffect } from "react";
-import tableStyles from "./AdminAllData.module.css";
+import {
+  Button,
+  Pill,
+  SegmentedControl,
+  type DataTableColumn,
+  type PillProps,
+} from "manhart-ui";
 import styles from "./AdminClaims.module.css";
+import { AdminTable } from "./ui/AdminTable";
+import { DANGER_BUTTON, ROUND_PILL, SUCCESS_BUTTON } from "./ui/tones";
 import {
   CLAIM_FIXTURE_SETS,
   type ClaimFixtureSet,
@@ -19,13 +27,21 @@ const CLAIM_STATUS_LABEL: Record<ClaimStatus, string> = {
   rejected: "Rejected",
 };
 
+const CLAIM_STATUS_TONE: Record<ClaimStatus, PillProps["tone"]> = {
+  pending: "warning",
+  verified: "success",
+  rejected: "error",
+};
+
 const FIXTURE_SET_LABEL: Record<ClaimFixtureSet, string> = {
   mixed: "Mixed",
   allPending: "All pending",
   empty: "Empty",
 };
 
-const FIXTURE_SET_KEYS = Object.keys(CLAIM_FIXTURE_SETS) as ClaimFixtureSet[];
+const FIXTURE_SET_OPTIONS = (
+  Object.keys(CLAIM_FIXTURE_SETS) as ClaimFixtureSet[]
+).map(key => ({ value: key, label: FIXTURE_SET_LABEL[key] }));
 
 export default function AdminClaims() {
   const [fixtureSet, setFixtureSet] = useState<ClaimFixtureSet>("mixed");
@@ -37,119 +53,120 @@ export default function AdminClaims() {
     setRows(CLAIM_FIXTURE_SETS[fixtureSet]);
   }, [fixtureSet]);
 
+  const decide = (id: ClaimRequest["id"], status: ClaimStatus) =>
+    setRows(prev => prev.map(r => (r.id === id ? { ...r, status } : r)));
+
+  const columns: DataTableColumn<ClaimRequest>[] = [
+    {
+      key: "createdAt",
+      header: "Requested",
+      cell: row => (
+        <span className={styles.strong}>
+          {new Date(row.createdAt).toLocaleDateString()}
+        </span>
+      ),
+    },
+    { key: "userEmail", header: "User" },
+    {
+      key: "listingName",
+      header: "Listing",
+      cell: row => (
+        <span className={styles.listing}>
+          {row.listingName}
+          <Pill interactive={false} text={row.entityType} />
+        </span>
+      ),
+    },
+    {
+      key: "claimedHandle",
+      header: "Claimed handle",
+      mono: true,
+      cell: row => (
+        <a
+          href={`https://instagram.com/${row.claimedHandle}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.link}
+        >
+          @{row.claimedHandle}
+        </a>
+      ),
+    },
+    {
+      key: "evidence",
+      header: "Evidence",
+      cell: row => (
+        <span className={styles.evidence}>
+          <code className={styles.code}>{row.code}</code>
+          <span className={row.dmReceived ? styles.dmYes : styles.dmNo}>
+            {row.dmReceived ? "\u2713 DM received" : "Awaiting DM"}
+          </span>
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: row => (
+        <Pill
+          tone={CLAIM_STATUS_TONE[row.status]}
+          interactive={false}
+          text={CLAIM_STATUS_LABEL[row.status]}
+          style={ROUND_PILL}
+        />
+      ),
+    },
+    {
+      key: "actions",
+      header: <span className={styles.visuallyHidden}>Actions</span>,
+      width: "1%",
+      cell: row =>
+        row.status === "pending" && (
+          <span className={styles.actions}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="small"
+              style={SUCCESS_BUTTON}
+              title="Approve claim — user becomes verified owner"
+              onClick={() => decide(row.id, "verified")}
+            >
+              Approve
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="small"
+              style={DANGER_BUTTON}
+              title="Reject claim"
+              onClick={() => decide(row.id, "rejected")}
+            >
+              Reject
+            </Button>
+          </span>
+        ),
+    },
+  ];
+
   return (
-    <div className={tableStyles.tableWrapper}>
+    <>
       <div className={styles.mockToolbar}>
         <span className={styles.mockLabel}>Mock data</span>
-        {FIXTURE_SET_KEYS.map(key => (
-          <button
-            key={key}
-            type="button"
-            className={`${styles.mockButton} ${
-              fixtureSet === key ? styles.mockButtonActive : ""
-            }`}
-            onClick={() => setFixtureSet(key)}
-          >
-            {FIXTURE_SET_LABEL[key]}
-          </button>
-        ))}
+        <SegmentedControl<ClaimFixtureSet>
+          size="small"
+          aria-label="Mock data set"
+          options={FIXTURE_SET_OPTIONS}
+          value={fixtureSet}
+          onChange={setFixtureSet}
+        />
       </div>
-
-      {rows.length === 0 ? (
-        <div className={tableStyles.emptyCell}>No claim requests yet.</div>
-      ) : (
-        <table className={tableStyles.table}>
-          <thead>
-            <tr>
-              <th className={tableStyles.nameCell}>Requested</th>
-              <th>User</th>
-              <th>Listing</th>
-              <th>Claimed handle</th>
-              <th>Evidence</th>
-              <th>Status</th>
-              <th
-                className={tableStyles.actionHeader}
-                aria-label="Actions"
-              ></th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(row => (
-              <tr key={row.id}>
-                <td className={tableStyles.nameCell}>
-                  {new Date(row.createdAt).toLocaleDateString()}
-                </td>
-                <td>{row.userEmail}</td>
-                <td>
-                  {row.listingName}
-                  <span className={styles.entityTag}>{row.entityType}</span>
-                </td>
-                <td>
-                  <a
-                    href={`https://instagram.com/${row.claimedHandle}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={tableStyles.link}
-                  >
-                    @{row.claimedHandle}
-                  </a>
-                </td>
-                <td>
-                  <span className={styles.evidence}>
-                    <code className={styles.code}>{row.code}</code>
-                    <span
-                      className={row.dmReceived ? styles.dmYes : styles.dmNo}
-                    >
-                      {row.dmReceived ? "\u2713 DM received" : "Awaiting DM"}
-                    </span>
-                  </span>
-                </td>
-                <td>
-                  <span
-                    className={`${tableStyles.statusBadge} ${styles[row.status]}`}
-                  >
-                    {CLAIM_STATUS_LABEL[row.status]}
-                  </span>
-                </td>
-                <td className={tableStyles.actionCell}>
-                  {row.status === "pending" && (
-                    <div className={tableStyles.submissionActions}>
-                      <button
-                        type="button"
-                        className={tableStyles.addedSubmissionButton}
-                        title="Approve claim — user becomes verified owner"
-                        onClick={() =>
-                          setRows(prev =>
-                            prev.map(r =>
-                              r.id === row.id ? { ...r, status: "verified" } : r
-                            )
-                          )
-                        }
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        className={tableStyles.deleteSubmissionButton}
-                        title="Reject claim"
-                        onClick={() =>
-                          setRows(prev =>
-                            prev.map(r =>
-                              r.id === row.id ? { ...r, status: "rejected" } : r
-                            )
-                          )
-                        }
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
+      <AdminTable
+        aria-label="Claim requests"
+        columns={columns}
+        rows={rows}
+        rowKey="id"
+        empty={<span className={styles.empty}>No claim requests yet.</span>}
+      />
+    </>
   );
 }
