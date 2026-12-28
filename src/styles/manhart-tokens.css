@@ -1,16 +1,14 @@
 /*
-  manhart-ui "trad" theme.
+  manhart-ui tokens → trad-directory colors.
 
-  Maps manhart-ui's tokens onto the trad-directory palette in variables.css, so
-  kit components (Button, DataTable, Pill, Input…) render in the site's own
-  look. App.tsx sets data-theme="trad" on <html> while an /admin route is
-  mounted; the public site doesn't use manhart-ui yet. Setting it on <html>
-  (not a wrapper) also themes the kit's portals: Modal, Drawer, Toast.
+  No themes: kit components (Button, DataTable, Pill, Input…) always render in
+  the site's own palette from variables.css. Set on :root, so the kit's portals
+  (Modal, Drawer, Toast) match too. Loaded after manhart-ui/tokens.css.
 
-  Only colour, font, radius and border tokens are remapped. Spacing, motion,
-  z-index and sizing stay on the kit's defaults.
+  Only colour, font and radius tokens are remapped. Borders keep the site's
+  --border-width; spacing, motion, z-index and sizing stay on kit defaults.
 */
-[data-theme="trad"] {
+:root {
   /* Type: Inter everywhere, like the rest of the site. */
   --font-sans: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   --font-heading: var(--font-sans);
@@ -50,8 +48,7 @@
   --radius-sm: var(--border-radius);
   --radius-md: var(--border-radius);
   --radius-lg: 8px;
-  --border-width: 1px;
-  --border-width-thick: 1px;
+  --border-width-thick: var(--border-width);
 
   --sb-track: var(--color-background);
   --sb-thumb: var(--color-border);

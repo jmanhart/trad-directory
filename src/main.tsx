@@ -14,7 +14,7 @@ import "manhart-ui/tokens.css";
 import "manhart-ui/components.css";
 import "./styles/variables.css";
 import "./styles/globals.css";
-import "./styles/manhart-trad-theme.css";
+import "./styles/manhart-tokens.css";
 
 // Honor ?notrack=1|0 and persist the opt-out before any telemetry starts.
 initTelemetryOptOut();
