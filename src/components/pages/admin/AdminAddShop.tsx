@@ -1,6 +1,7 @@
+import { Button, FormGroup, Input, Select } from "manhart-ui";
 import { addShop } from "../../../services/adminApi";
 import AdminFormLayout from "./AdminFormLayout";
-import { FormGroup, Label, Input, Select, SubmitButton, Message } from "./AdminFormComponents";
+import { FormAlert, Label } from "./AdminFormComponents";
 import { useAdminData } from "./useAdminData";
 import { useAdminForm } from "./useAdminForm";
 import { getCityDisplayName } from "./adminUtils";
@@ -20,7 +21,12 @@ interface ShopFormData {
 }
 
 export default function AdminAddShop() {
-  const { cities, loading: loadingData, error: dataError, refetch } = useAdminData({
+  const {
+    cities,
+    loading: loadingData,
+    error: dataError,
+    refetch,
+  } = useAdminData({
     loadCities: true,
   });
 
@@ -31,7 +37,7 @@ export default function AdminAddShop() {
     message,
     handleChange,
     handleSubmit,
-  } = useAdminForm<ShopFormData, any>({
+  } = useAdminForm<ShopFormData, Parameters<typeof addShop>[0]>({
     initialData: {
       shop_name: "",
       instagram_handle: "",
@@ -43,10 +49,10 @@ export default function AdminAddShop() {
       longitude: null,
       city_id: "",
     },
-    onSubmit: async (data) => {
+    onSubmit: async data => {
       return await addShop(data);
     },
-    transformData: (formData) => ({
+    transformData: formData => ({
       shop_name: formData.shop_name,
       instagram_handle: formData.instagram_handle || undefined,
       address: formData.address || undefined,
@@ -57,7 +63,7 @@ export default function AdminAddShop() {
       longitude: formData.longitude,
       city_id: parseInt(formData.city_id),
     }),
-    validateData: (formData) => {
+    validateData: formData => {
       if (!formData.shop_name || !formData.city_id) {
         return "Please fill in all required fields";
       }
@@ -79,17 +85,22 @@ export default function AdminAddShop() {
 
   return (
     <AdminFormLayout title="Add Shop" loading={loadingData}>
-      <form onSubmit={handleSubmit} className={styles.form}>
-        {displayMessage && <Message type={displayMessage.type} text={displayMessage.text} />}
+      <form onSubmit={handleSubmit} className={styles.form} noValidate>
+        {displayMessage && (
+          <FormAlert tone={displayMessage.type}>
+            {displayMessage.text}
+          </FormAlert>
+        )}
         <FormGroup>
-          <Label htmlFor="shop_name" required>Shop Name</Label>
+          <Label htmlFor="shop_name" required>
+            Shop Name
+          </Label>
           <Input
             type="text"
             id="shop_name"
             name="shop_name"
             value={formData.shop_name}
             onChange={handleChange}
-            required
             placeholder="Shop name"
           />
         </FormGroup>
@@ -157,28 +168,26 @@ export default function AdminAddShop() {
         </FormGroup>
 
         <FormGroup>
-          <Label htmlFor="city_id" required>City</Label>
+          <Label htmlFor="city_id" required>
+            City
+          </Label>
           <Select
             id="city_id"
             name="city_id"
             value={formData.city_id}
-            onChange={handleChange}
-            required
-          >
-            <option value="">Select a city</option>
-            {cities.map((city) => (
-              <option key={city.id} value={city.id}>
-                {getCityDisplayName(city)}
-              </option>
-            ))}
-          </Select>
+            onChange={city_id => setFormData(prev => ({ ...prev, city_id }))}
+            placeholder="Select a city"
+            options={cities.map(city => ({
+              value: String(city.id),
+              label: getCityDisplayName(city),
+            }))}
+          />
         </FormGroup>
 
-        <SubmitButton loading={loading} loadingText="Adding...">
+        <Button variant="accent" type="submit" loading={loading}>
           Add Shop
-        </SubmitButton>
+        </Button>
       </form>
     </AdminFormLayout>
   );
 }
-

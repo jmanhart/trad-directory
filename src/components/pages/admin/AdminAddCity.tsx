@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import { Button, FormGroup, Input, Select } from "manhart-ui";
 import { addCity, fetchCountries } from "../../../services/adminApi";
 import AdminFormLayout from "./AdminFormLayout";
-import { FormGroup, Label, Input, Select, SubmitButton, Message } from "./AdminFormComponents";
+import { FormAlert, Label } from "./AdminFormComponents";
 import { useAdminData } from "./useAdminData";
 import { useAdminForm } from "./useAdminForm";
 import { useDebounce } from "./useDebounce";
@@ -16,18 +17,26 @@ interface CityFormData {
 }
 
 export default function AdminAddCity() {
-  const { states, cities, loading: loadingData, error: dataError, refetch } = useAdminData({
+  const {
+    states,
+    cities,
+    loading: loadingData,
+    error: dataError,
+    refetch,
+  } = useAdminData({
     loadStates: true,
     loadCities: true,
   });
 
-  const [countries, setCountries] = useState<{ id: number; country_name: string }[]>([]);
+  const [countries, setCountries] = useState<
+    { id: number; country_name: string }[]
+  >([]);
   const [loadingCountries, setLoadingCountries] = useState(true);
   const [citySearch, setCitySearch] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const cityInputRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
-  
+
   // Debounce search input for better performance
   const debouncedCitySearch = useDebounce(citySearch, 300);
 
@@ -53,23 +62,21 @@ export default function AdminAddCity() {
     message,
     handleChange: baseHandleChange,
     handleSubmit: baseHandleSubmit,
-  } = useAdminForm<CityFormData, any>({
+  } = useAdminForm<CityFormData, Parameters<typeof addCity>[0]>({
     initialData: {
       city_name: "",
       country_id: "",
       state_id: "",
     },
-    onSubmit: async (data) => {
+    onSubmit: async data => {
       return await addCity(data);
     },
     transformData: formData => ({
       city_name: formData.city_name,
       state_id: formData.state_id ? parseInt(formData.state_id) : null,
-      country_id: formData.country_id
-        ? parseInt(formData.country_id)
-        : null,
+      country_id: formData.country_id ? parseInt(formData.country_id) : null,
     }),
-    validateData: (formData) => {
+    validateData: formData => {
       if (!formData.city_name) {
         return "Please enter a city name";
       }
@@ -85,16 +92,11 @@ export default function AdminAddCity() {
     autoDismissSuccess: true,
   });
 
-  // Override handleChange to also update search
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
+  // Also drive the duplicate-hint search from the city name
+  const handleCityNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     baseHandleChange(e);
-    // Update search when city name changes
-    if (e.target.name === "city_name") {
-      setCitySearch(e.target.value);
-      setShowSuggestions(e.target.value.length >= 2);
-    }
+    setCitySearch(e.target.value);
+    setShowSuggestions(e.target.value.length >= 2);
   };
 
   const handleSuggestionClick = (city: City) => {
@@ -123,7 +125,7 @@ export default function AdminAddCity() {
         setFormData(prev => ({ ...prev, state_id: "" }));
       }
     }
-  }, [formData.country_id, filteredStates]);
+  }, [formData.country_id, formData.state_id, filteredStates, setFormData]);
 
   // Close suggestions when clicking outside
   useEffect(() => {
@@ -152,38 +154,51 @@ export default function AdminAddCity() {
     if (!debouncedCitySearch || debouncedCitySearch.length < 2) return [];
     const searchLower = debouncedCitySearch.toLowerCase();
     return cities
-      .filter((city) => city.city_name.toLowerCase().includes(searchLower))
+      .filter(city => city.city_name.toLowerCase().includes(searchLower))
       .slice(0, 10); // Limit to 10 suggestions
   }, [cities, debouncedCitySearch]);
 
   // Check if exact city name already exists (case-insensitive)
   // Match by city name and optionally by state_id or country_id
-  const exactCityMatch = cities.find(
-    (city) => {
-      const nameMatches = city.city_name.toLowerCase() === formData.city_name.toLowerCase();
-      if (!nameMatches) return false;
-      
-      // If state is selected, match by state_id
-      if (formData.state_id) {
-        return city.state_id === parseInt(formData.state_id);
-      }
-      
-      // If country is selected but no state, match by country_id and no state
-      if (formData.country_id && !formData.state_id) {
-        return !city.state_id && city.country_id === parseInt(formData.country_id);
-      }
-      
-      // If neither state nor country selected, match cities with no state
-      return !city.state_id;
+  const exactCityMatch = cities.find(city => {
+    const nameMatches =
+      city.city_name.toLowerCase() === formData.city_name.toLowerCase();
+    if (!nameMatches) return false;
+
+    // If state is selected, match by state_id
+    if (formData.state_id) {
+      return city.state_id === parseInt(formData.state_id);
     }
-  );
+
+    // If country is selected but no state, match by country_id and no state
+    if (formData.country_id && !formData.state_id) {
+      return (
+        !city.state_id && city.country_id === parseInt(formData.country_id)
+      );
+    }
+
+    // If neither state nor country selected, match cities with no state
+    return !city.state_id;
+  });
 
   return (
     <AdminFormLayout title="Add City" loading={loadingData || loadingCountries}>
-      <form onSubmit={baseHandleSubmit} className={styles.form}>
-        {displayMessage && <Message type={displayMessage.type} text={displayMessage.text} />}
-        <FormGroup>
-          <Label htmlFor="city_name" required>City Name</Label>
+      <form onSubmit={baseHandleSubmit} className={styles.form} noValidate>
+        {displayMessage && (
+          <FormAlert tone={displayMessage.type}>
+            {displayMessage.text}
+          </FormAlert>
+        )}
+        <FormGroup
+          error={
+            formData.city_name && exactCityMatch
+              ? `A city with this name already exists: ${getCityDisplayName(exactCityMatch)}`
+              : undefined
+          }
+        >
+          <Label htmlFor="city_name" required>
+            City Name
+          </Label>
           <div className={styles.autocompleteWrapper}>
             <Input
               ref={cityInputRef}
@@ -191,9 +206,10 @@ export default function AdminAddCity() {
               id="city_name"
               name="city_name"
               value={formData.city_name}
-              onChange={handleChange}
-              onFocus={() => setShowSuggestions(debouncedCitySearch.length >= 2)}
-              required
+              onChange={handleCityNameChange}
+              onFocus={() =>
+                setShowSuggestions(debouncedCitySearch.length >= 2)
+              }
               placeholder="Type city name"
               autoComplete="off"
             />
@@ -202,7 +218,7 @@ export default function AdminAddCity() {
                 <div className={styles.suggestionsHeader}>
                   Existing cities (to avoid duplicates):
                 </div>
-                {citySuggestions.map((city) => (
+                {citySuggestions.map(city => (
                   <div
                     key={city.id}
                     className={styles.suggestionItem}
@@ -214,64 +230,58 @@ export default function AdminAddCity() {
               </div>
             )}
           </div>
-          {formData.city_name && exactCityMatch && (
-            <p className={styles.warningText}>
-              ⚠️ A city with this name already exists: {getCityDisplayName(exactCityMatch)}
-            </p>
-          )}
         </FormGroup>
 
-        <FormGroup>
+        <FormGroup hint="Select a country to filter states, or leave blank">
           <Label htmlFor="country_id">Country</Label>
           <Select
             id="country_id"
             name="country_id"
             value={formData.country_id}
-            onChange={handleChange}
+            onChange={country_id =>
+              setFormData(prev => ({ ...prev, country_id }))
+            }
             disabled={loadingCountries}
-          >
-            <option value="">Select a country (optional)</option>
-            {countries.map((country) => (
-              <option key={country.id} value={country.id}>
-                {country.country_name}
-              </option>
-            ))}
-          </Select>
-          <p className={styles.helperText}>
-            Select a country to filter states, or leave blank
-          </p>
+            options={[
+              { value: "", label: "Select a country (optional)" },
+              ...countries.map(country => ({
+                value: String(country.id),
+                label: country.country_name,
+              })),
+            ]}
+          />
         </FormGroup>
 
-        <FormGroup>
+        <FormGroup
+          hint={
+            formData.country_id
+              ? filteredStates.length === 0
+                ? "No states found for this country. You can still add the city without a state."
+                : "Leave blank for countries without states or cities without state information"
+              : "Select a country first to filter states, or leave blank to add city without state"
+          }
+        >
           <Label htmlFor="state_id">State/Province (optional)</Label>
           <Select
             id="state_id"
             name="state_id"
             value={formData.state_id}
-            onChange={handleChange}
-            disabled={formData.country_id && filteredStates.length === 0}
-          >
-            <option value="">No state/province</option>
-            {filteredStates.map((state) => (
-              <option key={state.id} value={state.id}>
-                {getStateDisplayName(state)}
-              </option>
-            ))}
-          </Select>
-          <p className={styles.helperText}>
-            {formData.country_id
-              ? filteredStates.length === 0
-                ? "No states found for this country. You can still add the city without a state."
-                : "Leave blank for countries without states or cities without state information"
-              : "Select a country first to filter states, or leave blank to add city without state"}
-          </p>
+            onChange={state_id => setFormData(prev => ({ ...prev, state_id }))}
+            disabled={!!formData.country_id && filteredStates.length === 0}
+            options={[
+              { value: "", label: "No state/province" },
+              ...filteredStates.map(state => ({
+                value: String(state.id),
+                label: getStateDisplayName(state),
+              })),
+            ]}
+          />
         </FormGroup>
 
-        <SubmitButton loading={loading} loadingText="Adding...">
+        <Button variant="accent" type="submit" loading={loading}>
           Add City
-        </SubmitButton>
+        </Button>
       </form>
     </AdminFormLayout>
   );
 }
-

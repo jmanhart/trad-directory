@@ -1,5 +1,12 @@
-import { useState, useEffect } from "react";
-import { FormGroup, Label, Input } from "./AdminFormComponents";
+import { useState, useEffect, type CSSProperties } from "react";
+import {
+  Button,
+  FormGroup,
+  Input,
+  TextLink,
+  type InputProps,
+} from "manhart-ui";
+import { Label } from "./AdminFormComponents";
 import { geocodeAddressPreview } from "../../../services/adminApi";
 import styles from "./AddressGeocodeField.module.css";
 
@@ -29,9 +36,18 @@ interface AddressGeocodeFieldProps {
   countryName?: string | null;
   id?: string;
   label?: string;
+  /** Field size, matching the rest of the host form. */
+  size?: InputProps["size"];
 }
 
 type CheckStatus = "idle" | "checking" | "found" | "notfound" | "error";
+
+// "Check address" keeps the admin's red outline button: the kit's secondary
+// variant reads --text-primary / --surface300 for its label and border.
+const RED_OUTLINE = {
+  "--text-primary": "var(--color-primary)",
+  "--surface300": "var(--color-primary)",
+} as CSSProperties;
 
 function parseLatLng(text: string): { lat: number; lng: number } | null {
   const m = text
@@ -55,6 +71,7 @@ export default function AddressGeocodeField({
   countryName,
   id = "address",
   label = "Address",
+  size,
 }: AddressGeocodeFieldProps) {
   const [status, setStatus] = useState<CheckStatus>("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -109,6 +126,7 @@ export default function AddressGeocodeField({
         <Label htmlFor={id}>{label}</Label>
         <div className={styles.row}>
           <Input
+            size={size}
             type="text"
             id={id}
             value={value}
@@ -118,22 +136,25 @@ export default function AddressGeocodeField({
             }}
             placeholder="Street address"
           />
-          <button
+          <Button
             type="button"
-            className={styles.checkButton}
+            variant="secondary"
+            size="small"
+            style={RED_OUTLINE}
             onClick={check}
-            disabled={!value.trim() || status === "checking"}
+            loading={status === "checking"}
+            disabled={!value.trim()}
           >
-            {status === "checking" ? "Checking…" : "Check address"}
-          </button>
+            Check address
+          </Button>
         </div>
         {status === "found" && (
           <p className={styles.found}>✓ Located from address</p>
         )}
         {status === "notfound" && (
           <p className={styles.warn}>
-            ⚠️ Couldn't locate this address. Enter coordinates manually below, or
-            save without a pin (it'll be flagged “Not geocoded”).
+            ⚠️ Couldn't locate this address. Enter coordinates manually below,
+            or save without a pin (it'll be flagged “Not geocoded”).
           </p>
         )}
         {status === "error" && (
@@ -141,45 +162,44 @@ export default function AddressGeocodeField({
         )}
       </FormGroup>
 
-      <FormGroup>
+      <FormGroup hint="Auto-filled by “Check address”, or paste from Google Maps (right-click → the coordinates at the top → copy).">
         <Label htmlFor={`${id}_coords`}>Coordinates (lat, lng)</Label>
         <Input
+          size={size}
           type="text"
           id={`${id}_coords`}
           value={coordText}
           onChange={e => applyCoordText(e.target.value)}
           placeholder="e.g. 41.53699, -87.44848"
         />
-        <p className={styles.hint}>
-          Auto-filled by “Check address”, or paste from Google Maps (right-click →
-          the coordinates at the top → copy).
-        </p>
-        {coords && (
-          <div className={styles.preview}>
-            <p className={styles.found}>
-              Pin at {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
-            </p>
-            <iframe
-              className={styles.map}
-              title="Location preview"
-              loading="lazy"
-              src={`https://www.openstreetmap.org/export/embed.html?bbox=${
-                coords.lng - 0.008
-              }%2C${coords.lat - 0.006}%2C${coords.lng + 0.008}%2C${
-                coords.lat + 0.006
-              }&layer=mapnik&marker=${coords.lat}%2C${coords.lng}`}
-            />
-            <a
-              className={styles.osmLink}
-              href={`https://www.openstreetmap.org/?mlat=${coords.lat}&mlon=${coords.lng}#map=16/${coords.lat}/${coords.lng}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open in OpenStreetMap ↗
-            </a>
-          </div>
-        )}
       </FormGroup>
+      {coords && (
+        <div className={styles.preview}>
+          <p className={styles.found}>
+            Pin at {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+          </p>
+          <iframe
+            className={styles.map}
+            title="Location preview"
+            loading="lazy"
+            src={`https://www.openstreetmap.org/export/embed.html?bbox=${
+              coords.lng - 0.008
+            }%2C${coords.lat - 0.006}%2C${coords.lng + 0.008}%2C${
+              coords.lat + 0.006
+            }&layer=mapnik&marker=${coords.lat}%2C${coords.lng}`}
+          />
+          <TextLink
+            size="small"
+            arrow
+            arrowDirection="up-right"
+            href={`https://www.openstreetmap.org/?mlat=${coords.lat}&mlon=${coords.lng}#map=16/${coords.lat}/${coords.lng}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open in OpenStreetMap
+          </TextLink>
+        </div>
+      )}
     </>
   );
 }
