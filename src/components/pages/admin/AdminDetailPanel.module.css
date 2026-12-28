@@ -1,35 +1,35 @@
+/* Docked desktop panel: a flex-row sibling of the table, so opening it pushes
+   the table narrower. Same anatomy as the kit Drawer, on the same tokens. */
 .panel {
   width: 420px;
   flex-shrink: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
-  border-left: 1px solid var(--color-border);
+  background: var(--surface000);
+  border-left: var(--border-width) solid var(--divider);
   overflow: hidden;
 }
 
-.backdrop {
-  display: none;
-}
-
+/* 56px, so its rule lines up with the page toolbar and sidebar header. */
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-2);
   box-sizing: border-box;
   height: 56px;
-  padding: 0 1rem;
-  border-bottom: 1px solid var(--color-border);
+  padding: 0 var(--space-4);
+  border-bottom: var(--border-width) solid var(--divider);
   flex-shrink: 0;
 }
 
 .title {
+  margin: 0;
+  font-family: var(--font-heading);
   font-size: 1rem;
   font-weight: 600;
-  color: var(--color-text-primary);
-  margin: 0;
+  color: var(--accent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -42,79 +42,50 @@
   width: 32px;
   height: 32px;
   flex-shrink: 0;
+  padding: 0;
   border: none;
-  background: none;
-  color: var(--color-text-secondary);
-  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .close:hover {
-  background: var(--color-surface-muted);
-  color: var(--color-text-primary);
+  background: var(--surface200);
+  color: var(--text-primary);
 }
 
-.close svg {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
+/* globals.css rings every focused button; ring keyboard focus only. */
+.close:focus {
+  outline: none;
+}
+
+.close:focus-visible {
+  outline: var(--focus-width) solid var(--link);
+  outline-offset: var(--focus-offset);
 }
 
 .body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 .footer {
   flex-shrink: 0;
-  border-top: 1px solid var(--color-border);
-  padding: 0.75rem 1rem;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  background: var(--color-surface);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-width) solid var(--divider);
+  background: var(--surface000);
 }
 
-/* Below desktop: overlay instead of pushing the (already narrow) table. */
-@media (max-width: 900px) {
-  .panel {
-    position: fixed;
-    top: 0;
-    right: 0;
-    height: 100dvh;
-    width: min(420px, 92vw);
-    z-index: 50;
-    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.14);
-  }
-
-  .backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
-    z-index: 49;
-  }
-}
-
-/* Forced overlay (opt-in via `overlay` prop) — used on pages without the
-   data-browser flex-row layout, e.g. the broken-links page. */
-.panelOverlay {
-  position: fixed;
-  top: 0;
-  right: 0;
-  height: 100dvh;
-  width: min(420px, 92vw);
-  z-index: 50;
-  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.14);
-}
-
-.backdropOverlay {
-  display: block;
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.35);
-  z-index: 49;
+/* Overlay mode (kit Drawer): the admin's 420px panel width, not 448px. */
+.drawer {
+  --drawer-md: 420px;
 }
