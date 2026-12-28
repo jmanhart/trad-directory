@@ -1,33 +1,20 @@
 .container {
   display: grid;
   grid-template-columns: 1fr 2fr;
-  gap: 1.5rem;
+  gap: var(--space-5);
   align-items: stretch;
   height: 100%;
   box-sizing: border-box;
 }
 
-.column {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  padding: 1.5rem;
-}
-
-.filterColumn {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  min-height: 0;
-}
-
+/* Both columns are flush, sectioned panels (title / scroll body / footer
+   rules run edge to edge), so they're token-styled frames rather than kit
+   Cards, whose padding is fixed. */
+.filterColumn,
 .outputColumn {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
+  background-color: var(--surface000);
+  border: var(--border-width) solid var(--divider);
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -37,16 +24,9 @@
 .pageTitle {
   font-size: 1.5rem;
   margin: 0;
-  padding: 1.5rem 1.5rem 1rem;
+  padding: var(--space-5) var(--space-5) var(--space-4);
   color: var(--color-text-primary);
   flex-shrink: 0;
-}
-
-.columnTitle {
-  font-size: 1.1rem;
-  font-weight: 600;
-  margin-bottom: 1.25rem;
-  color: var(--color-text-primary);
 }
 
 .filterForm {
@@ -59,13 +39,13 @@
 .filterFields {
   flex: 1;
   overflow-y: auto;
-  padding: 0 1.5rem 0.5rem;
+  padding: 0 var(--space-5) var(--space-2);
 }
 
 .formActionsWrapper {
   flex-shrink: 0;
-  border-top: 1px solid var(--color-border);
-  padding: 1rem 1.5rem;
+  border-top: var(--border-width) solid var(--divider);
+  padding: var(--space-4) var(--space-5);
 }
 
 .formActions {
@@ -73,94 +53,59 @@
   align-items: stretch;
   justify-content: flex-end;
   flex-direction: row-reverse;
-  gap: 0.75rem;
-}
-
-.generateButton,
-.resetButton {
-  padding: 0.5rem 1.25rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  line-height: 1.5;
-  border-radius: var(--border-radius);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-sizing: border-box;
-}
-
-.generateButton {
-  background-color: var(--color-primary);
-  color: white;
-  border: 1px solid var(--color-primary);
-}
-
-.generateButton:hover:not(:disabled) {
-  background-color: var(--color-primary-hover);
-}
-
-.generateButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.resetButton {
-  background: transparent;
-  border: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-}
-
-.resetButton:hover:not(:disabled) {
-  border-color: var(--color-text-primary);
-  color: var(--color-text-primary);
-}
-
-.resetButton:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+  gap: var(--space-3);
 }
 
 .outputHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--color-border);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--border-width) solid var(--divider);
+  box-sizing: border-box;
   flex-shrink: 0;
 }
 
 .outputLabel {
-  font-size: 0.8rem;
+  font-size: var(--label-size);
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: var(--text-primary);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: var(--label-tracking);
 }
 
-.artistCount {
-  font-size: 0.75rem;
-  color: var(--color-text-secondary);
+.outputActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.copyButton {
-  padding: 0.25rem 0.5rem;
-  font-size: 0.7rem;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: all 0.2s ease;
+.brokenLinksAlert {
+  margin: var(--space-3) var(--space-4) 0;
+  flex-shrink: 0;
 }
 
-.copyButton:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+.brokenLinksList {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+  list-style: disc;
+}
+
+.brokenLinksList li {
+  margin-top: 0.125rem;
+}
+
+.brokenHandle {
+  color: var(--red100);
+  font-family: var(--font-mono);
+  font-size: var(--label-size);
 }
 
 .outputPre {
   background: transparent;
   border: none;
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
   font-size: 0.8rem;
   line-height: 1.6;
   overflow-x: auto;
@@ -170,20 +115,22 @@
   margin: 0;
   flex: 1;
   text-align: left;
+  color: var(--text-primary);
 }
 
 .emptyState {
-  color: var(--color-text-secondary);
+  color: var(--text-primary);
   font-size: 0.85rem;
   text-align: center;
-  padding: 3rem 1rem;
+  padding: var(--space-8) var(--space-4);
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* MultiSelect */
+/* MultiSelect: no kit multi-select fits (see DataBuilder.tsx); the trigger
+   mirrors the kit field (Input/Select medium) with the trad red focus. */
 
 .multiSelect {
   position: relative;
@@ -191,167 +138,101 @@
 
 .multiSelectTrigger {
   width: 100%;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
+  padding: var(--space-3) var(--space-4);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  border: var(--border-width-thick) solid var(--divider);
+  border-radius: var(--radius-md);
+  background-color: var(--surface000);
+  color: var(--text-primary);
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-2);
   text-align: left;
-  transition: border-color 0.2s ease;
+  transition: border-color var(--duration-fast) var(--ease-standard);
   box-sizing: border-box;
 }
 
-.multiSelectTrigger:hover {
-  border-color: var(--color-primary);
+.multiSelectTrigger:hover:not(:disabled),
+.multiSelectTrigger[aria-expanded="true"] {
+  border-color: var(--accent);
 }
 
-.multiSelectTriggerOpen {
-  border-color: var(--color-primary);
+.multiSelectTrigger:focus-visible {
+  outline: var(--focus-width) solid var(--link);
+  outline-offset: var(--focus-offset);
 }
 
-.multiSelectTriggerDisabled {
-  opacity: 0.4;
+.multiSelectTrigger:disabled {
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
-.multiSelectTriggerDisabled:hover {
-  border-color: var(--color-border);
+.chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transform: rotate(-90deg);
+  transition: transform var(--duration-fast) var(--ease-standard);
 }
 
-.chevron {
-  font-size: 0.6rem;
-  color: var(--color-text-secondary);
+.chevronOpen {
+  transform: rotate(90deg);
 }
 
 .multiSelectDropdown {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + var(--space-1));
   left: 0;
   right: 0;
-  z-index: 10;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--border-radius);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: var(--z-dropdown);
+  background-color: var(--surface000);
+  border: var(--border-width) solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-200);
   display: flex;
   flex-direction: column;
 }
 
 .multiSelectSearch {
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.8rem;
-  border: none;
-  border-bottom: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text-primary);
-  box-sizing: border-box;
-  outline: none;
+  padding: var(--space-2);
+  border-bottom: var(--border-width) solid var(--divider);
 }
 
 .multiSelectBulkActions {
   display: flex;
-  padding: 0.375rem 0.75rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.multiSelectBulkActions button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 0.7rem;
-  color: var(--color-text-secondary);
-  text-decoration: underline;
-  padding: 0;
-}
-
-.multiSelectBulkActions button:hover {
-  color: var(--color-primary);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: var(--border-width) solid var(--divider);
 }
 
 .multiSelectList {
   max-height: 200px;
   overflow-y: auto;
+  padding: var(--space-1) 0;
 }
 
 .multiSelectOption {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.75rem;
-  font-size: 0.8rem;
-  cursor: pointer;
-  color: var(--color-text-primary);
+  padding: var(--space-1) var(--space-3);
 }
 
 .multiSelectOption:hover {
-  background-color: var(--color-background);
-}
-
-.multiSelectOption input[type="checkbox"] {
-  margin: 0;
-  cursor: pointer;
+  background-color: var(--surface100);
 }
 
 .multiSelectEmpty {
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   font-size: 0.8rem;
-  color: var(--color-text-secondary);
+  color: var(--text-secondary);
 }
 
 .multiSelectFooter {
-  border-top: 1px solid var(--color-border);
-  padding: 0.5rem 0.75rem;
+  border-top: var(--border-width) solid var(--divider);
+  padding: var(--space-2) var(--space-3);
   display: flex;
   justify-content: flex-end;
-}
-
-.doneButton {
-  padding: 0.35rem 1rem;
-  font-size: 0.8rem;
-  background-color: var(--color-primary);
-  color: white;
-  border: none;
-  border-radius: var(--border-radius);
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-
-.doneButton:hover {
-  opacity: 0.9;
-}
-
-/* Broken links banner */
-
-.brokenLinksBanner {
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: var(--border-radius);
-  padding: 0.75rem 1rem;
-  margin-bottom: 0.75rem;
-  font-size: 0.8rem;
-  color: #991b1b;
-}
-
-.brokenLinksList {
-  margin: 0.375rem 0 0;
-  padding-left: 1.25rem;
-  list-style: disc;
-}
-
-.brokenLinksList li {
-  margin-top: 0.125rem;
-}
-
-.brokenHandle {
-  color: #b91c1c;
-  font-family: monospace;
-  font-size: 0.75rem;
 }
 
 @media (max-width: 768px) {
