@@ -1,4 +1,5 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
+import { CloseIcon, Drawer } from "manhart-ui";
 import styles from "./AdminDetailPanel.module.css";
 
 interface AdminDetailPanelProps {
@@ -13,9 +14,28 @@ interface AdminDetailPanelProps {
   overlay?: boolean;
 }
 
+/** Below this the table is already narrow, so the panel overlays it. */
+const OVERLAY_QUERY = "(max-width: 900px)";
+
+function useOverlayViewport(): boolean {
+  const [matches, setMatches] = useState(
+    () => window.matchMedia(OVERLAY_QUERY).matches
+  );
+
+  useEffect(() => {
+    const mql = window.matchMedia(OVERLAY_QUERY);
+    const handler = (e: MediaQueryListEvent) => setMatches(e.matches);
+    mql.addEventListener("change", handler);
+    return () => mql.removeEventListener("change", handler);
+  }, []);
+
+  return matches;
+}
+
 /**
  * Right-side detail/edit flyout. On desktop it sits in the flex row and pushes
- * the table narrower; below 900px it becomes an overlay with a backdrop.
+ * the table narrower (the kit Drawer is portalled and fixed, so it can't dock);
+ * below 900px, or with `overlay`, it's a modal kit Drawer.
  */
 export default function AdminDetailPanel({
   open,
@@ -25,42 +45,38 @@ export default function AdminDetailPanel({
   footer,
   overlay = false,
 }: AdminDetailPanelProps) {
+  const narrow = useOverlayViewport();
+
+  if (overlay || narrow) {
+    return (
+      <Drawer
+        open={open}
+        onClose={onClose}
+        title={title}
+        footer={footer}
+        className={styles.drawer}
+      >
+        {children}
+      </Drawer>
+    );
+  }
+
   if (!open) return null;
   return (
-    <>
-      <div
-        className={`${styles.backdrop} ${overlay ? styles.backdropOverlay : ""}`}
-        onClick={onClose}
-      />
-      <aside
-        className={`${styles.panel} ${overlay ? styles.panelOverlay : ""}`}
-        aria-label={title}
-      >
-        <div className={styles.header}>
-          <h2 className={styles.title}>{title}</h2>
-          <button
-            type="button"
-            className={styles.close}
-            onClick={onClose}
-            aria-label="Close panel"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <line x1="6" y1="6" x2="18" y2="18" />
-              <line x1="18" y1="6" x2="6" y2="18" />
-            </svg>
-          </button>
-        </div>
-        <div className={styles.body}>{children}</div>
-        {footer && <div className={styles.footer}>{footer}</div>}
-      </aside>
-    </>
+    <aside className={styles.panel} aria-label={title}>
+      <div className={styles.header}>
+        <h2 className={styles.title}>{title}</h2>
+        <button
+          type="button"
+          className={styles.close}
+          onClick={onClose}
+          aria-label="Close panel"
+        >
+          <CloseIcon size={18} />
+        </button>
+      </div>
+      <div className={styles.body}>{children}</div>
+      {footer && <div className={styles.footer}>{footer}</div>}
+    </aside>
   );
 }
