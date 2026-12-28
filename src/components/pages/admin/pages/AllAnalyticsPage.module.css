@@ -31,14 +31,6 @@
   flex-wrap: wrap;
 }
 
-/* Admin segmented look (shared with FeatureFlagsPage): white track, the
-   picked segment a blush chip with trad-red text. Token overrides only. */
-.segmented {
-  --surface100: var(--color-surface);
-  --surface000: var(--color-primary-soft);
-  --text-primary: var(--accent);
-}
-
 /* Panel wraps the metric tabs + the graph in one bordered surface. */
 .panel {
   border: var(--border-width) solid var(--divider);

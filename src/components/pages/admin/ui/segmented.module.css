@@ -1,0 +1,8 @@
+/* Admin SegmentedControl look: white track, the picked segment a blush chip
+   with trad-red text. Token overrides only (the kit has no accent selected
+   style). Pass as `className` on every admin SegmentedControl. */
+.segmented {
+  --surface100: var(--color-surface);
+  --surface000: var(--color-primary-soft);
+  --text-primary: var(--accent);
+}

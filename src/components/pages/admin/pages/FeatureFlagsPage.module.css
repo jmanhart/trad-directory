@@ -89,16 +89,8 @@
   cursor: not-allowed;
 }
 
-.audience:disabled .segmented {
+.audience:disabled > * {
   pointer-events: none;
-}
-
-/* Admin segmented look (shared with AllAnalyticsPage): white track, the
-   picked segment a blush chip with trad-red text. Token overrides only. */
-.segmented {
-  --surface100: var(--color-surface);
-  --surface000: var(--color-primary-soft);
-  --text-primary: var(--accent);
 }
 
 .effect {

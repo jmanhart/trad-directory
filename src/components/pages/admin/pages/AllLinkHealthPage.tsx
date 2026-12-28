@@ -15,6 +15,7 @@ import {
   type CheckLinkResult,
 } from "../../../../services/adminApi";
 import styles from "./AllLinkHealthPage.module.css";
+import segmented from "../ui/segmented.module.css";
 
 interface Filter {
   key: string;
@@ -170,6 +171,7 @@ export default function AllLinkHealthPage() {
       <div className={styles.headerRow}>
         <h1 className={styles.title}>LINK HEALTH</h1>
         <SegmentedControl
+          className={segmented.segmented}
           size="small"
           aria-label="Status filter"
           options={FILTER_OPTIONS}
