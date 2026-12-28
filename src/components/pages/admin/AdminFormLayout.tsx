@@ -7,7 +7,11 @@ interface AdminFormLayoutProps {
   loading?: boolean;
 }
 
-export default function AdminFormLayout({ title, children, loading }: AdminFormLayoutProps) {
+export default function AdminFormLayout({
+  title,
+  children,
+  loading,
+}: AdminFormLayoutProps) {
   if (loading) {
     return (
       <div className={styles.container}>
@@ -19,7 +23,9 @@ export default function AdminFormLayout({ title, children, loading }: AdminFormL
 
   return (
     <div className={styles.container}>
-      <Link to="/admin" className={styles.backLink}>← Back to Admin</Link>
+      <Link to="/admin" className={styles.backLink}>
+        ← Back to Admin
+      </Link>
       <h1 className={styles.title}>{title}</h1>
       {children}
     </div>
