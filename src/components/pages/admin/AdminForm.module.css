@@ -1,4 +1,5 @@
-/* Shared styles for all admin form pages */
+/* Shared layout for the admin form pages. Fields, buttons and alerts are
+   manhart-ui components; this file only lays them out. */
 
 .container {
   max-width: 600px;
@@ -18,7 +19,7 @@
   color: var(--color-text-secondary);
   text-decoration: none;
   font-size: 0.95rem;
-  transition: color 0.2s ease;
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
 .backLink:hover {
@@ -33,128 +34,27 @@
   text-align: center;
 }
 
+/* Kit FormGroups carry a --space-4 bottom margin; the gap tops it up to the
+   admin's 1.5rem field rhythm. */
 .form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--space-2);
 }
 
-.formGroup {
+.alertWithAction {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.label {
-  color: var(--color-text-primary);
-  font-weight: 500;
-  font-size: 0.95rem;
-}
-
-.required {
-  color: var(--color-error);
-}
-
-.input {
-  padding: var(--form-control-padding-y-medium) var(--form-control-padding-x-medium);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  font-family: inherit;
-  line-height: 1.5;
-  transition: border-color 0.2s ease;
-  height: var(--form-control-height-medium);
-  box-sizing: border-box;
-}
-
-.select {
-  padding: var(--form-control-padding-y-medium) var(--select-chevron-padding) var(--form-control-padding-y-medium) var(--form-control-padding-x-medium);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  font-family: inherit;
-  line-height: 1.5;
-  transition: border-color 0.2s ease;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234b5563' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right var(--form-control-padding-x-medium) center;
-  background-size: 12px;
-  height: var(--form-control-height-medium);
-  box-sizing: border-box;
-}
-
-.input:focus,
-.select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
-
-.input::placeholder {
-  color: var(--color-text-tertiary);
-}
-
-.select {
-  cursor: pointer;
-}
-
-.select option {
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
-}
-
-.submitButton {
-  background-color: var(--color-primary);
-  color: white;
-  border: 1px solid var(--color-primary);
-  padding: var(--form-control-padding-y-medium) var(--button-padding-x-medium);
-  font-size: var(--font-size-base);
-  line-height: 1.5;
-  border-radius: var(--border-radius);
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  font-weight: 500;
-  margin-top: 0.5rem;
-  height: var(--form-control-height-medium);
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
-.submitButton:hover:not(:disabled) {
-  background-color: var(--color-primary-hover);
+.alertList {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
 }
 
-.submitButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.message {
-  padding: 1rem;
-  border-radius: 6px;
-  font-size: 0.95rem;
-  text-align: center;
-}
-
-.message.success {
-  background-color: rgba(40, 167, 69, 0.1);
-  color: #28a745;
-  border: 1px solid rgba(40, 167, 69, 0.3);
-}
-
-.message.error {
-  background-color: rgba(217, 83, 79, 0.1);
-  color: var(--color-error);
-  border: 1px solid rgba(217, 83, 79, 0.3);
-}
-
-/* Additional styles for specific features */
+/* Bespoke "existing cities" hint menu under the Add City name field. */
 .autocompleteWrapper {
   position: relative;
 }
@@ -164,30 +64,30 @@
   top: 100%;
   left: 0;
   right: 0;
-  z-index: 1000;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  margin-top: 0.25rem;
-  max-height: 300px;
+  z-index: var(--z-dropdown);
+  margin-top: var(--space-1);
+  max-height: 18rem;
   overflow-y: auto;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background-color: var(--popover-bg);
+  border: var(--border-width) solid var(--divider);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-300);
 }
 
 .suggestionsHeader {
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   font-size: 0.85rem;
-  color: var(--color-text-tertiary);
-  border-bottom: 1px solid var(--color-border);
   font-weight: 500;
+  color: var(--text-tertiary);
+  border-bottom: var(--border-width) solid var(--divider);
 }
 
 .suggestionItem {
-  padding: 0.75rem;
+  padding: var(--space-3);
+  border-bottom: var(--border-width) solid var(--divider);
+  color: var(--text-primary);
   cursor: pointer;
-  color: var(--color-text-primary);
-  border-bottom: 1px solid var(--color-border);
-  transition: background-color 0.2s ease;
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .suggestionItem:last-child {
@@ -195,66 +95,24 @@
 }
 
 .suggestionItem:hover {
-  background-color: var(--color-background);
+  background-color: var(--surface100);
 }
 
-.helperText {
-  margin: 0.5rem 0 0 0;
-  color: var(--color-text-tertiary);
-  font-size: 0.85rem;
-}
-
-.warningText {
-  margin: 0.5rem 0 0 0;
-  color: var(--color-error);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-/* Search input for filtered selects */
-.searchInput {
-  padding: 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
-  font-size: 1rem;
-  font-family: inherit;
-  transition: border-color 0.2s ease;
-  margin-bottom: 0.5rem;
-}
-
-.searchInput:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
-
-.searchInput::placeholder {
-  color: var(--color-text-tertiary);
-}
-
-.selectedInfo {
-  margin-top: 0.5rem;
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
-}
-
-.selectedInfo strong {
-  color: var(--color-text-primary);
-}
-
-/* Section styles for multi-step forms */
+/* Boxed sub-form (New Adding's "Add New City" block). */
 .section {
-  padding: 1.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background-color: var(--color-surface);
-  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--divider);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface000);
+  margin-bottom: var(--space-4);
 }
 
 .sectionTitle {
-  font-size: 1.25rem;
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
   font-weight: 600;
   color: var(--color-text-primary);
-  margin: 0 0 1rem 0;
 }
