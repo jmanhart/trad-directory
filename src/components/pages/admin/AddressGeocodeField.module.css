@@ -1,6 +1,6 @@
 .row {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
   align-items: stretch;
 }
 
@@ -9,62 +9,35 @@
   min-width: 0;
 }
 
-.checkButton {
+.row > :last-child {
   flex-shrink: 0;
-  padding: 0 0.9rem;
-  border: 1px solid var(--color-primary);
-  background: var(--color-primary-soft, rgba(156, 1, 1, 0.08));
-  color: var(--color-primary);
-  border-radius: var(--border-radius, 6px);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
   white-space: nowrap;
 }
 
-.checkButton:hover:not(:disabled) {
-  background: var(--color-primary);
-  color: #fff;
-}
-
-.checkButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
+/* The preview sits under the coordinates FormGroup (its hint stays tight
+   under the field), so it carries the group's bottom margin itself. */
 .preview {
-  margin-top: 0.6rem;
+  margin-bottom: var(--space-4);
 }
 
 .found {
-  margin: 0 0 0.4rem;
-  color: #2e7d32;
+  margin: 0 0 var(--space-2);
+  color: var(--success);
   font-size: 0.85rem;
   font-weight: 600;
 }
 
 .map {
+  display: block;
   width: 100%;
   height: 200px;
-  border: 1px solid var(--color-border, #ddd);
-  border-radius: var(--border-radius, 6px);
-}
-
-
-.hint {
-  margin: 0.35rem 0 0;
-  color: var(--color-text-secondary, #6c757d);
-  font-size: 0.78rem;
-}
-.osmLink {
-  display: inline-block;
-  margin-top: 0.35rem;
-  font-size: 0.8rem;
-  color: var(--color-primary);
+  margin-bottom: var(--space-2);
+  border: var(--border-width) solid var(--divider);
+  border-radius: var(--radius-sm);
 }
 
 .warn {
-  margin: 0.5rem 0 0;
-  color: var(--color-error);
+  margin: 0;
+  color: var(--red100);
   font-size: 0.85rem;
 }

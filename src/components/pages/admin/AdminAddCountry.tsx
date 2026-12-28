@@ -1,17 +1,10 @@
+import { Button, FormGroup, Input, Select } from "manhart-ui";
 import { addCountry } from "../../../services/adminApi";
 import { CONTINENT_OPTIONS } from "../../../types/entities";
 import AdminFormLayout from "./AdminFormLayout";
-import {
-  FormGroup,
-  Label,
-  Input,
-  Select,
-  SubmitButton,
-  Message,
-} from "./AdminFormComponents";
+import { FormAlert, Label } from "./AdminFormComponents";
 import { useAdminForm } from "./useAdminForm";
 import styles from "./AdminForm.module.css";
-
 
 interface CountryFormData {
   country_name: string;
@@ -22,11 +15,12 @@ interface CountryFormData {
 export default function AdminAddCountry() {
   const {
     formData,
+    setFormData,
     loading,
     message,
     handleChange,
     handleSubmit,
-  } = useAdminForm<CountryFormData, any>({
+  } = useAdminForm<CountryFormData, Parameters<typeof addCountry>[0]>({
     initialData: {
       country_name: "",
       country_code: "",
@@ -53,8 +47,8 @@ export default function AdminAddCountry() {
 
   return (
     <AdminFormLayout title="Add Country">
-      <form onSubmit={handleSubmit} className={styles.form}>
-        {message && <Message type={message.type} text={message.text} />}
+      <form onSubmit={handleSubmit} className={styles.form} noValidate>
+        {message && <FormAlert tone={message.type}>{message.text}</FormAlert>}
         <FormGroup>
           <Label htmlFor="country_name" required>
             Country Name
@@ -65,7 +59,6 @@ export default function AdminAddCountry() {
             name="country_name"
             value={formData.country_name}
             onChange={handleChange}
-            required
             placeholder="Country name"
           />
         </FormGroup>
@@ -89,22 +82,18 @@ export default function AdminAddCountry() {
             id="continent"
             name="continent"
             value={formData.continent}
-            onChange={handleChange}
-          >
-            <option value="">Select continent</option>
-            {CONTINENT_OPTIONS.map(c => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </Select>
+            onChange={continent =>
+              setFormData(prev => ({ ...prev, continent }))
+            }
+            placeholder="Select continent"
+            options={CONTINENT_OPTIONS.map(c => ({ value: c, label: c }))}
+          />
         </FormGroup>
 
-        <SubmitButton loading={loading} loadingText="Adding...">
+        <Button variant="accent" type="submit" loading={loading}>
           Add Country
-        </SubmitButton>
+        </Button>
       </form>
     </AdminFormLayout>
   );
 }
-
