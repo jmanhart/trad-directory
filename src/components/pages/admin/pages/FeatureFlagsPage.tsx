@@ -6,6 +6,7 @@ import {
   type FeatureName,
 } from "../../../../contexts/FeatureFlagsContext";
 import styles from "./FeatureFlagsPage.module.css";
+import segmented from "../ui/segmented.module.css";
 
 const AUDIENCE_OPTIONS: { value: FeatureAudience; label: string }[] = [
   { value: "off", label: "Off" },
@@ -89,7 +90,7 @@ export default function FeatureFlagsPage() {
                     fieldset natively disables every segment button. */}
                 <fieldset className={styles.audience} disabled={!def.shipped}>
                   <SegmentedControl<FeatureAudience>
-                    className={styles.segmented}
+                    className={segmented.segmented}
                     aria-label={`${def.label} audience`}
                     options={AUDIENCE_OPTIONS}
                     value={audience}

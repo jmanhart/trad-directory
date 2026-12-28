@@ -7,6 +7,7 @@ import {
   type PillProps,
 } from "manhart-ui";
 import styles from "./AdminClaims.module.css";
+import segmented from "./ui/segmented.module.css";
 import { AdminTable } from "./ui/AdminTable";
 import { DANGER_BUTTON, ROUND_PILL, SUCCESS_BUTTON } from "./ui/tones";
 import {
@@ -153,6 +154,7 @@ export default function AdminClaims() {
       <div className={styles.mockToolbar}>
         <span className={styles.mockLabel}>Mock data</span>
         <SegmentedControl<ClaimFixtureSet>
+          className={segmented.segmented}
           size="small"
           aria-label="Mock data set"
           options={FIXTURE_SET_OPTIONS}

@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { SegmentedControl, Skeleton } from "manhart-ui";
 import { useAdminDataContext } from "../AdminDataProvider";
 import styles from "./AllAnalyticsPage.module.css";
+import segmented from "../ui/segmented.module.css";
 import { ENTITIES, MODES, RANGE_LABELS, RANGES } from "./timelineControls";
 import type { EntityKey, Mode, Range } from "./timelineControls";
 
@@ -34,14 +35,14 @@ export default function AllAnalyticsPage() {
         <h1 className={styles.title}>ALL ANALYTICS</h1>
         <div className={styles.controls}>
           <SegmentedControl
-            className={styles.segmented}
+            className={segmented.segmented}
             aria-label="Time range"
             options={RANGE_OPTIONS}
             value={String(range)}
             onChange={v => setRange(Number(v) as Range)}
           />
           <SegmentedControl<Mode>
-            className={styles.segmented}
+            className={segmented.segmented}
             aria-label="Series mode"
             options={MODE_OPTIONS}
             value={mode}
