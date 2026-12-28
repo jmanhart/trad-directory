@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Skeleton } from "manhart-ui";
 import { useAdminData } from "./useAdminData";
 import { fetchCountries } from "../../../services/adminApi";
 import DataBuilder from "./DataBuilder";
@@ -37,21 +38,32 @@ export default function AdminDataBuilder() {
         if (!r.ok) throw new Error("Failed to fetch artists");
         return r.json();
       }),
-      fetch(`${baseUrl}/listBrokenHandles`).then(r => {
-        if (!r.ok) throw new Error("Failed to fetch broken handles");
-        return r.json();
-      }).catch(() => ({ handles: [] })),
-    ]).then(([countriesData, artistsData, brokenData]) => {
-      setCountries(countriesData);
-      setArtists(artistsData.artists || []);
-      setBrokenHandles(new Set(brokenData.handles || []));
-    }).catch(err => console.error("Error loading data:", err));
+      fetch(`${baseUrl}/listBrokenHandles`)
+        .then(r => {
+          if (!r.ok) throw new Error("Failed to fetch broken handles");
+          return r.json();
+        })
+        .catch(() => ({ handles: [] })),
+    ])
+      .then(([countriesData, artistsData, brokenData]) => {
+        setCountries(countriesData);
+        setArtists(artistsData.artists || []);
+        setBrokenHandles(new Set(brokenData.handles || []));
+      })
+      .catch(err => console.error("Error loading data:", err));
   }, []);
 
   return (
     <div className={styles.page}>
       {loading ? (
-        <p>Loading data...</p>
+        <div
+          className={styles.loading}
+          aria-busy="true"
+          aria-label="Loading data"
+        >
+          <Skeleton height="100%" />
+          <Skeleton height="100%" />
+        </div>
       ) : (
         <DataBuilder
           cities={cities}
