@@ -1,0 +1,123 @@
+/* Detail-panel record editor: view list, edit forms and footer actions.
+   Fields and buttons are manhart-ui components; this file lays them out. */
+
+.viewList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.viewRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.viewLabel {
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--text-tertiary);
+  font-weight: 600;
+}
+
+.viewValue {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.loading {
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Secondary locations / styles blocks under the artist form */
+.subsection {
+  margin-top: var(--space-2);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--divider);
+}
+
+.subsectionTitle {
+  margin: 0 0 var(--space-4);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  margin-bottom: var(--space-2);
+  border: var(--border-width) solid var(--divider);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface100);
+}
+
+.itemText {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.itemEmpty {
+  padding: var(--space-2) 0;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--text-tertiary);
+}
+
+.addRow {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.addRow > :not(:last-child) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-2);
+  width: 100%;
+}
+
+.footerEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* Wide enough that, in the 420px panel, the confirmation takes its own row
+   above Cancel / Save instead of squeezing into a narrow column. */
+.confirmDelete {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 16rem;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.confirmText {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
