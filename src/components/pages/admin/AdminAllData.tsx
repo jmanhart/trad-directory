@@ -1,8 +1,22 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  type CSSProperties,
+} from "react";
 import { useSearchParams } from "react-router-dom";
-import { Message, MessageWithRetry } from "./AdminFormComponents";
-import { Tabs } from "../../common/Tabs";
-import Pagination from "../../common/Pagination";
+import {
+  Button,
+  Pagination,
+  Pill,
+  SearchBar,
+  Tabs,
+  type DataTableColumn,
+  type PillProps,
+  type TableSort,
+} from "manhart-ui";
+import { FormAlert } from "./AdminFormComponents";
 import {
   fetchCountries,
   updateSubmission,
@@ -15,8 +29,9 @@ import {
   type LinkStatusRec,
 } from "../../../services/adminApi";
 import { useAdminData } from "./useAdminData";
-import SearchBar from "../../common/SearchBar";
 import styles from "./AdminAllData.module.css";
+import { AdminTable } from "./ui/AdminTable";
+import { DANGER_BUTTON, ROUND_PILL, SUCCESS_BUTTON } from "./ui/tones";
 import { StatusPill, healthDetail } from "./StatusPill";
 import RecordEditor, { type EditorTarget } from "./RecordEditor";
 import AdminClaims from "./AdminClaims";
@@ -152,6 +167,22 @@ interface Artist {
   shop_instagram_handle?: string | null;
 }
 
+// Row shape from /api/listSubmissions (new-artist and report types share it).
+interface Submission {
+  id: string;
+  created_at: string;
+  status?: string;
+  reporter_email?: string | null;
+  artist_name?: string | null;
+  artist_instagram_handle?: string | null;
+  artist_city?: string | null;
+  artist_state?: string | null;
+  artist_country?: string | null;
+  entity_type?: string | null;
+  entity_id?: number | string | null;
+  details?: string | null;
+}
+
 interface Shop {
   id: number;
   shop_name: string;
@@ -240,6 +271,51 @@ function formatSubmissionStatus(status: string | undefined): string {
   return labels[status] ?? status;
 }
 
+const SUBMISSION_TONE: Record<string, PillProps["tone"]> = {
+  in_progress: "warning",
+  resolved: "success",
+  added: "success",
+  deleted: "error",
+};
+
+function SubmissionStatus({ status }: { status?: string }) {
+  return (
+    <Pill
+      tone={(status && SUBMISSION_TONE[status]) || "neutral"}
+      interactive={false}
+      text={formatSubmissionStatus(status)}
+      style={ROUND_PILL}
+    />
+  );
+}
+
+// Instagram handle cell: maroon link that doesn't trigger the row's click.
+function InstagramLink({ handle, label }: { handle: string; label: string }) {
+  return (
+    <a
+      href={`https://instagram.com/${handle.replace("@", "")}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={styles.link}
+      onClick={e => e.stopPropagation()}
+    >
+      {label}
+    </a>
+  );
+}
+
+// Entity tabs in the sticky bar: active/hover tab in trad red with a 2px
+// underline; the bar's own bottom border is the only divider.
+const DATA_TABS_TOKENS = {
+  "--text-primary": "var(--color-primary)",
+  "--text-secondary": "var(--color-text-secondary)",
+  "--border-width-thick": "2px",
+  "--divider": "transparent",
+} as CSSProperties;
+
+// Dark-bold identifier cell (kit `tone: "strong"` renders in trad red).
+const strong = (text: string) => <span className={styles.strong}>{text}</span>;
+
 function SubmissionActions({
   submission,
   updating,
@@ -254,26 +330,30 @@ function SubmissionActions({
   return (
     <div className={styles.submissionActions}>
       {!isDeleted && (
-        <button
+        <Button
           type="button"
-          className={styles.addedSubmissionButton}
+          variant="secondary"
+          size="small"
+          style={SUCCESS_BUTTON}
           onClick={() => onUpdateStatus(submission.id, "added")}
-          disabled={updating}
+          loading={updating}
           title="Mark as Added (saved in database)"
         >
-          {updating ? "…" : "Added"}
-        </button>
+          Added
+        </Button>
       )}
       {!isDeleted && (
-        <button
+        <Button
           type="button"
-          className={styles.deleteSubmissionButton}
+          variant="secondary"
+          size="small"
+          style={DANGER_BUTTON}
           onClick={() => onUpdateStatus(submission.id, "deleted")}
-          disabled={updating}
+          loading={updating}
           title="Remove from list (kept in database)"
         >
-          {updating ? "…" : "Delete"}
-        </button>
+          Delete
+        </Button>
       )}
     </div>
   );
@@ -299,6 +379,11 @@ interface AdminAllDataProps {
 }
 
 const PAGE_SIZE = 50;
+// The kit table scrolls in its own frame, so a page-level sticky <thead> under
+// the 56px tab bar isn't possible. Instead the entity tables cap at the space
+// below the bar (56px bar + 1.25rem above + 1.25rem below) and pin their own
+// header row while they scroll.
+const PINNED_TABLE_HEIGHT = "calc(100dvh - 56px - 2.5rem)";
 // Tabs whose tables get client-side pagination (the ones that can grow large).
 const PAGINATED_TABS: TabType[] = ["artists", "shops", "cities", "countries"];
 
@@ -372,7 +457,7 @@ export default function AdminAllData({ embeddedTab }: AdminAllDataProps = {}) {
   const [countries, setCountries] = useState<
     { id: number; country_name: string; continent: string | null }[]
   >([]);
-  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [brokenLinks, setBrokenLinks] = useState<BrokenLinkResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ type: "error"; text: string } | null>(
@@ -973,10 +1058,12 @@ export default function AdminAllData({ embeddedTab }: AdminAllDataProps = {}) {
     }
   };
 
-  const getSortIcon = (column: SortColumn) => {
-    if (sortColumn !== column) return "";
-    return sortDirection === "asc" ? "↑" : "↓";
-  };
+  // DataTable reports the next sort (asc → desc → null). Route every header
+  // activation through handleSort so count columns still open descending and
+  // repeat clicks toggle direction instead of clearing the sort.
+  const tableSort: TableSort = { key: sortColumn, direction: sortDirection };
+  const handleTableSort = (next: TableSort | null) =>
+    handleSort((next?.key ?? sortColumn) as SortColumn);
 
   const handleRetry = () => {
     if (activeTab === "artists") {
@@ -1028,29 +1115,382 @@ export default function AdminAllData({ embeddedTab }: AdminAllDataProps = {}) {
             ? "Search cities by name, state, or country..."
             : "Search countries by name or ID...";
 
-    if (compact) {
-      return (
-        <div className={styles.headerSearch}>
-          <SearchBar
-            size="compact"
-            value={searchQuery}
-            onValueChange={setSearchQuery}
-            suggestions={[]}
-            placeholder={placeholder}
-          />
-        </div>
-      );
-    }
-    return (
+    const search = (
       <SearchBar
-        size="medium"
+        size={compact ? "compact" : "medium"}
         value={searchQuery}
         onValueChange={setSearchQuery}
-        suggestions={[]}
         placeholder={placeholder}
+        aria-label={`Search ${activeTab}`}
       />
     );
+    return compact ? (
+      <div className={styles.headerSearch}>{search}</div>
+    ) : (
+      search
+    );
   };
+
+  type City = (typeof cities)[number];
+  type Country = (typeof countries)[number];
+
+  const cityKey = (city: City) =>
+    cityCountKey(city.city_name, city.state_name, city.country_name);
+  const countryKey = (country: Country) =>
+    countryCountKey(country.country_name);
+
+  const artistColumns: DataTableColumn<Artist>[] = [
+    { key: "id", header: "ID", sortable: true, width: "1%" },
+    { key: "name", header: "Name", sortable: true, cell: a => strong(a.name) },
+    {
+      key: "instagram_handle",
+      header: "Instagram",
+      sortable: true,
+      mono: true,
+      cell: a =>
+        a.instagram_handle ? (
+          <InstagramLink
+            handle={a.instagram_handle}
+            label={a.instagram_handle}
+          />
+        ) : (
+          "—"
+        ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: a => (
+        <StatusPill
+          status={linkStatuses.artists[a.id]?.status}
+          detail={healthDetail(linkStatuses.artists[a.id])}
+          busy={checkingLink[`artist:${a.id}`]}
+          onClick={() => runLinkCheck("artist", a.id)}
+        />
+      ),
+    },
+    {
+      key: "location",
+      header: "Location",
+      sortable: true,
+      cell: a => (
+        <span className={styles.ellipsisCell}>
+          {shortLocation(a.city_name, a.state_name, a.country_name)}
+        </span>
+      ),
+    },
+    {
+      key: "shop_name",
+      header: "Shop",
+      sortable: true,
+      cell: a => (
+        <span className={styles.shopEllipsis}>{a.shop_name || "—"}</span>
+      ),
+    },
+    {
+      key: "is_traveling",
+      header: "Traveling",
+      sortable: true,
+      align: "center",
+      cell: a =>
+        a.is_traveling ? <span className={styles.traveling}>✓</span> : "—",
+    },
+  ];
+
+  const shopColumns: DataTableColumn<Shop>[] = [
+    { key: "id", header: "ID", sortable: true, width: "1%" },
+    {
+      key: "shop_name",
+      header: "Shop Name",
+      sortable: true,
+      cell: s => strong(s.shop_name),
+    },
+    {
+      key: "instagram_handle",
+      header: "Instagram",
+      sortable: true,
+      mono: true,
+      cell: s =>
+        s.instagram_handle ? (
+          <InstagramLink
+            handle={s.instagram_handle}
+            label={s.instagram_handle}
+          />
+        ) : (
+          "—"
+        ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: s => (
+        <StatusPill
+          status={linkStatuses.shops[s.id]?.status}
+          detail={healthDetail(linkStatuses.shops[s.id])}
+          busy={checkingLink[`shop:${s.id}`]}
+          onClick={() => runLinkCheck("shop", s.id)}
+        />
+      ),
+    },
+    {
+      key: "location",
+      header: "Location",
+      sortable: true,
+      cell: s => (
+        <span className={styles.ellipsisCell}>
+          {shortLocation(s.city_name, s.state_name, s.country_name)}
+        </span>
+      ),
+    },
+    {
+      key: "shop_artist_count",
+      header: "Artists",
+      sortable: true,
+      width: "1%",
+      cell: s =>
+        artistCountByShop.get((s.shop_name || "").trim().toLowerCase()) || 0,
+    },
+    {
+      key: "geocoded",
+      header: "Geocoded",
+      sortable: true,
+      width: "1%",
+      cell: s =>
+        s.latitude != null && s.longitude != null ? (
+          "Yes"
+        ) : (
+          <Pill
+            tone="error"
+            interactive={false}
+            text="Not geocoded"
+            style={ROUND_PILL}
+          />
+        ),
+    },
+  ];
+
+  const cityColumns: DataTableColumn<City>[] = [
+    { key: "id", header: "ID", sortable: true, width: "1%" },
+    {
+      key: "city_name",
+      header: "City",
+      sortable: true,
+      cell: c => strong(c.city_name),
+    },
+    {
+      key: "state",
+      header: "State",
+      sortable: true,
+      cell: c => c.state_name || "—",
+    },
+    {
+      key: "country",
+      header: "Country",
+      sortable: true,
+      cell: c => c.country_name || "—",
+    },
+    {
+      key: "city_artist_count",
+      header: "Artists",
+      sortable: true,
+      width: "1%",
+      cell: c => artistCountByCity.get(cityKey(c)) || 0,
+    },
+    {
+      key: "city_shop_count",
+      header: "Shops",
+      sortable: true,
+      width: "1%",
+      cell: c => shopCountByCity.get(cityKey(c)) || 0,
+    },
+  ];
+
+  const countryColumns: DataTableColumn<Country>[] = [
+    { key: "id", header: "ID", sortable: true, width: "1%" },
+    {
+      key: "country_name",
+      header: "Country",
+      sortable: true,
+      cell: c => strong(c.country_name),
+    },
+    {
+      key: "continent",
+      header: "Continent",
+      sortable: true,
+      cell: c => c.continent || "—",
+    },
+    {
+      key: "country_city_count",
+      header: "Cities",
+      sortable: true,
+      width: "1%",
+      cell: c => cityCountByCountry.get(countryKey(c)) || 0,
+    },
+    {
+      key: "country_artist_count",
+      header: "Artists",
+      sortable: true,
+      width: "1%",
+      cell: c => artistCountByCountry.get(countryKey(c)) || 0,
+    },
+    {
+      key: "country_shop_count",
+      header: "Shops",
+      sortable: true,
+      width: "1%",
+      cell: c => shopCountByCountry.get(countryKey(c)) || 0,
+    },
+  ];
+
+  const submissionLead: DataTableColumn<Submission>[] = [
+    {
+      key: "id",
+      header: "ID",
+      cell: s => `${s.id.substring(0, 8)}...`,
+    },
+    {
+      key: "created_at",
+      header: "Date",
+      cell: s => strong(new Date(s.created_at).toLocaleDateString()),
+    },
+  ];
+  const submissionTail: DataTableColumn<Submission>[] = [
+    { key: "email", header: "Email", cell: s => s.reporter_email || "—" },
+    {
+      key: "status",
+      header: "Status",
+      cell: s => <SubmissionStatus status={s.status} />,
+    },
+    {
+      key: "actions",
+      header: <span className={styles.visuallyHidden}>Actions</span>,
+      width: "1%",
+      cell: s => (
+        <SubmissionActions
+          submission={s}
+          updating={updatingSubmissionId === s.id}
+          onUpdateStatus={handleUpdateSubmissionStatus}
+        />
+      ),
+    },
+  ];
+  const submissionColumns: DataTableColumn<Submission>[] =
+    activeTab === "new_artists"
+      ? [
+          ...submissionLead,
+          {
+            key: "artist_name",
+            header: "Name",
+            cell: s => s.artist_name || "—",
+          },
+          {
+            key: "instagram",
+            header: "Instagram",
+            mono: true,
+            cell: s =>
+              s.artist_instagram_handle ? (
+                <InstagramLink
+                  handle={s.artist_instagram_handle}
+                  label={`@${s.artist_instagram_handle}`}
+                />
+              ) : (
+                "—"
+              ),
+          },
+          {
+            key: "location",
+            header: "Location",
+            cell: s =>
+              [s.artist_city, s.artist_state, s.artist_country]
+                .filter(Boolean)
+                .join(", ") || "—",
+          },
+          ...submissionTail,
+        ]
+      : [
+          ...submissionLead,
+          {
+            key: "entity",
+            header: "Entity",
+            cell: s => `${s.entity_type} #${s.entity_id}`,
+          },
+          {
+            key: "changes",
+            header: "Changes",
+            cell: s =>
+              s.details ? (
+                <span className={styles.details}>
+                  {s.details.substring(0, 100)}
+                  {s.details.length > 100 ? "..." : ""}
+                </span>
+              ) : (
+                "—"
+              ),
+          },
+          {
+            key: "details",
+            header: "Details",
+            cell: s => (
+              <span className={styles.details}>{s.details || "—"}</span>
+            ),
+          },
+          ...submissionTail,
+        ];
+
+  const brokenLinkColumns: DataTableColumn<BrokenLinkResult>[] = [
+    {
+      key: "entity_type",
+      header: "Type",
+      cell: l => strong(l.entity_type === "artist" ? "Artist" : "Shop"),
+    },
+    { key: "entity_name", header: "Name", cell: l => strong(l.entity_name) },
+    {
+      key: "instagram_handle",
+      header: "Instagram",
+      mono: true,
+      cell: l => (
+        <InstagramLink
+          handle={l.instagram_handle}
+          label={`@${l.instagram_handle.replace("@", "")}`}
+        />
+      ),
+    },
+    {
+      key: "status_code",
+      header: "Status",
+      cell: l => (
+        <Pill
+          tone="error"
+          interactive={false}
+          text={String(l.status_code ?? "N/A")}
+          style={ROUND_PILL}
+        />
+      ),
+    },
+    {
+      key: "error_message",
+      header: "Error",
+      cell: l => (
+        <span className={styles.details}>{l.error_message || "—"}</span>
+      ),
+    },
+    {
+      key: "checked_at",
+      header: "Last Checked",
+      cell: l => new Date(l.checked_at).toLocaleDateString(),
+    },
+  ];
+
+  // AdminTable maps the kit's tertiary text to trad red (headers), which would
+  // paint the empty row red too; keep the old muted grey italic note.
+  const emptyNote = (text: string) => (
+    <span className={styles.empty}>{text}</span>
+  );
+  const noMatch = (entity: string) =>
+    emptyNote(
+      searchQuery ? `No ${entity} match your search` : `No ${entity} found`
+    );
+  const pageCount = Math.ceil(activeFilteredCount / PAGE_SIZE);
 
   return (
     <div
@@ -1065,14 +1505,15 @@ export default function AdminAllData({ embeddedTab }: AdminAllDataProps = {}) {
             <div className={styles.dataHeaderBar}>
               <Tabs
                 className={styles.dataTabs}
-                items={[
-                  { id: "artists", label: "Artists" },
-                  { id: "shops", label: "Shops" },
-                  { id: "cities", label: "Cities" },
-                  { id: "countries", label: "Countries" },
+                style={DATA_TABS_TOKENS}
+                tabs={[
+                  { value: "artists", label: "Artists" },
+                  { value: "shops", label: "Shops" },
+                  { value: "cities", label: "Cities" },
+                  { value: "countries", label: "Countries" },
                 ]}
-                activeTab={activeTab}
-                onTabChange={tabId => handleTabChange(tabId as TabType)}
+                value={activeTab}
+                onChange={tab => handleTabChange(tab as TabType)}
               />
               {renderSearchControls(true)}
             </div>
@@ -1084,671 +1525,119 @@ export default function AdminAllData({ embeddedTab }: AdminAllDataProps = {}) {
           {/* Content */}
           <div className={styles.content}>
             {error && (
-              <MessageWithRetry
-                type={error.type}
-                text={error.text}
+              <FormAlert
+                tone="error"
                 onRetry={handleRetry}
                 retryLoading={loading}
-              />
+              >
+                {error.text}
+              </FormAlert>
             )}
 
             {activeTab === "artists" && (
-              <div className={styles.tableWrapper}>
-                {loading ? (
-                  <div className={styles.loading}>Loading artists...</div>
-                ) : (
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("id")}
-                        >
-                          ID {getSortIcon("id")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("name")}
-                        >
-                          Name {getSortIcon("name")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("instagram_handle")}
-                        >
-                          Instagram {getSortIcon("instagram_handle")}
-                        </th>
-                        <th>Status</th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("location")}
-                        >
-                          Location {getSortIcon("location")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("shop_name")}
-                        >
-                          Shop {getSortIcon("shop_name")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("is_traveling")}
-                        >
-                          Traveling {getSortIcon("is_traveling")}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredAndSortedArtists.length === 0 ? (
-                        <tr>
-                          <td colSpan={7} className={styles.emptyCell}>
-                            {searchQuery
-                              ? "No artists match your search"
-                              : "No artists found"}
-                          </td>
-                        </tr>
-                      ) : (
-                        pageSlice(filteredAndSortedArtists).map(artist => (
-                          <tr
-                            key={artist.id}
-                            className={styles.clickableRow}
-                            onClick={() =>
-                              setEditorTarget({ type: "artist", id: artist.id })
-                            }
-                          >
-                            <td className={styles.idCell}>{artist.id}</td>
-                            <td className={styles.nameCell}>{artist.name}</td>
-                            <td className={styles.instagramCell}>
-                              {artist.instagram_handle ? (
-                                <a
-                                  href={`https://instagram.com/${artist.instagram_handle.replace("@", "")}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={styles.link}
-                                  onClick={e => e.stopPropagation()}
-                                >
-                                  {artist.instagram_handle}
-                                </a>
-                              ) : (
-                                "—"
-                              )}
-                            </td>
-                            <td className={styles.statusCell}>
-                              <StatusPill
-                                status={linkStatuses.artists[artist.id]?.status}
-                                detail={healthDetail(
-                                  linkStatuses.artists[artist.id]
-                                )}
-                                busy={checkingLink[`artist:${artist.id}`]}
-                                onClick={() =>
-                                  runLinkCheck("artist", artist.id)
-                                }
-                              />
-                            </td>
-                            <td className={styles.locationCell}>
-                              <span className={styles.ellipsisCell}>
-                                {shortLocation(
-                                  artist.city_name,
-                                  artist.state_name,
-                                  artist.country_name
-                                )}
-                              </span>
-                            </td>
-                            <td className={styles.shopCell}>
-                              <span className={styles.shopEllipsis}>
-                                {artist.shop_name || "—"}
-                              </span>
-                            </td>
-                            <td className={styles.travelingCell}>
-                              {artist.is_traveling ? "✓" : "—"}
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-            )}
-
-            {activeTab === "shops" && (
-              <div className={styles.tableWrapper}>
-                {loading ? (
-                  <div className={styles.loading}>Loading shops...</div>
-                ) : (
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("id")}
-                        >
-                          ID {getSortIcon("id")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("shop_name")}
-                        >
-                          Shop Name {getSortIcon("shop_name")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("instagram_handle")}
-                        >
-                          Instagram {getSortIcon("instagram_handle")}
-                        </th>
-                        <th>Status</th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("location")}
-                        >
-                          Location {getSortIcon("location")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("shop_artist_count")}
-                        >
-                          Artists {getSortIcon("shop_artist_count")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("geocoded")}
-                        >
-                          Geocoded {getSortIcon("geocoded")}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredAndSortedShops.length === 0 ? (
-                        <tr>
-                          <td colSpan={7} className={styles.emptyCell}>
-                            {searchQuery
-                              ? "No shops match your search"
-                              : "No shops found"}
-                          </td>
-                        </tr>
-                      ) : (
-                        pageSlice(filteredAndSortedShops).map(shop => (
-                          <tr
-                            key={shop.id}
-                            className={styles.clickableRow}
-                            onClick={() =>
-                              setEditorTarget({ type: "shop", id: shop.id })
-                            }
-                          >
-                            <td className={styles.idCell}>{shop.id}</td>
-                            <td className={styles.nameCell}>
-                              {shop.shop_name}
-                            </td>
-                            <td className={styles.instagramCell}>
-                              {shop.instagram_handle ? (
-                                <a
-                                  href={`https://instagram.com/${shop.instagram_handle.replace("@", "")}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={styles.link}
-                                  onClick={e => e.stopPropagation()}
-                                >
-                                  {shop.instagram_handle}
-                                </a>
-                              ) : (
-                                "—"
-                              )}
-                            </td>
-                            <td className={styles.statusCell}>
-                              <StatusPill
-                                status={linkStatuses.shops[shop.id]?.status}
-                                detail={healthDetail(
-                                  linkStatuses.shops[shop.id]
-                                )}
-                                busy={checkingLink[`shop:${shop.id}`]}
-                                onClick={() => runLinkCheck("shop", shop.id)}
-                              />
-                            </td>
-                            <td className={styles.locationCell}>
-                              <span className={styles.ellipsisCell}>
-                                {shortLocation(
-                                  shop.city_name,
-                                  shop.state_name,
-                                  shop.country_name
-                                )}
-                              </span>
-                            </td>
-                            <td className={styles.numCell}>
-                              {artistCountByShop.get(
-                                (shop.shop_name || "").trim().toLowerCase()
-                              ) || 0}
-                            </td>
-                            <td className={styles.numCell}>
-                              {shop.latitude != null &&
-                              shop.longitude != null ? (
-                                "Yes"
-                              ) : (
-                                <span
-                                  className={styles.statusBadge}
-                                  data-status="broken"
-                                >
-                                  Not geocoded
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-            )}
-
-            {activeTab === "cities" && (
-              <div className={styles.tableWrapper}>
-                {dataLoading ? (
-                  <div className={styles.loading}>Loading cities...</div>
-                ) : (
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("id")}
-                        >
-                          ID {getSortIcon("id")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("city_name")}
-                        >
-                          City {getSortIcon("city_name")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("state")}
-                        >
-                          State {getSortIcon("state")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("country")}
-                        >
-                          Country {getSortIcon("country")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("city_artist_count")}
-                        >
-                          Artists {getSortIcon("city_artist_count")}
-                        </th>
-                        <th
-                          className={styles.sortableHeader}
-                          onClick={() => handleSort("city_shop_count")}
-                        >
-                          Shops {getSortIcon("city_shop_count")}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredAndSortedCities.length === 0 ? (
-                        <tr>
-                          <td colSpan={7} className={styles.emptyCell}>
-                            {searchQuery
-                              ? "No cities match your search"
-                              : "No cities found"}
-                          </td>
-                        </tr>
-                      ) : (
-                        pageSlice(filteredAndSortedCities).map(city => (
-                          <tr
-                            key={city.id}
-                            className={styles.clickableRow}
-                            onClick={() =>
-                              setEditorTarget({ type: "city", city })
-                            }
-                          >
-                            <td className={styles.idCell}>{city.id}</td>
-                            <td className={styles.nameCell}>
-                              {city.city_name}
-                            </td>
-                            <td className={styles.locationCell}>
-                              {city.state_name || "—"}
-                            </td>
-                            <td className={styles.locationCell}>
-                              {city.country_name || "—"}
-                            </td>
-                            <td className={styles.numCell}>
-                              {artistCountByCity.get(
-                                cityCountKey(
-                                  city.city_name,
-                                  city.state_name,
-                                  city.country_name
-                                )
-                              ) || 0}
-                            </td>
-                            <td className={styles.numCell}>
-                              {shopCountByCity.get(
-                                cityCountKey(
-                                  city.city_name,
-                                  city.state_name,
-                                  city.country_name
-                                )
-                              ) || 0}
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-            )}
-
-            {activeTab === "countries" && (
-              <div className={styles.tableWrapper}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th
-                        className={styles.sortableHeader}
-                        onClick={() => handleSort("id")}
-                      >
-                        ID {getSortIcon("id")}
-                      </th>
-                      <th
-                        className={styles.sortableHeader}
-                        onClick={() => handleSort("country_name")}
-                      >
-                        Country {getSortIcon("country_name")}
-                      </th>
-                      <th
-                        className={styles.sortableHeader}
-                        onClick={() => handleSort("continent")}
-                      >
-                        Continent {getSortIcon("continent")}
-                      </th>
-                      <th
-                        className={styles.sortableHeader}
-                        onClick={() => handleSort("country_city_count")}
-                      >
-                        Cities {getSortIcon("country_city_count")}
-                      </th>
-                      <th
-                        className={styles.sortableHeader}
-                        onClick={() => handleSort("country_artist_count")}
-                      >
-                        Artists {getSortIcon("country_artist_count")}
-                      </th>
-                      <th
-                        className={styles.sortableHeader}
-                        onClick={() => handleSort("country_shop_count")}
-                      >
-                        Shops {getSortIcon("country_shop_count")}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredAndSortedCountries.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className={styles.emptyCell}>
-                          {searchQuery
-                            ? "No countries match your search"
-                            : "No countries found"}
-                        </td>
-                      </tr>
-                    ) : (
-                      pageSlice(filteredAndSortedCountries).map(country => (
-                        <tr
-                          key={country.id}
-                          className={styles.clickableRow}
-                          onClick={() =>
-                            setEditorTarget({ type: "country", country })
-                          }
-                        >
-                          <td className={styles.idCell}>{country.id}</td>
-                          <td className={styles.nameCell}>
-                            {country.country_name}
-                          </td>
-                          <td className={styles.locationCell}>
-                            {country.continent || "—"}
-                          </td>
-                          <td className={styles.numCell}>
-                            {cityCountByCountry.get(
-                              countryCountKey(country.country_name)
-                            ) || 0}
-                          </td>
-                          <td className={styles.numCell}>
-                            {artistCountByCountry.get(
-                              countryCountKey(country.country_name)
-                            ) || 0}
-                          </td>
-                          <td className={styles.numCell}>
-                            {shopCountByCountry.get(
-                              countryCountKey(country.country_name)
-                            ) || 0}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {PAGINATED_TABS.includes(activeTab) && (
-              <Pagination
-                currentPage={currentPage}
-                totalPages={Math.ceil(activeFilteredCount / PAGE_SIZE)}
-                onPageChange={setCurrentPage}
+              <AdminTable
+                aria-label="Artists"
+                columns={artistColumns}
+                rows={pageSlice(filteredAndSortedArtists)}
+                rowKey="id"
+                loading={loading}
+                empty={noMatch("artists")}
+                sort={tableSort}
+                onSortChange={handleTableSort}
+                onRowClick={a => setEditorTarget({ type: "artist", id: a.id })}
+                stickyHeader
+                maxHeight={PINNED_TABLE_HEIGHT}
               />
             )}
 
-            {(activeTab === "new_artists" || activeTab === "bugs") && (
-              <div className={styles.tableWrapper}>
-                {loading ? (
-                  <div className={styles.loading}>Loading submissions...</div>
-                ) : error ? (
-                  <Message type="error" text={error.text} />
-                ) : visibleSubmissions.length === 0 ? (
-                  <div className={styles.emptyCell}>
-                    No {activeTab === "new_artists" ? "new artist" : "bug"}{" "}
-                    submissions yet.
-                  </div>
-                ) : (
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th className={styles.idCell}>ID</th>
-                        <th className={styles.nameCell}>Date</th>
-                        {activeTab === "new_artists" ? (
-                          <>
-                            <th>Name</th>
-                            <th>Instagram</th>
-                            <th>Location</th>
-                            <th>Email</th>
-                            <th>Status</th>
-                            <th
-                              className={styles.actionHeader}
-                              aria-label="Actions"
-                            ></th>
-                          </>
-                        ) : (
-                          <>
-                            <th>Entity</th>
-                            <th>Changes</th>
-                            <th>Details</th>
-                            <th>Email</th>
-                            <th>Status</th>
-                            <th
-                              className={styles.actionHeader}
-                              aria-label="Actions"
-                            ></th>
-                          </>
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visibleSubmissions.map(submission => (
-                        <tr key={submission.id}>
-                          <td className={styles.idCell}>
-                            {submission.id.substring(0, 8)}...
-                          </td>
-                          <td className={styles.nameCell}>
-                            {new Date(
-                              submission.created_at
-                            ).toLocaleDateString()}
-                          </td>
-                          {activeTab === "new_artists" ? (
-                            <>
-                              <td>{submission.artist_name || "—"}</td>
-                              <td>
-                                {submission.artist_instagram_handle ? (
-                                  <a
-                                    href={`https://instagram.com/${submission.artist_instagram_handle}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={styles.link}
-                                  >
-                                    @{submission.artist_instagram_handle}
-                                  </a>
-                                ) : (
-                                  "—"
-                                )}
-                              </td>
-                              <td>
-                                {[
-                                  submission.artist_city,
-                                  submission.artist_state,
-                                  submission.artist_country,
-                                ]
-                                  .filter(Boolean)
-                                  .join(", ") || "—"}
-                              </td>
-                              <td>{submission.reporter_email || "—"}</td>
-                              <td>
-                                <span
-                                  className={styles.statusBadge}
-                                  data-status={submission.status}
-                                >
-                                  {formatSubmissionStatus(submission.status)}
-                                </span>
-                              </td>
-                              <td className={styles.actionCell}>
-                                <SubmissionActions
-                                  submission={submission}
-                                  updating={
-                                    updatingSubmissionId === submission.id
-                                  }
-                                  onUpdateStatus={handleUpdateSubmissionStatus}
-                                />
-                              </td>
-                            </>
-                          ) : (
-                            <>
-                              <td>
-                                {submission.entity_type} #{submission.entity_id}
-                              </td>
-                              <td className={styles.detailsCell}>
-                                {submission.details ? (
-                                  <div className={styles.detailsPreview}>
-                                    {submission.details.substring(0, 100)}
-                                    {submission.details.length > 100
-                                      ? "..."
-                                      : ""}
-                                  </div>
-                                ) : (
-                                  "—"
-                                )}
-                              </td>
-                              <td className={styles.detailsCell}>
-                                {submission.details || "—"}
-                              </td>
-                              <td>{submission.reporter_email || "—"}</td>
-                              <td>
-                                <span
-                                  className={styles.statusBadge}
-                                  data-status={submission.status}
-                                >
-                                  {formatSubmissionStatus(submission.status)}
-                                </span>
-                              </td>
-                              <td className={styles.actionCell}>
-                                <SubmissionActions
-                                  submission={submission}
-                                  updating={
-                                    updatingSubmissionId === submission.id
-                                  }
-                                  onUpdateStatus={handleUpdateSubmissionStatus}
-                                />
-                              </td>
-                            </>
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+            {activeTab === "shops" && (
+              <AdminTable
+                aria-label="Shops"
+                columns={shopColumns}
+                rows={pageSlice(filteredAndSortedShops)}
+                rowKey="id"
+                loading={loading}
+                empty={noMatch("shops")}
+                sort={tableSort}
+                onSortChange={handleTableSort}
+                onRowClick={s => setEditorTarget({ type: "shop", id: s.id })}
+                stickyHeader
+                maxHeight={PINNED_TABLE_HEIGHT}
+              />
+            )}
+
+            {activeTab === "cities" && (
+              <AdminTable
+                aria-label="Cities"
+                columns={cityColumns}
+                rows={pageSlice(filteredAndSortedCities)}
+                rowKey="id"
+                loading={dataLoading}
+                empty={noMatch("cities")}
+                sort={tableSort}
+                onSortChange={handleTableSort}
+                onRowClick={city => setEditorTarget({ type: "city", city })}
+                stickyHeader
+                maxHeight={PINNED_TABLE_HEIGHT}
+              />
+            )}
+
+            {activeTab === "countries" && (
+              <AdminTable
+                aria-label="Countries"
+                columns={countryColumns}
+                rows={pageSlice(filteredAndSortedCountries)}
+                rowKey="id"
+                empty={noMatch("countries")}
+                sort={tableSort}
+                onSortChange={handleTableSort}
+                onRowClick={country =>
+                  setEditorTarget({ type: "country", country })
+                }
+                stickyHeader
+                maxHeight={PINNED_TABLE_HEIGHT}
+              />
+            )}
+
+            {PAGINATED_TABS.includes(activeTab) && pageCount > 1 && (
+              <div className={styles.pagination}>
+                <Pagination
+                  page={currentPage}
+                  pageCount={pageCount}
+                  onPageChange={setCurrentPage}
+                />
               </div>
             )}
 
+            {(activeTab === "new_artists" || activeTab === "bugs") &&
+              (error && !loading ? (
+                <FormAlert tone="error">{error.text}</FormAlert>
+              ) : (
+                <AdminTable
+                  aria-label={
+                    activeTab === "new_artists" ? "Submissions" : "Bug reports"
+                  }
+                  columns={submissionColumns}
+                  rows={visibleSubmissions}
+                  rowKey="id"
+                  loading={loading}
+                  empty={emptyNote(
+                    `No ${
+                      activeTab === "new_artists" ? "new artist" : "bug"
+                    } submissions yet.`
+                  )}
+                />
+              ))}
+
             {activeTab === "broken_links" && (
-              <div className={styles.tableWrapper}>
-                {loading ? (
-                  <div className={styles.loading}>Loading broken links...</div>
-                ) : brokenLinks.length === 0 ? (
-                  <div className={styles.emptyCell}>No broken links found.</div>
-                ) : (
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th>Type</th>
-                        <th>Name</th>
-                        <th>Instagram</th>
-                        <th>Status</th>
-                        <th>Error</th>
-                        <th>Last Checked</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {brokenLinks.map((link, idx) => (
-                        <tr
-                          key={`${link.entity_type}-${link.entity_id}-${idx}`}
-                        >
-                          <td className={styles.nameCell}>
-                            {link.entity_type === "artist" ? "Artist" : "Shop"}
-                          </td>
-                          <td className={styles.nameCell}>
-                            {link.entity_name}
-                          </td>
-                          <td className={styles.instagramCell}>
-                            <a
-                              href={`https://instagram.com/${link.instagram_handle.replace("@", "")}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={styles.link}
-                            >
-                              @{link.instagram_handle.replace("@", "")}
-                            </a>
-                          </td>
-                          <td>
-                            <span
-                              className={styles.statusBadge}
-                              data-status="broken"
-                            >
-                              {link.status_code ?? "N/A"}
-                            </span>
-                          </td>
-                          <td className={styles.detailsCell}>
-                            {link.error_message || "—"}
-                          </td>
-                          <td>
-                            {new Date(link.checked_at).toLocaleDateString()}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </div>
+              <AdminTable
+                aria-label="Broken links"
+                columns={brokenLinkColumns}
+                rows={brokenLinks}
+                rowKey={(l, idx) => `${l.entity_type}-${l.entity_id}-${idx}`}
+                loading={loading}
+                empty={emptyNote("No broken links found.")}
+              />
             )}
 
             {activeTab === "claims" && <AdminClaims />}
@@ -1773,19 +1662,19 @@ export default function AdminAllData({ embeddedTab }: AdminAllDataProps = {}) {
         onClose={() => setEditorTarget(null)}
         onMutated={(t, action) => {
           if (t.type === "artist") {
-            action === "deleted"
-              ? setArtists(p => p.filter(a => a.id !== t.id))
-              : loadArtists();
+            if (action === "deleted")
+              setArtists(p => p.filter(a => a.id !== t.id));
+            else loadArtists();
           } else if (t.type === "shop") {
-            action === "deleted"
-              ? setAllShops(p => p.filter(s => s.id !== t.id))
-              : loadShops();
+            if (action === "deleted")
+              setAllShops(p => p.filter(s => s.id !== t.id));
+            else loadShops();
           } else if (t.type === "city") {
             refetchAdminData();
           } else {
-            action === "deleted"
-              ? setCountries(p => p.filter(c => c.id !== t.country.id))
-              : loadStats();
+            if (action === "deleted")
+              setCountries(p => p.filter(c => c.id !== t.country.id));
+            else loadStats();
           }
         }}
       />
