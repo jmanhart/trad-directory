@@ -1,7 +1,7 @@
 .container {
   width: 100%;
   margin: 0;
-  padding: 0.8rem 2rem 2rem;
+  padding: 0.8rem var(--space-6) var(--space-6);
   box-sizing: border-box;
 }
 
@@ -10,9 +10,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2);
 }
 
 .title {
@@ -26,72 +26,34 @@
 
 .controls {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
   align-items: center;
+  flex-wrap: wrap;
 }
 
-/* Segmented control (range + New/Total). Mirrors the polished pattern used by
-   the chart's toggles so the two read identically. */
+/* Admin segmented look (shared with FeatureFlagsPage): white track, the
+   picked segment a blush chip with trad-red text. Token overrides only. */
 .segmented {
-  display: inline-flex;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  overflow: hidden;
-}
-
-.segBtn {
-  padding: 0.35rem 0.7rem;
-  background-color: var(--color-surface);
-  border: none;
-  border-radius: 0;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font-size: 0.8125rem;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.segBtn + .segBtn {
-  border-left: 1px solid var(--color-border);
-}
-
-.segBtn:hover {
-  background-color: var(--color-surface-muted);
-}
-
-.segActive,
-.segActive:hover {
-  background-color: var(--color-primary);
-  color: #fff;
-}
-
-.segBtn:focus {
-  outline: none;
-}
-
-.segBtn:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: -2px;
-}
-
-.segActive:focus-visible {
-  outline-color: #fff;
+  --surface100: var(--color-surface);
+  --surface000: var(--color-primary-soft);
+  --text-primary: var(--accent);
 }
 
 /* Panel wraps the metric tabs + the graph in one bordered surface. */
 .panel {
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--divider);
+  border-radius: var(--radius-md);
+  background-color: var(--surface000);
   overflow: hidden;
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-6);
 }
 
-/* Metric tabs: clicking one drives what the graph plots. Dividers and the
+/* Metric tabs: stat tiles that drive what the graph plots. Dividers and the
    active top-accent use box-shadow (not borders) so the global `button:hover`
    border rule can't bleed onto them. */
 .tabs {
   display: flex;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--divider);
 }
 
 .tab {
@@ -103,11 +65,12 @@
   padding: 1.1rem 1.25rem;
   border: none;
   border-radius: 0;
-  background-color: var(--color-surface);
-  box-shadow: inset -1px 0 0 var(--color-border);
+  background-color: var(--surface000);
+  box-shadow: inset -1px 0 0 var(--divider);
   cursor: pointer;
+  font-family: inherit;
   text-align: left;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .tab:last-child {
@@ -115,17 +78,19 @@
 }
 
 .tab:hover {
-  background-color: var(--color-surface-muted);
+  background-color: var(--surface100);
 }
 
 .tabActive,
 .tabActive:hover {
-  background-color: var(--color-surface-muted);
-  box-shadow: inset 0 2px 0 var(--color-primary), inset -1px 0 0 var(--color-border);
+  background-color: var(--surface100);
+  box-shadow:
+    inset 0 2px 0 var(--accent),
+    inset -1px 0 0 var(--divider);
 }
 
 .tabActive:last-child {
-  box-shadow: inset 0 2px 0 var(--color-primary);
+  box-shadow: inset 0 2px 0 var(--accent);
 }
 
 .tab:focus {
@@ -133,13 +98,13 @@
 }
 
 .tab:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: var(--focus-width) solid var(--link);
   outline-offset: -2px;
 }
 
 .tabLabel {
   font-size: 0.8125rem;
-  color: var(--color-text-secondary);
+  color: var(--text-primary);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -148,71 +113,14 @@
 .tabValue {
   font-size: 1.6rem;
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--accent);
   line-height: 1.1;
 }
 
 .chartFallback {
-  min-height: 300px;
-}
-
-.sectionTitle {
-  font-size: 1.1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--color-text-secondary);
-  margin: 0.5rem 0 1rem;
-}
-
-.healthGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-}
-
-.healthCard {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.healthCard:hover {
-  border-color: var(--color-primary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.statLabel {
-  font-size: 0.875rem;
-  color: var(--color-text-secondary);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.statValue {
-  font-size: 2rem;
-  font-weight: 600;
-  color: var(--color-primary);
-  line-height: 1.2;
-}
-
-.warnValue {
-  color: #c0392b;
-}
-
-.okValue {
-  color: #2e7d32;
-}
-
-.healthSub {
-  font-size: 0.8rem;
-  color: var(--color-text-tertiary);
+  height: 300px;
+  padding: var(--space-2) 1.25rem var(--space-3);
+  box-sizing: border-box;
 }
 
 @media (max-width: 700px) {
@@ -221,23 +129,11 @@
   }
   .tab {
     flex: 1 0 50%;
-    box-shadow: inset -1px 0 0 var(--color-border),
-      inset 0 -1px 0 var(--color-border);
+    box-shadow:
+      inset -1px 0 0 var(--divider),
+      inset 0 -1px 0 var(--divider);
   }
   .tabValue {
     font-size: 1.4rem;
-  }
-}
-
-@media (max-width: 900px) {
-  .healthGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 560px) {
-  .healthGrid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
   }
 }

@@ -1,15 +1,18 @@
 import { lazy, Suspense, useState } from "react";
+import { SegmentedControl, Skeleton } from "manhart-ui";
 import { useAdminDataContext } from "../AdminDataProvider";
 import styles from "./AllAnalyticsPage.module.css";
-import {
-  ENTITIES,
-  MODES,
-  RANGE_LABELS,
-  RANGES,
-} from "./timelineControls";
+import { ENTITIES, MODES, RANGE_LABELS, RANGES } from "./timelineControls";
 import type { EntityKey, Mode, Range } from "./timelineControls";
 
 const EntryTimelineChart = lazy(() => import("./EntryTimelineChart"));
+
+const RANGE_OPTIONS = RANGES.map(r => ({
+  value: String(r),
+  label: RANGE_LABELS[r],
+}));
+
+const MODE_OPTIONS = MODES.map(m => ({ value: m.key, label: m.label }));
 
 export default function AllAnalyticsPage() {
   const { stats, loading } = useAdminDataContext();
@@ -30,42 +33,20 @@ export default function AllAnalyticsPage() {
       <div className={styles.headerRow}>
         <h1 className={styles.title}>ALL ANALYTICS</h1>
         <div className={styles.controls}>
-          <div
+          <SegmentedControl
             className={styles.segmented}
-            role="group"
             aria-label="Time range"
-          >
-            {RANGES.map(r => (
-              <button
-                key={r}
-                type="button"
-                className={`${styles.segBtn} ${
-                  range === r ? styles.segActive : ""
-                }`}
-                onClick={() => setRange(r)}
-              >
-                {RANGE_LABELS[r]}
-              </button>
-            ))}
-          </div>
-          <div
+            options={RANGE_OPTIONS}
+            value={String(range)}
+            onChange={v => setRange(Number(v) as Range)}
+          />
+          <SegmentedControl<Mode>
             className={styles.segmented}
-            role="group"
             aria-label="Series mode"
-          >
-            {MODES.map(m => (
-              <button
-                key={m.key}
-                type="button"
-                className={`${styles.segBtn} ${
-                  mode === m.key ? styles.segActive : ""
-                }`}
-                onClick={() => setMode(m.key)}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+            options={MODE_OPTIONS}
+            value={mode}
+            onChange={setMode}
+          />
         </div>
       </div>
 
@@ -84,13 +65,23 @@ export default function AllAnalyticsPage() {
               >
                 <span className={styles.tabLabel}>{e.label}</span>
                 <span className={styles.tabValue}>
-                  {loading ? "—" : totalByEntity[e.key].toLocaleString()}
+                  {loading ? (
+                    <Skeleton width="4ch" height="1em" />
+                  ) : (
+                    totalByEntity[e.key].toLocaleString()
+                  )}
                 </span>
               </button>
             );
           })}
         </div>
-        <Suspense fallback={<div className={styles.chartFallback} />}>
+        <Suspense
+          fallback={
+            <div className={styles.chartFallback} aria-busy="true">
+              <Skeleton height="100%" />
+            </div>
+          }
+        >
           <EntryTimelineChart entity={entity} range={range} mode={mode} />
         </Suspense>
       </div>
