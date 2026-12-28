@@ -1,6 +1,15 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { FormGroup, Label, Select } from "./AdminFormComponents";
-import { useToast } from "../../common/Toast";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  ChevronIcon,
+  FormGroup,
+  Input,
+  Select,
+  toast,
+} from "manhart-ui";
+import { Label } from "./AdminFormComponents";
 import type { City, State } from "./adminTypes";
 import type { GenderOption } from "../../../services/adminApi";
 import styles from "./DataBuilder.module.css";
@@ -38,7 +47,11 @@ interface Props {
   brokenHandles: Set<string>;
 }
 
+// Kit Combobox `multiple` renders every pick as a tag; a country preselects
+// all of its cities (hundreds), so this keeps a summary trigger + checklist
+// with bulk select, built from kit Input / Checkbox / Button.
 function MultiSelect({
+  id,
   label,
   options,
   selected,
@@ -46,6 +59,7 @@ function MultiSelect({
   placeholder,
   disabled,
 }: {
+  id: string;
   label: string;
   options: { value: number; label: string }[];
   selected: Set<number>;
@@ -86,8 +100,8 @@ function MultiSelect({
     onChange(next);
   };
 
-  const allFilteredSelected = filtered.length > 0 &&
-    filtered.every(o => selected.has(o.value));
+  const allFilteredSelected =
+    filtered.length > 0 && filtered.every(o => selected.has(o.value));
 
   const handleSelectAll = () => {
     const next = new Set(selected);
@@ -119,35 +133,52 @@ function MultiSelect({
   return (
     <div className={styles.multiSelect} ref={ref}>
       <button
+        id={id}
         type="button"
-        className={`${styles.multiSelectTrigger} ${isOpen ? styles.multiSelectTriggerOpen : ""} ${disabled ? styles.multiSelectTriggerDisabled : ""}`}
+        className={styles.multiSelectTrigger}
+        aria-expanded={isOpen}
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
       >
         <span>{getSummary()}</span>
-        <span className={styles.chevron}>{isOpen ? "▲" : "▼"}</span>
+        <ChevronIcon
+          className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}
+          aria-hidden="true"
+        />
       </button>
 
       {isOpen && (
         <div className={styles.multiSelectDropdown}>
-          <input
-            type="text"
-            className={styles.multiSelectSearch}
-            placeholder={placeholder}
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            autoFocus
-          />
+          <div className={styles.multiSelectSearch}>
+            <Input
+              size="small"
+              aria-label={placeholder}
+              placeholder={placeholder}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              autoFocus
+            />
+          </div>
 
           <div className={styles.multiSelectBulkActions}>
             {allFilteredSelected ? (
-              <button type="button" onClick={handleDeselectAll}>
+              <Button
+                type="button"
+                variant="tertiary"
+                size="small"
+                onClick={handleDeselectAll}
+              >
                 Deselect all{search.trim() ? " shown" : ""}
-              </button>
+              </Button>
             ) : (
-              <button type="button" onClick={handleSelectAll}>
+              <Button
+                type="button"
+                variant="tertiary"
+                size="small"
+                onClick={handleSelectAll}
+              >
                 Select all{search.trim() ? " shown" : ""}
-              </button>
+              </Button>
             )}
           </div>
 
@@ -156,29 +187,30 @@ function MultiSelect({
               <div className={styles.multiSelectEmpty}>No matches</div>
             ) : (
               filtered.map(o => (
-                <label key={o.value} className={styles.multiSelectOption}>
-                  <input
-                    type="checkbox"
+                <div key={o.value} className={styles.multiSelectOption}>
+                  <Checkbox
+                    size="small"
+                    label={o.label}
                     checked={selected.has(o.value)}
                     onChange={() => toggle(o.value)}
                   />
-                  <span>{o.label}</span>
-                </label>
+                </div>
               ))
             )}
           </div>
 
           <div className={styles.multiSelectFooter}>
-            <button
+            <Button
               type="button"
-              className={styles.doneButton}
+              variant="accent"
+              size="small"
               onClick={() => {
                 setIsOpen(false);
                 setSearch("");
               }}
             >
               Done
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -186,9 +218,14 @@ function MultiSelect({
   );
 }
 
-export default function DataBuilder({ cities, states, countries, artists, genders, brokenHandles }: Props) {
-  const { showToast } = useToast();
-
+export default function DataBuilder({
+  cities,
+  states,
+  countries,
+  artists,
+  genders,
+  brokenHandles,
+}: Props) {
   const [selectedCountryId, setSelectedCountryId] = useState("");
   const [selectedStateIds, setSelectedStateIds] = useState<Set<number>>(
     new Set()
@@ -199,20 +236,25 @@ export default function DataBuilder({ cities, states, countries, artists, gender
   const [result, setResult] = useState<GenerateResult | null>(null);
   const [selectedGender, setSelectedGender] = useState("");
 
-  const sortedCountries = useMemo(
+  const countryOptions = useMemo(
     () =>
-      [...countries].sort((a, b) =>
-        a.country_name.localeCompare(b.country_name)
-      ),
+      [...countries]
+        .sort((a, b) => a.country_name.localeCompare(b.country_name))
+        .map(c => ({ value: String(c.id), label: c.country_name })),
     [countries]
   );
 
+  const genderOptions = useMemo(
+    () => [
+      { value: "", label: "All" },
+      ...genders.map(g => ({ value: String(g.id), label: g.label })),
+    ],
+    [genders]
+  );
 
   const filteredStates = useMemo(() => {
     if (!selectedCountryId) return [];
-    const country = countries.find(
-      c => c.id === parseInt(selectedCountryId)
-    );
+    const country = countries.find(c => c.id === parseInt(selectedCountryId));
     if (!country) return [];
     return [...states]
       .filter(s => s.country_name === country.country_name)
@@ -226,9 +268,7 @@ export default function DataBuilder({ cities, states, countries, artists, gender
         .filter(c => c.state_id && selectedStateIds.has(c.state_id))
         .sort((a, b) => a.city_name.localeCompare(b.city_name));
     }
-    const country = countries.find(
-      c => c.id === parseInt(selectedCountryId)
-    );
+    const country = countries.find(c => c.id === parseInt(selectedCountryId));
     if (!country) return [];
     return [...cities]
       .filter(c => c.country_name === country.country_name)
@@ -248,9 +288,7 @@ export default function DataBuilder({ cities, states, countries, artists, gender
     () =>
       filteredCities.map(c => ({
         value: c.id,
-        label: c.state_name
-          ? `${c.city_name}, ${c.state_name}`
-          : c.city_name,
+        label: c.state_name ? `${c.city_name}, ${c.state_name}` : c.city_name,
       })),
     [filteredCities]
   );
@@ -280,15 +318,11 @@ export default function DataBuilder({ cities, states, countries, artists, gender
     setSelectedStateIds(ids);
 
     if (ids.size > 0) {
-      const stateCities = cities.filter(
-        c => c.state_id && ids.has(c.state_id)
-      );
+      const stateCities = cities.filter(c => c.state_id && ids.has(c.state_id));
       setSelectedCityIds(new Set(stateCities.map(c => c.id)));
     } else if (selectedCountryId) {
       // Reset to all cities in country
-      const country = countries.find(
-        c => c.id === parseInt(selectedCountryId)
-      );
+      const country = countries.find(c => c.id === parseInt(selectedCountryId));
       if (country) {
         const countryCities = cities.filter(
           c => c.country_name === country.country_name
@@ -308,7 +342,10 @@ export default function DataBuilder({ cities, states, countries, artists, gender
         return `Traditional Tattoo Artists in ${parts.join(", ")}`;
       }
     }
-    if (selectedCityIds.size > 1 && selectedCityIds.size < filteredCities.length) {
+    if (
+      selectedCityIds.size > 1 &&
+      selectedCityIds.size < filteredCities.length
+    ) {
       return "Traditional Tattoo Artists — Multiple Cities";
     }
     if (selectedStateIds.size === 1) {
@@ -320,9 +357,7 @@ export default function DataBuilder({ cities, states, countries, artists, gender
       return "Traditional Tattoo Artists — Multiple States";
     }
     if (selectedCountryId) {
-      const country = countries.find(
-        c => c.id === parseInt(selectedCountryId)
-      );
+      const country = countries.find(c => c.id === parseInt(selectedCountryId));
       if (country)
         return `Traditional Tattoo Artists in ${country.country_name}`;
     }
@@ -351,9 +386,7 @@ export default function DataBuilder({ cities, states, countries, artists, gender
         a => a.city_id != null && stateCityIds.has(a.city_id)
       );
     } else if (selectedCountryId) {
-      const country = countries.find(
-        c => c.id === parseInt(selectedCountryId)
-      );
+      const country = countries.find(c => c.id === parseInt(selectedCountryId));
       if (country) {
         const countryCityIds = new Set(
           cities
@@ -458,9 +491,9 @@ export default function DataBuilder({ cities, states, countries, artists, gender
     if (!result) return;
     try {
       await navigator.clipboard.writeText(result.output);
-      showToast("Copied to clipboard");
+      toast.success("Copied to clipboard");
     } catch {
-      showToast("Failed to copy");
+      toast.error("Failed to copy");
     }
   };
 
@@ -479,22 +512,18 @@ export default function DataBuilder({ cities, states, countries, artists, gender
               <Label htmlFor="db_country">Country</Label>
               <Select
                 id="db_country"
+                placeholder="Select a country"
+                options={countryOptions}
                 value={selectedCountryId}
-                onChange={e => handleCountryChange(e.target.value)}
-              >
-                <option value="">Select a country</option>
-                {sortedCountries.map(c => (
-                  <option key={c.id} value={c.id}>
-                    {c.country_name}
-                  </option>
-                ))}
-              </Select>
+                onChange={handleCountryChange}
+              />
             </FormGroup>
 
             {selectedCountryId && filteredStates.length > 0 && (
               <FormGroup>
                 <Label htmlFor="db_state">States / Provinces</Label>
                 <MultiSelect
+                  id="db_state"
                   label="states"
                   options={stateOptions}
                   selected={selectedStateIds}
@@ -508,6 +537,7 @@ export default function DataBuilder({ cities, states, countries, artists, gender
               <FormGroup>
                 <Label htmlFor="db_city">Cities</Label>
                 <MultiSelect
+                  id="db_city"
                   label="cities"
                   options={cityOptions}
                   selected={selectedCityIds}
@@ -522,32 +552,22 @@ export default function DataBuilder({ cities, states, countries, artists, gender
                 <Label htmlFor="db_gender">Gender</Label>
                 <Select
                   id="db_gender"
+                  options={genderOptions}
                   value={selectedGender}
-                  onChange={e => setSelectedGender(e.target.value)}
-                >
-                  <option value="">All</option>
-                  {genders.map(g => (
-                    <option key={g.id} value={g.id}>
-                      {g.label}
-                    </option>
-                  ))}
-                </Select>
+                  onChange={setSelectedGender}
+                />
               </FormGroup>
             )}
           </div>
 
           <div className={styles.formActionsWrapper}>
             <div className={styles.formActions}>
-              <button
-                type="submit"
-                className={styles.generateButton}
-                disabled={hasNoSelection}
-              >
+              <Button type="submit" variant="accent" disabled={hasNoSelection}>
                 Generate
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className={styles.resetButton}
+                variant="secondary"
                 disabled={hasNoSelection && !result}
                 onClick={() => {
                   setSelectedCountryId("");
@@ -558,7 +578,7 @@ export default function DataBuilder({ cities, states, countries, artists, gender
                 }}
               >
                 Reset
-              </button>
+              </Button>
             </div>
           </div>
         </form>
@@ -570,28 +590,31 @@ export default function DataBuilder({ cities, states, countries, artists, gender
           <span className={styles.outputLabel}>
             Output
             {result && (
-              <> — {result.includedCount} artist
-              {result.includedCount !== 1 ? "s" : ""}</>
+              <>
+                {" "}
+                — {result.includedCount} artist
+                {result.includedCount !== 1 ? "s" : ""}
+              </>
             )}
           </span>
           {result && (
-            <div
-              style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
-            >
-              <button
+            <div className={styles.outputActions}>
+              <Button
                 type="button"
-                className={styles.copyButton}
+                variant="secondary"
+                size="small"
                 onClick={handleCopy}
               >
                 Copy
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className={styles.copyButton}
+                variant="secondary"
+                size="small"
                 onClick={handleClear}
               >
                 Clear
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -599,11 +622,13 @@ export default function DataBuilder({ cities, states, countries, artists, gender
         {result ? (
           <>
             {result.brokenLinks.length > 0 && (
-              <div className={styles.brokenLinksBanner}>
-                <strong>
-                  {result.brokenLinks.length} removed (broken IG link
-                  {result.brokenLinks.length !== 1 ? "s" : ""})
-                </strong>
+              <Alert
+                tone="error"
+                className={styles.brokenLinksAlert}
+                title={`${result.brokenLinks.length} removed (broken IG link${
+                  result.brokenLinks.length !== 1 ? "s" : ""
+                })`}
+              >
                 <ul className={styles.brokenLinksList}>
                   {result.brokenLinks.map((b, i) => (
                     <li key={i}>
@@ -614,7 +639,7 @@ export default function DataBuilder({ cities, states, countries, artists, gender
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Alert>
             )}
             <pre className={styles.outputPre}>{result.output}</pre>
           </>
