@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
+import {
+  Button,
+  SegmentedControl,
+  toast,
+  type DataTableColumn,
+} from "manhart-ui";
 import RecordEditor, { type EditorTarget } from "../RecordEditor";
+import { StatusPill } from "../StatusPill";
+import { AdminTable } from "../ui/AdminTable";
 import {
   fetchLinkHealth,
   checkLink,
@@ -20,13 +28,7 @@ const FILTERS: Filter[] = [
   { key: "suspect", label: "Suspect", status: "suspect" },
 ];
 
-const STATUS_LABEL: Record<string, string> = {
-  unchecked: "Unchecked",
-  alive: "Alive",
-  suspect: "Suspect",
-  dead: "Dead",
-  unknown: "Unknown",
-};
+const FILTER_OPTIONS = FILTERS.map(f => ({ value: f.key, label: f.label }));
 
 function fmtDate(iso: string | null): string {
   if (!iso) return "Never";
@@ -34,15 +36,17 @@ function fmtDate(iso: string | null): string {
   return Number.isNaN(d.getTime()) ? "Never" : d.toLocaleDateString();
 }
 
+const rowKey = (r: LinkHealthRow) => `${r.entity_type}:${r.entity_id}`;
+
 export default function AllLinkHealthPage() {
   const [filter, setFilter] = useState<Filter>(FILTERS[0]);
   const [rows, setRows] = useState<LinkHealthRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
-  const [justChecked, setJustChecked] = useState<Record<string, CheckLinkResult>>(
-    {}
-  );
+  const [justChecked, setJustChecked] = useState<
+    Record<string, CheckLinkResult>
+  >({});
   const [editorTarget, setEditorTarget] = useState<EditorTarget | null>(null);
 
   const load = useCallback((f: Filter) => {
@@ -64,36 +68,114 @@ export default function AllLinkHealthPage() {
   }, [filter, load]);
 
   async function runCheck(r: LinkHealthRow) {
-    const key = `${r.entity_type}:${r.entity_id}`;
+    const key = rowKey(r);
     setBusyKey(key);
     try {
       const result = await checkLink(r.entity_type, r.entity_id);
       setJustChecked(prev => ({ ...prev, [key]: result }));
     } catch (e: unknown) {
-      window.alert(e instanceof Error ? e.message : "check failed");
+      toast.error(e instanceof Error ? e.message : "check failed");
     } finally {
       setBusyKey(null);
     }
   }
 
+  const columns: DataTableColumn<LinkHealthRow>[] = [
+    {
+      key: "instagram_handle",
+      header: "Instagram",
+      mono: true,
+      cell: r => {
+        const handle = r.instagram_handle.replace(/^@/, "");
+        return (
+          <a
+            href={`https://www.instagram.com/${handle}/`}
+            target="_blank"
+            rel="noreferrer"
+            className={styles.link}
+          >
+            @{handle}
+          </a>
+        );
+      },
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: r => (
+        <StatusPill status={justChecked[rowKey(r)]?.status ?? r.status} />
+      ),
+    },
+    {
+      key: "last_alive_at",
+      header: "Last alive",
+      cell: r => {
+        const jc = justChecked[rowKey(r)];
+        return fmtDate(jc ? jc.last_alive_at : r.last_alive_at);
+      },
+    },
+    {
+      key: "checked_at",
+      header: "Last checked",
+      cell: r => fmtDate(justChecked[rowKey(r)]?.checked_at ?? r.checked_at),
+    },
+    {
+      key: "detail",
+      header: "Detail",
+      cell: r => {
+        const jc = justChecked[rowKey(r)];
+        const detail = jc
+          ? `${jc.probe.result} · ${jc.probe.detail}`
+          : (r.error_message ??
+            (r.status_code != null ? `HTTP ${r.status_code}` : "—"));
+        return (
+          <span className={styles.detail} title={detail}>
+            {detail}
+          </span>
+        );
+      },
+    },
+    {
+      key: "action",
+      header: "Action",
+      width: "1%",
+      cell: r => (
+        <span className={styles.actions}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="small"
+            loading={busyKey === rowKey(r)}
+            onClick={() => runCheck(r)}
+          >
+            Check Link
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="small"
+            onClick={() =>
+              setEditorTarget({ type: r.entity_type, id: r.entity_id })
+            }
+          >
+            Edit
+          </Button>
+        </span>
+      ),
+    },
+  ];
+
   return (
     <div className={styles.container}>
       <div className={styles.headerRow}>
         <h1 className={styles.title}>LINK HEALTH</h1>
-        <div className={styles.filters} role="group" aria-label="Status filter">
-          {FILTERS.map(f => (
-            <button
-              key={f.key}
-              type="button"
-              className={`${styles.filterBtn} ${
-                filter.key === f.key ? styles.filterActive : ""
-              }`}
-              onClick={() => setFilter(f)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          size="small"
+          aria-label="Status filter"
+          options={FILTER_OPTIONS}
+          value={filter.key}
+          onChange={key => setFilter(FILTERS.find(f => f.key === key)!)}
+        />
       </div>
 
       <p className={styles.caption}>
@@ -104,83 +186,17 @@ export default function AllLinkHealthPage() {
             : `${rows.length} ${rows.length === 1 ? "link" : "links"}`}
       </p>
 
-      {!loading && !error && rows.length > 0 && (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Instagram</th>
-                <th>Status</th>
-                <th>Last alive</th>
-                <th>Last checked</th>
-                <th>Detail</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(r => {
-                const key = `${r.entity_type}:${r.entity_id}`;
-                const handle = r.instagram_handle.replace(/^@/, "");
-                const busy = busyKey === key;
-                const jc = justChecked[key];
-                const status = jc?.status ?? r.status;
-                const checkedAt = jc?.checked_at ?? r.checked_at;
-                const lastAlive = jc ? jc.last_alive_at : r.last_alive_at;
-                const detail = jc
-                  ? `${jc.probe.result} · ${jc.probe.detail}`
-                  : r.error_message ??
-                    (r.status_code != null ? `HTTP ${r.status_code}` : "—");
-                return (
-                  <tr key={key}>
-                    <td>
-                      <a
-                        href={`https://www.instagram.com/${handle}/`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        @{handle}
-                      </a>
-                    </td>
-                    <td>
-                      <span
-                        className={`${styles.badge} ${styles[`badge_${status}`]}`}
-                      >
-                        {STATUS_LABEL[status] ?? status}
-                      </span>
-                    </td>
-                    <td>{fmtDate(lastAlive)}</td>
-                    <td>{fmtDate(checkedAt)}</td>
-                    <td className={styles.detail}>{detail}</td>
-                    <td className={styles.actions}>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => runCheck(r)}
-                      >
-                        {busy ? "Checking…" : "Check Link"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setEditorTarget({
-                            type: r.entity_type,
-                            id: r.entity_id,
-                          })
-                        }
-                      >
-                        Edit
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {!loading && !error && rows.length === 0 && (
-        <p className={styles.empty}>Nothing here — all clear.</p>
+      {!error && (
+        <AdminTable
+          aria-label="Link health"
+          columns={columns}
+          rows={rows}
+          rowKey={rowKey}
+          loading={loading}
+          empty={
+            <span className={styles.empty}>Nothing here — all clear.</span>
+          }
+        />
       )}
       <RecordEditor
         target={editorTarget}
