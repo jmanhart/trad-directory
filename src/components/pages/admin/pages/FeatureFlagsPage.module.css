@@ -1,7 +1,7 @@
 .container {
   width: 100%;
   margin: 0;
-  padding: 0.8rem 2rem 2rem;
+  padding: 0.8rem var(--space-6) var(--space-6);
   box-sizing: border-box;
 }
 
@@ -9,9 +9,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2);
 }
 
 .title {
@@ -23,154 +23,90 @@
   color: var(--color-text-primary);
 }
 
-.viewerBadge {
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  background-color: var(--color-primary-soft);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-}
-
 .explainer {
-  max-width: 60ch;
-  margin: 0 0 1.5rem;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-  line-height: 1.5;
+  max-width: var(--measure);
+  margin: 0 0 var(--space-5);
+  color: var(--text-primary);
+  font-size: var(--p-size);
+  line-height: var(--body-line-height);
 }
 
 .cards {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: var(--space-4);
   max-width: 720px;
-}
-
-.card {
-  padding: var(--spacing-lg);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  box-shadow: var(--shadow-sm);
 }
 
 .cardHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-sm);
+  gap: var(--space-2);
   flex-wrap: wrap;
-  margin-bottom: var(--spacing-xs);
+  margin-bottom: var(--space-1);
 }
 
 .cardTitle {
   margin: 0;
-  font-size: var(--font-size-lg);
+  font-size: var(--h4-size);
   color: var(--color-text-primary);
 }
 
-.shipBadge {
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--border-radius);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.shipBadgeOn {
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
-}
-
-.shipBadgeOff {
-  background-color: var(--color-border);
-  color: var(--color-text-tertiary);
-}
-
 .description {
-  margin: 0 0 var(--spacing-sm);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-  line-height: 1.5;
+  margin: 0 0 var(--space-2);
+  color: var(--text-primary);
+  font-size: var(--p-size);
+  line-height: var(--body-line-height);
 }
 
 .notShippedNote {
-  margin: 0 0 var(--spacing-sm);
-  color: var(--color-text-tertiary);
+  margin: 0 0 var(--space-2);
+  color: var(--text-tertiary);
   font-size: var(--font-size-sm);
-  line-height: 1.5;
+  line-height: var(--body-line-height);
 }
 
 .code {
   padding: 0.1rem 0.35rem;
-  background-color: var(--color-border);
-  border-radius: 4px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background-color: var(--surface400);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
-  color: var(--color-text-primary);
+  color: var(--accent);
 }
 
-.segmented {
-  display: inline-flex;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  overflow: hidden;
-}
-
-.segmentedDisabled {
-  opacity: 0.55;
-}
-
-.segBtn {
-  padding: 0.4rem 0.9rem;
-  background-color: var(--color-surface);
+/* Reset the fieldset that carries the disabled state for unshipped flags. */
+.audience {
+  margin: 0;
+  padding: 0;
   border: none;
-  border-radius: 0;
-  color: var(--color-text-primary);
-  cursor: pointer;
-  font-size: var(--font-size-sm);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  min-width: 0;
 }
 
-.segBtn + .segBtn {
-  border-left: 1px solid var(--color-border);
-}
-
-.segBtn:hover:not(:disabled):not(.segBtnActive) {
-  background-color: var(--color-primary-soft);
-}
-
-.segBtnActive {
-  background-color: var(--color-primary);
-  color: var(--color-surface);
-}
-
-.segBtn:disabled {
+.audience:disabled {
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
-  color: var(--color-text-tertiary);
 }
 
-.segBtn:focus {
-  outline: none;
+.audience:disabled .segmented {
+  pointer-events: none;
 }
 
-.segBtn:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: -2px;
-}
-
-.segBtnActive:focus-visible {
-  outline-color: var(--color-surface);
+/* Admin segmented look (shared with AllAnalyticsPage): white track, the
+   picked segment a blush chip with trad-red text. Token overrides only. */
+.segmented {
+  --surface100: var(--color-surface);
+  --surface000: var(--color-primary-soft);
+  --text-primary: var(--accent);
 }
 
 .effect {
-  margin: var(--spacing-sm) 0 0;
-  color: var(--color-text-secondary);
+  margin: var(--space-2) 0 0;
+  color: var(--text-primary);
   font-size: var(--font-size-sm);
 }
 
 .effect strong {
-  color: var(--color-text-primary);
+  color: var(--accent);
 }

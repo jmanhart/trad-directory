@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import { Card, Pill, SegmentedControl } from "manhart-ui";
 import {
   useFeatureFlags,
   type FeatureAudience,
@@ -5,12 +7,7 @@ import {
 } from "../../../../contexts/FeatureFlagsContext";
 import styles from "./FeatureFlagsPage.module.css";
 
-interface AudienceOption {
-  value: FeatureAudience;
-  label: string;
-}
-
-const AUDIENCE_OPTIONS: AudienceOption[] = [
+const AUDIENCE_OPTIONS: { value: FeatureAudience; label: string }[] = [
   { value: "off", label: "Off" },
   { value: "admins", label: "Admins only" },
   { value: "everyone", label: "Everyone" },
@@ -22,6 +19,15 @@ const EFFECT_LABEL: Record<FeatureAudience, string> = {
   everyone: "everyone",
 };
 
+// Card's default fill (--surface200) is the blush tint in the trad theme;
+// admin cards sit on white like the rest of the admin surfaces.
+const CARD_STYLE = { "--card-bg": "var(--surface000)" } as CSSProperties;
+
+// Pill text colour comes from --text-secondary; trad red for "shipped".
+const SHIPPED_PILL_STYLE = {
+  "--text-secondary": "var(--accent)",
+} as CSSProperties;
+
 export default function FeatureFlagsPage() {
   const { isAdmin, defs, getAudience, setAudience } = useFeatureFlags();
   const names = Object.keys(defs) as FeatureName[];
@@ -30,9 +36,9 @@ export default function FeatureFlagsPage() {
     <div className={styles.container}>
       <div className={styles.headerRow}>
         <h1 className={styles.title}>Feature Flags</h1>
-        <span className={styles.viewerBadge}>
+        <Pill variant="default" size="medium" interactive={false}>
           {isAdmin ? "Viewing as admin" : "Viewing as visitor"}
-        </span>
+        </Pill>
       </div>
 
       <p className={styles.explainer}>
@@ -47,56 +53,59 @@ export default function FeatureFlagsPage() {
           const envName = `VITE_FEATURE_${name.toUpperCase()}`;
 
           return (
-            <section key={name} className={styles.card}>
-              <div className={styles.cardHead}>
-                <h2 className={styles.cardTitle}>{def.label}</h2>
-                <span
-                  className={`${styles.shipBadge} ${
-                    def.shipped ? styles.shipBadgeOn : styles.shipBadgeOff
-                  }`}
-                >
-                  {def.shipped ? "Shipped in this build" : "Not in this build"}
-                </span>
-              </div>
+            <Card key={name} style={CARD_STYLE}>
+              <section aria-labelledby={`flag-${name}`}>
+                <div className={styles.cardHead}>
+                  <h2 id={`flag-${name}`} className={styles.cardTitle}>
+                    {def.label}
+                  </h2>
+                  {def.shipped ? (
+                    <Pill
+                      variant="default"
+                      size="medium"
+                      interactive={false}
+                      style={SHIPPED_PILL_STYLE}
+                    >
+                      Shipped in this build
+                    </Pill>
+                  ) : (
+                    <Pill variant="tertiary" size="medium" interactive={false}>
+                      Not in this build
+                    </Pill>
+                  )}
+                </div>
 
-              <p className={styles.description}>{def.description}</p>
+                <p className={styles.description}>{def.description}</p>
 
-              {!def.shipped && (
-                <p className={styles.notShippedNote}>
-                  Code isn&rsquo;t shipped in this build — set{" "}
-                  <code className={styles.code}>{envName}=true</code> to enable.
+                {!def.shipped && (
+                  <p className={styles.notShippedNote}>
+                    Code isn&rsquo;t shipped in this build — set{" "}
+                    <code className={styles.code}>{envName}=true</code> to
+                    enable.
+                  </p>
+                )}
+
+                {/* SegmentedControl has no `disabled` prop; a disabled
+                    fieldset natively disables every segment button. */}
+                <fieldset className={styles.audience} disabled={!def.shipped}>
+                  <SegmentedControl<FeatureAudience>
+                    className={styles.segmented}
+                    aria-label={`${def.label} audience`}
+                    options={AUDIENCE_OPTIONS}
+                    value={audience}
+                    onChange={value => setAudience(name, value)}
+                  />
+                </fieldset>
+
+                <p className={styles.effect}>
+                  Right now: visible to{" "}
+                  <strong>
+                    {def.shipped ? EFFECT_LABEL[audience] : "no one"}
+                  </strong>
+                  .
                 </p>
-              )}
-
-              <div
-                className={`${styles.segmented} ${
-                  def.shipped ? "" : styles.segmentedDisabled
-                }`}
-                role="group"
-                aria-label={`${def.label} audience`}
-              >
-                {AUDIENCE_OPTIONS.map(opt => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={`${styles.segBtn} ${
-                      audience === opt.value ? styles.segBtnActive : ""
-                    }`}
-                    aria-pressed={audience === opt.value}
-                    disabled={!def.shipped}
-                    onClick={() => setAudience(name, opt.value)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              <p className={styles.effect}>
-                Right now: visible to{" "}
-                <strong>{def.shipped ? EFFECT_LABEL[audience] : "no one"}</strong>
-                .
-              </p>
-            </section>
+              </section>
+            </Card>
           );
         })}
       </div>
