@@ -21,64 +21,6 @@
   overflow-y: auto;
 }
 
-.clickableRow {
-  cursor: pointer;
-}
-
-.viewList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.viewRow {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.viewLabel {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--color-text-tertiary);
-  font-weight: 600;
-}
-
-.viewValue {
-  font-size: 0.95rem;
-  color: var(--color-text-primary);
-  word-break: break-word;
-}
-
-.editForms {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.panelFooterInner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  width: 100%;
-}
-
-.backLink {
-  display: inline-block;
-  margin-bottom: 1rem;
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  font-size: 0.95rem;
-  transition: color 0.2s ease;
-}
-
-.backLink:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
-}
-
 .title {
   display: flex;
   align-items: center;
@@ -86,70 +28,6 @@
   margin: 0 0 0.25rem;
   font-size: 1.5rem;
   color: var(--color-text-primary);
-}
-
-.statsGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-}
-
-.statCard {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  transition: all 0.2s ease;
-}
-
-.statCard:hover {
-  border-color: var(--color-primary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.statLabel {
-  font-size: 0.875rem;
-  color: var(--color-text-secondary);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.statValue {
-  font-size: 2rem;
-  font-weight: 600;
-  color: var(--color-primary);
-  line-height: 1.2;
-}
-
-/* Responsive stats grid */
-@media (max-width: 1200px) {
-  .statsGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .statsGrid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .statCard {
-    padding: 1.25rem;
-  }
-
-  .statValue {
-    font-size: 1.75rem;
-  }
-}
-
-.dataTabs {
-  margin-bottom: 0.75rem;
 }
 
 /* Consolidated ALL DATA view: sticky top bar holding the tabs (left) and a
@@ -174,23 +52,14 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-/* Neutralize the shared Tabs' own border/margin so the bar owns the divider.
-   Bottom-align the tab row so the active-tab underline rides the bar edge. */
-.dataHeaderBar .dataTabs {
-  height: 100%;
-  margin-bottom: 0;
-  border-bottom: none;
-  align-items: flex-end;
+/* The tab row fills the bar's height so the active underline rides its
+   bottom edge (the Tabs' own divider is made transparent via tokens). */
+.dataTabs {
+  align-self: stretch;
   flex: 1;
   min-width: 0;
-}
-
-/* Data-table tabs: give the active tab extra emphasis and a taller underline.
-   Scoped here so the shared Tabs on the public site are unaffected. Targets
-   the stable data-active attribute set by the Tabs component. */
-.dataHeaderBar .dataTabs button[data-active="true"] {
-  font-weight: 700;
-  border-bottom-width: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 /* Constrain the compact SearchBar filter on the right of the sticky bar so it
@@ -209,120 +78,10 @@
   padding-top: 1.25rem;
 }
 
-.tableWrapper {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  background-color: var(--color-surface);
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-  table-layout: auto;
-}
-
-.table thead {
-  background-color: var(--color-background);
-}
-
-/* Column-header row sticks; box-shadow draws the divider reliably under
-   border-collapse (a plain border scrolls away on sticky cells). */
-.table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--color-surface);
-  box-shadow: inset 0 -1px 0 var(--color-border);
-}
-
-/* Consolidated view: pin the header row directly beneath the 56px header bar. */
-.consolidated .table thead th {
-  top: 56px;
-}
-
-/* overflow-x:auto/hidden would create a scroll container that traps the
-   sticky header inside the wrapper. `clip` clips the table's square corners to
-   the wrapper's border-radius WITHOUT establishing a scroll container, so the
-   sticky header still resolves to .mainCol and pins beneath the header bar. */
-.consolidated .tableWrapper {
-  overflow: clip;
-}
-
-.table th {
-  padding: 0.5rem 0.75rem;
-  text-align: left;
+/* Identifier cells: dark bold (the kit's "strong" tone reads trad red). */
+.strong {
   font-weight: 600;
-  color: var(--color-text-primary);
-  white-space: nowrap;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.sortableHeader {
-  cursor: pointer;
-  user-select: none;
-  transition: background-color 0.2s ease;
-  position: relative;
-}
-
-.sortableHeader:hover {
-  background-color: var(--color-surface);
-}
-
-.sortableHeader::after {
-  content: "";
-  display: inline-block;
-  margin-left: 0.5rem;
-  font-size: 0.75rem;
-}
-
-.table tbody tr {
-  border-bottom: 1px solid var(--color-border);
-  transition: background-color 0.15s ease;
-}
-
-/* No divider on the last row: the wrapper's own bottom border closes the table. */
-.table tbody tr:last-child {
-  border-bottom: none;
-}
-
-.table tbody tr:hover {
-  background-color: var(--color-background);
-}
-
-.table td {
-  padding: 0.4rem 0.75rem;
   color: var(--color-text-secondary);
-  vertical-align: middle;
-}
-
-.idCell {
-  font-weight: 500;
-  color: var(--color-text-tertiary);
-  font-size: 0.85rem;
-  width: 44px;
-}
-
-.nameCell {
-  font-weight: 600;
-  color: var(--color-text-primary);
-  min-width: 120px;
-}
-
-.instagramCell {
-  min-width: 120px;
-  font-family: monospace;
-  font-size: 0.85rem;
-}
-
-.locationCell {
-  min-width: 200px;
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
 }
 
 /* Table cells that must stay on one line; ellipsis if they still overflow. */
@@ -342,57 +101,9 @@
   white-space: nowrap;
 }
 
-/* Integer columns (counts): shrink to ~label width, never wrap. The 1% width
-   is the standard trick to make an auto-layout column collapse to its content
-   so the text columns absorb the remaining space (no horizontal scroll). */
-.numCell {
-  width: 1%;
-  white-space: nowrap;
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
-}
-
-.shopCell {
-  min-width: 200px;
-}
-
-.travelingCell {
-  text-align: center;
-  width: 80px;
+.traveling {
   color: var(--color-primary);
   font-weight: 600;
-}
-
-.actionHeader {
-  width: 56px;
-  text-align: left;
-}
-
-.actionCell {
-  text-align: left;
-  width: 56px;
-  padding: 0.4rem 0.75rem;
-}
-
-.editButton {
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--color-primary);
-  font-size: inherit;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.editButton:hover {
-  background: none;
-  color: var(--color-primary);
-  text-decoration: underline;
-}
-
-.editButton:active {
-  transform: scale(0.98);
 }
 
 .link {
@@ -405,17 +116,10 @@
   text-decoration: underline;
 }
 
-.emptyCell {
-  text-align: center;
-  padding: 3rem 1rem;
+/* Empty-table note: muted grey italic (the kit's muted tone reads red here). */
+.empty {
   color: var(--color-text-tertiary);
   font-style: italic;
-}
-
-.loading {
-  padding: 3rem;
-  text-align: center;
-  color: var(--color-text-secondary);
 }
 
 .comingSoon {
@@ -425,509 +129,30 @@
   font-style: italic;
 }
 
-.detailsCell {
+/* Free-text cells (submission details, link errors): wrap within a cap. */
+.details {
+  display: block;
   max-width: 300px;
-  word-wrap: break-word;
-  font-size: 0.85rem;
+  overflow-wrap: break-word;
 }
 
-.detailsPreview {
-  color: var(--color-text-secondary);
-}
-
-.statusBadge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.statusBadge[data-status="new"] {
-  background-color: rgba(0, 123, 255, 0.1);
-  color: #007bff;
-}
-
-.statusBadge[data-status="in_progress"] {
-  background-color: rgba(255, 193, 7, 0.1);
-  color: #ffc107;
-}
-
-.statusBadge[data-status="resolved"] {
-  background-color: rgba(40, 167, 69, 0.1);
-  color: #28a745;
-}
-
-.statusBadge[data-status="closed"] {
-  background-color: rgba(108, 117, 125, 0.1);
-  color: #6c757d;
-}
-
-.statusBadge[data-status="added"] {
-  background-color: rgba(40, 167, 69, 0.15);
-  color: #1e7e34;
-}
-
-.statusBadge[data-status="deleted"] {
-  background-color: rgba(220, 53, 69, 0.1);
-  color: #dc3545;
-}
-
-.statusBadge[data-status="broken"] {
-  background-color: rgba(220, 53, 69, 0.1);
-  color: #dc3545;
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .submissionActions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
-.addedSubmissionButton {
-  padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
-  background: rgba(40, 167, 69, 0.15);
-  color: #1e7e34;
-  border: 1px solid rgba(40, 167, 69, 0.4);
-  border-radius: var(--border-radius);
-  cursor: pointer;
-}
-
-.addedSubmissionButton:hover:not(:disabled) {
-  background-color: rgba(40, 167, 69, 0.25);
-}
-
-.addedSubmissionButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.deleteSubmissionButton {
-  padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
-  background: transparent;
-  color: #dc3545;
-  border: 1px solid rgba(220, 53, 69, 0.5);
-  border-radius: var(--border-radius);
-  cursor: pointer;
-}
-
-.deleteSubmissionButton:hover:not(:disabled) {
-  background-color: rgba(220, 53, 69, 0.1);
-}
-
-.deleteSubmissionButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* Modal Styles */
-.modalOverlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+.pagination {
   display: flex;
-  align-items: center;
   justify-content: center;
-  z-index: 1000;
-  padding: 2rem;
-  box-sizing: border-box;
-}
-
-.modal {
-  background-color: var(--color-surface);
-  border-radius: var(--border-radius);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  max-width: 600px;
-  width: 100%;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.modalHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.5rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.modalTitle {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin: 0;
-}
-
-.modalClose {
-  background: none;
-  border: none;
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  padding: 0;
-  width: 2rem;
-  height: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s ease;
-}
-
-.modalClose:hover {
-  color: var(--color-text-primary);
-}
-
-.modalContent {
-  padding: 1.5rem;
-  overflow-y: auto;
-  flex: 1;
-}
-
-.modalForm {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.modalFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.5rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.modalFooterLeft {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.modalFooterRight {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-shrink: 0;
-}
-
-.deleteButton {
-  padding: var(--form-control-padding-y-medium) var(--button-padding-x-medium);
-  background-color: transparent;
-  border: 1px solid #e0b4b4;
-  border-radius: var(--border-radius);
-  color: #c0392b;
-  font-size: var(--font-size-base);
-  line-height: 1.5;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  height: var(--form-control-height-medium);
-}
-
-.deleteButton:hover:not(:disabled) {
-  background-color: #c0392b;
-  border-color: #c0392b;
-  color: #fff;
-}
-
-.confirmDelete {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-}
-
-.confirmText {
-  font-size: 0.85rem;
-  color: var(--color-text-secondary);
-}
-
-.confirmDeleteYes {
-  padding: 0.4rem 0.75rem;
-  background-color: #c0392b;
-  border: 1px solid #c0392b;
-  border-radius: var(--border-radius);
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.confirmDeleteYes:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.confirmDeleteNo {
-  padding: 0.4rem 0.75rem;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  color: var(--color-text-primary);
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.cancelButton {
-  padding: var(--form-control-padding-y-medium) var(--button-padding-x-medium);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  line-height: 1.5;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  height: var(--form-control-height-medium);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-
-.cancelButton:hover:not(:disabled) {
-  background-color: var(--color-background);
-  border-color: var(--color-text-secondary);
-}
-
-.cancelButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.saveButton {
-  padding: var(--form-control-padding-y-medium) var(--button-padding-x-medium);
-  background-color: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--border-radius);
-  color: white;
-  font-size: var(--font-size-base);
-  line-height: 1.5;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  height: var(--form-control-height-medium);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-
-.saveButton:hover:not(:disabled) {
-  background-color: var(--color-red-dark);
-  border-color: var(--color-red-dark);
-}
-
-.saveButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Secondary Locations */
-.secondaryLocations {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.secondaryLocationsTitle {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin: 0 0 1rem;
-}
-
-.locationRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  margin-bottom: 0.5rem;
-  background-color: var(--color-background);
-}
-
-.locationText {
-  font-size: 0.9rem;
-  color: var(--color-text-secondary);
-}
-
-.locationDeleteButton {
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 1px solid rgba(220, 53, 69, 0.3);
-  border-radius: var(--border-radius);
-  color: #dc3545;
-  font-size: 1.1rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.locationDeleteButton:hover:not(:disabled) {
-  background-color: rgba(220, 53, 69, 0.1);
-  border-color: #dc3545;
-}
-
-.locationDeleteButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.locationEmpty {
-  font-size: 0.85rem;
-  color: var(--color-text-tertiary);
-  font-style: italic;
-  padding: 0.5rem 0;
-}
-
-.addLocationRow {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.addLocationRow select {
-  flex: 1;
-  min-width: 0;
-}
-
-.addLocationButton {
-  padding: 0.5rem 1rem;
-  background-color: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--border-radius);
-  color: white;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.addLocationButton:hover:not(:disabled) {
-  background-color: var(--color-red-dark);
-  border-color: var(--color-red-dark);
-}
-
-.addLocationButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Responsive adjustments */
-@media (max-width: 1400px) {
-  .table {
-    font-size: 0.85rem;
-  }
-
-  .table th,
-  .table td {
-    padding: 0.35rem 0.5rem;
-  }
-}
-
-@media (max-width: 768px) {
-  .modalOverlay {
-    padding: 1rem;
-  }
-
-  .modal {
-    max-height: 95vh;
-  }
-
-  .modalHeader,
-  .modalContent,
-  .modalFooter {
-    padding: 1rem;
-  }
-}
-
-/* Link-health status pill (data browser table + detail flyout) */
-.statusCell {
-  white-space: nowrap;
-}
-
-.statusPill {
-  display: inline-block;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
-.statusMuted {
-  color: var(--color-text-tertiary);
-}
-
-.statusPill_dead {
-  background-color: rgba(192, 57, 43, 0.12);
-  color: #c0392b;
-}
-
-.statusPill_suspect {
-  background-color: rgba(185, 119, 14, 0.14);
-  color: #b9770e;
-}
-
-.statusPill_unknown {
-  background-color: rgba(108, 117, 125, 0.14);
-  color: #6c757d;
-}
-
-.statusPill_alive {
-  background-color: rgba(46, 125, 50, 0.12);
-  color: #2e7d32;
-}
-
-.statusPill_unchecked {
-  background-color: rgba(120, 120, 120, 0.1);
-  color: var(--color-text-secondary);
-}
-
-.statusPillButton {
-  cursor: pointer;
-  border: 1px solid transparent;
-  font-family: inherit;
-  transition: filter 0.12s ease;
-}
-
-.statusPillButton:hover:not(:disabled) {
-  border-color: transparent;
-  filter: brightness(0.94);
-}
-
-.statusPillButton:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.statusPillButton:focus {
-  outline: none;
-}
-
-.statusPillButton:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
+  padding: var(--space-5) var(--space-4);
 }
